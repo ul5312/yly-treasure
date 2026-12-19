@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岳來岳愛你尋寶隊</title>
+<meta name="claude:search" content="Home page of a Traditional Chinese treasure-hunt puzzle game series starring a two-person team: a veteran treasure hunter with a lantern and a museum researcher who solves the puzzles. Lists the team members and the episodes, with a continue button, saved progress and a collection book of twenty jade tablets that together spell a poem. Film-noir look.">
+<script src="series.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1116;--bg2:#131c24;--line:#283643;--ink:#ebe4d4;--mute:#9aa7b3;--amber:#e3a83c;--teal:#5fa9a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.2;margin:0 0 .5em;text-wrap:balance}
+a{color:inherit}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);text-decoration:none;font-weight:700}
+.btn:hover{border-color:var(--amber)}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:#1a1206}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+
+/* 首頁主視覺 */
+.hero{background:#05080b}
+.hero .pic{position:relative;max-width:1920px;margin:auto;overflow:hidden}
+.hero .pic img{display:block;width:100%;aspect-ratio:16/9;max-height:88svh;object-fit:cover;object-position:center 40%}
+.hero .pic:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,11,.85) 0%,rgba(5,8,11,0) 22%,rgba(5,8,11,0) 80%,#05080b 100%)}
+.hero .title{position:absolute;z-index:1;top:0;left:0;right:0;text-align:center;padding:clamp(8px,2.2vw,36px) 16px 0}
+.kicker{letter-spacing:.3em;color:var(--amber);font-size:clamp(11px,1.3vw,15px);margin:0 0 2px}
+.hero h1{font-size:clamp(26px,5.4vw,80px);letter-spacing:.08em;color:#f5ecd8;text-shadow:0 4px 24px rgba(0,0,0,.8);margin:0}
+.hero .box{width:min(1100px,100%);margin:auto;padding:12px 20px 40px;text-align:center}
+.hero p.sub{color:#d3cab8;max-width:36em;margin:0 auto 20px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+main{max-width:1100px;margin:auto;padding:24px 20px 80px}
+section{margin-top:64px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px}
+.sec-h h2{font-size:clamp(26px,4vw,34px);margin:0}
+.sec-h span{color:var(--mute);font-size:14px}
+
+/* 隊員檔案 */
+.team{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.member{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;align-items:start}
+.member img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 20%;border-radius:10px;display:block}
+.member h3{font-size:30px;margin:4px 0 2px}
+.role{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:#3a2a10;color:var(--amber);margin-bottom:8px}
+.member p{margin:0 0 10px}
+.gear{font-size:14px;color:var(--mute)}
+.gear b{color:var(--ink);font-weight:500}
+@media(max-width:520px){.member{grid-template-columns:minmax(0,1fr)}.member img{aspect-ratio:4/5}}
+
+/* 尋寶檔案 */
+.eps{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.ep{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ep .cov{position:relative;aspect-ratio:3/4;display:grid;place-items:end start;padding:16px;background:radial-gradient(120% 80% at 50% 25%,#1f3138,#070b0e 72%);overflow:hidden}
+.ep .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep .cov .no{position:relative;font-family:"Noto Serif TC",serif;font-size:64px;line-height:1;color:rgba(227,168,60,.85)}
+.ep.soon .cov .no{color:#3a4a56}
+.ep .cov .cap{position:absolute;z-index:1;top:0;left:0;right:0;padding:18px 16px 40px;text-align:center;background:linear-gradient(180deg,rgba(5,8,11,.75),rgba(5,8,11,0))}
+.ep .cov .cap .no{display:block;font-size:20px;letter-spacing:.3em;color:var(--amber)}
+.ep .cov .cap .ttl{display:block;font-family:"Noto Serif TC",serif;font-weight:900;font-size:34px;letter-spacing:.12em;color:#f5ecd8;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+.ep .in{padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.ep h3{font-size:24px;margin:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:1px 9px;border-radius:999px;background:#22303b;color:var(--mute)}
+.tag.on{background:#173a2e;color:#8fd6b0}
+.stars{color:#e0b04f;letter-spacing:1px}.stars i{color:#3a4654;font-style:normal}
+.ep p{margin:0;color:#cfc8b8}
+.ep p.place{color:var(--teal);font-size:14px;font-weight:500}
+.ep .btn{margin-top:auto}
+
+/* 玩法 */
+.how{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.how div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.how b{display:block;font-family:"Noto Serif TC",serif;font-size:19px;color:var(--amber);margin-bottom:4px}
+.how p{margin:0;color:#cfc8b8;font-size:15px}
+
+/* 進度與收藏冊 */
+.prog{font-size:13px;color:var(--amber)}
+.prog.done{color:#8fd6b0}
+.lead{color:#cfc8b8;max-width:40em;margin:0 0 18px}
+.poem{display:grid;gap:10px;max-width:520px}
+.poem .ln{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.poem .t{aspect-ratio:5/7;border-radius:8px;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(20px,6vw,34px);border:1px dashed #33434f;color:#3a4a56;background:#0f171d}
+.poem .t.on{border:1px solid #9aa58c;color:#4f5f45;background:linear-gradient(135deg,#fbf8ee,#e4e6d3 55%,#bfc8b0);box-shadow:0 0 18px rgba(220,230,190,.25)}
+.bak{margin-top:22px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-width:620px}
+.bak summary{cursor:pointer;font-weight:700;min-height:32px}
+.bak p{color:#cfc8b8;font-size:15px}
+.bak textarea{width:100%;font:16px/1.4 ui-monospace,monospace;background:#0b1116;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
+.bak label{display:block;margin-top:12px;font-size:14px;color:var(--mute)}
+.bak .msg{color:var(--amber);min-height:1.4em;margin:4px 0}
+.row.l{justify-content:flex-start}
+button.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.hero .note{margin:16px auto 0;font-size:13px;color:var(--mute);max-width:40em}.hero .note .nw{display:inline-block}
+footer .ft{display:block;font-weight:500;margin-bottom:6px}footer .nw{display:inline-block}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center;padding:24px 16px 40px}
+@media (max-width:700px){.hero .title{position:static;padding:18px 16px 4px;background:#05080b}.hero .pic{display:flex;flex-direction:column-reverse}.hero .pic:after{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="pic">
+  <img src="img/hero3.jpg" alt="電影海報：左邊是拿著藏寶圖、神情嚴肅的棟哥，右邊是拿著筆記本微笑的菱兒，中間是山谷裡的古墓牌坊與發光的寶箱">
+  <div class="title"><p class="kicker">密室解謎系列</p><h1>岳來岳愛你尋寶隊</h1></div>
+ </div>
+ <div class="box">
+  <p class="sub">每一張藏寶圖，都從博物館的研究室出發。菱兒讀懂線索，棟哥帶著地圖上路，走進一個個沉睡已久的地方。不用身手，只用眼力和腦力。</p>
+  <p class="sub">六百年前，有人把一首詩刻成二十塊玉牌，藏在他走過的地方。湊齊了，才讀得懂最後一句。</p>
+  <div class="row"><a class="btn pri" id="cont" href="#episodes" hidden>繼續冒險</a><a class="btn pri" id="pick" href="#episodes">選擇尋寶任務</a><a class="btn" href="#book">玉牌收藏冊</a><a class="btn" href="#team">認識隊員</a></div>
+  <p class="note"><span class="nw">本故事純屬虛構。</span><span class="nw">遊戲中的人物、地點、</span><span class="nw">古籍《行舟錄》與玉牌皆為虛構，</span><span class="nw">部分歷史背景取材自真實史料。</span></p>
+ </div>
+</header>
+
+<main>
+ <section id="team" aria-labelledby="team-h">
+  <div class="sec-h"><h2 id="team-h">隊員檔案</h2><span>兩個人，剛好一盞燈和一本筆記</span></div>
+  <div class="team">
+   <article class="member">
+    <img src="img/donge.jpg" alt="棟哥：戴東北棉帽、穿舊棉襖，一手提黃銅油燈、一手拿藏寶圖">
+    <div>
+     <span class="role">探路擔當</span>
+     <h3>棟哥</h3>
+     <p>跑過大江南北的老尋寶人。話不多，看過的地圖比讀過的書還多，哪裡該停、哪裡該敲一敲牆，憑的是多年的直覺。</p>
+     <p class="gear"><b>隨身裝備</b>　黃銅油燈・手繪藏寶圖・舊帆布背包・東北棉帽</p>
+    </div>
+   </article>
+   <article class="member">
+    <img src="img/linger.jpg" alt="菱兒：穿深藏青西裝外套，在博物館青銅器展櫃前寫筆記">
+    <div>
+     <span class="role">解謎擔當</span>
+     <h3>菱兒</h3>
+     <p>博物館的研究員，尋寶隊的大腦。她不下墓、不出海，留在研究室裡比對古籍、拓片和星圖，替每一趟出發畫好路線。棟哥在現場看到的東西，到她手上才會變成答案。</p>
+     <p class="gear"><b>隨身裝備</b>　皮面筆記本・鋼筆</p>
+    </div>
+   </article>
+  </div>
+ </section>
+
+ <section id="episodes" aria-labelledby="ep-h">
+  <div class="sec-h"><h2 id="ep-h">尋寶檔案</h2><span>每一集是一個獨立的地點</span></div>
+  <div class="eps">
+   <article class="ep">
+    <div class="cov"><img src="img/ep1b.jpg" alt="棟哥獨自站在古墓石門前，舉著剛點燃的火把照向漆黑的墓道"><span class="cap"><span class="no">01</span><span class="ttl">沉睡墓室</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時</span><span class="tag">單人</span></div>
+     <p class="place">📍 中國・青銅時代古墓</p>
+     <h3>沉睡墓室</h3>
+     <p>一座沉睡千年的古墓，五個房間，一張被撕成四塊的藏寶圖。點亮火把，讀懂牆上留下的記號。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 1 / 5">★<i>★★★★</i></span></p>
+     <a class="btn pri" data-ep="1" href="ep1/index.html">開始尋寶</a>
+    </div>
+   </article>
+   <article class="ep">
+    <div class="cov"><img src="img/ep2.jpg" alt="大退潮的夜裡，棟哥站在礁石上，一手提著油燈、一手捧著青銅羅盤，身後是擱淺的古商船"><span class="cap"><span class="no">02</span><span class="ttl">沉船羅盤</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時</span><span class="tag">單人</span></div>
+     <p class="place">📍 南洋・鬼哭礁古商船</p>
+     <h3>沉船羅盤</h3>
+     <p>一只指針不指南的青銅羅盤，一艘只在大退潮之夜露出的古商船。提著油燈上船，找齊四張航海日誌殘頁。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 2 / 5">★★<i>★★★</i></span></p>
+     <a class="btn pri" data-ep="2" href="ep2/index.html">開始尋寶</a>
+    </div>
+   </article>
+   <article class="ep">
+    <div class="cov"><img src="img/ep3.jpg" alt="黃昏的沙丘上，棟哥跪在半埋的神廟門邊，用刷子清開太陽浮雕上的沙"><span class="cap"><span class="no">03</span><span class="ttl">沙漠神廟</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時 20 分</span><span class="tag">單人</span></div>
+     <p class="place">📍 西域・沙月國神廟</p>
+     <h3>沙漠神廟</h3>
+     <p>一場沙暴吹開了埋在沙下三十年的神廟。帶著周教授年輕時的考察日記走進去，讓沙月國的神燈再亮一次。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 3 / 5">★★★<i>★★</i></span></p>
+     <a class="btn pri" data-ep="3" href="ep3/index.html">開始尋寶</a>
+    </div>
+   </article>
+   <article class="ep">
+    <div class="cov"><img src="img/ep4.jpg" alt="風雪中的黃昏，棟哥提著油燈走上積雪的長石階，回頭望向山頂的古寺山門與鐘樓"><span class="cap"><span class="no">04</span><span class="ttl">雪山古寺</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時 30 分</span><span class="tag">單人</span></div>
+     <p class="place">📍 雪嶺・雪聲寺</p>
+     <h3>雪山古寺</h3>
+     <p>一場百年前的暴雪，封住了雪聲寺最珍貴的寶物。帶著老住持留下的四句偈語上山，聽懂鐘聲，找回冰玉磬。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 3 / 5">★★★<i>★★</i></span></p>
+     <a class="btn pri" data-ep="4" href="ep4/index.html">開始尋寶</a>
+    </div>
+   </article>
+   <article class="ep">
+    <div class="cov"><img src="img/ep5.jpg" alt="雨夜黃昏的蘇州水巷，棟哥跪在烏篷船頭，一手提著油燈，一手翻開舊帳冊，盯著被鐵鍊鎖住的園林水門"><span class="cap"><span class="no">05</span><span class="ttl">煙雨園林</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時 30 分</span><span class="tag">單人</span></div>
+     <p class="place">📍 江南・蘇州半舫園</p>
+     <h3>煙雨園林</h3>
+     <p>雨中的水巷深處，一座荒廢的明代園林。帶著一本寫滿蘇州碼子的舊帳冊划進去，找回藏在石舫裡的山水手卷。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 3 / 5">★★★<i>★★</i></span></p>
+     <a class="btn pri" data-ep="5" href="ep5/index.html">開始尋寶</a>
+    </div>
+   </article>
+   <article class="ep">
+    <div class="cov"><img src="img/ep6.jpg" alt="霧中的龍江船廠，棟哥站在木板上舉起手電筒，仰頭看著巨大的寶船龍骨，腳邊放著一盞油燈"><span class="cap"><span class="no">06</span><span class="ttl">龍江寶船</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時 30 分</span><span class="tag">單人</span></div>
+     <p class="place">📍 南京・龍江寶船廠</p>
+     <h3>龍江寶船</h3>
+     <p>鄭和寶船出發的船廠，只剩幾條長長的作塘。跟著陸行舟留下的一句話走進霧裡，找回他親手畫的航海圖卷。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 4 / 5">★★★★<i>★</i></span></p>
+     <a class="btn pri" data-ep="6" href="ep6/index.html">開始尋寶</a>
+    </div>
+   </article>
+   <article class="ep">
+    <div class="cov"><img src="img/ep7.jpg" alt="清晨雲霧中的山間古道，棟哥把一個舊銅馬鈴貼在耳邊專心聽，手裡拿著發黃的歌本，身旁是刻著馬的石碑，山下是紅土牆的古鎮"><span class="cap"><span class="no">07</span><span class="ttl">馬幫古道</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時 30 分</span><span class="tag">單人</span></div>
+     <p class="place">📍 雲南・沙溪古鎮</p>
+     <h3>馬幫古道</h3>
+     <p>茶馬古道上的古鎮，清晨的山谷全是霧。帶著一本馬幫的《趕馬調》歌本，循著歌走進古鎮，找回鍋頭趙大替陸行舟藏起來的東西。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 4 / 5">★★★★<i>★</i></span></p>
+     <a class="btn pri" data-ep="7" href="ep7/index.html">開始尋寶</a>
+    </div>
+   </article>
+   <article class="ep soon">
+    <div class="cov"><span class="no">08</span></div>
+    <div class="in">
+     <div class="tags"><span class="tag">籌備中</span></div>
+     <h3>下一站，尚未公開</h3>
+     <p>棟哥的背包裡，還有一張沒拿出來的地圖。</p>
+     <span class="btn" aria-disabled="true">敬請期待</span>
+    </div>
+   </article>
+  </div>
+ </section>
+
+ <section id="book" aria-labelledby="book-h">
+  <div class="sec-h"><h2 id="book-h">玉牌收藏冊</h2><span id="bcount">已收集 0 / 20 塊</span></div>
+  <p class="lead">明代鄭和船隊的書記官陸行舟，把一首五言絕句刻成二十塊玉牌，一塊一字，藏在他走過的二十個地方。每破一集，就能帶回一塊。</p>
+  <div class="poem" id="poem"></div>
+  <details class="bak">
+   <summary>備份與還原進度</summary>
+   <p>進度存在這台裝置的這個瀏覽器裡。換手機、換電腦，或改用別的 App 打開連結之前，先複製備份碼，到新的地方貼上還原。</p>
+   <div class="row l"><button class="btn" id="bakMake" type="button">產生備份碼</button></div>
+   <textarea id="bakOut" readonly rows="3" hidden aria-label="備份碼"></textarea>
+   <p class="msg" id="bakMsg" role="status"></p>
+   <label for="bakIn">貼上備份碼</label>
+   <textarea id="bakIn" rows="3" placeholder="YLY1-…"></textarea>
+   <div class="row l"><button class="btn" id="bakLoad" type="button">還原進度</button></div>
+  </details>
+ </section>
+
+ <section aria-labelledby="how-h">
+  <div class="sec-h"><h2 id="how-h">怎麼玩</h2></div>
+  <div class="how">
+   <div><b>不用動作</b><p>沒有跳躍、沒有計時追逐。點選、觀察、組合道具，像密室逃脫一樣慢慢想。</p></div>
+   <div><b>不用上網查</b><p>所有答案都藏在畫面裡。需要的線索，一定找得到。</p></div>
+   <div><b>卡關有提示</b><p>每一關都有分段提示，先給方向，再給細節，不會直接爆雷。</p></div>
+   <div><b>進度自動保存</b><p>中途離開或關機都沒關係，用同一個瀏覽器再打開，會從上次的房間繼續。換手機或電腦前，先到收藏冊複製「備份碼」。</p></div>
+  </div>
+ </section>
+</main>
+<footer><b class="ft">岳來岳愛你尋寶隊</b><span class="nw">本故事純屬虛構。</span><span class="nw">遊戲中的人物、地點、</span><span class="nw">古籍《行舟錄》與玉牌皆為虛構，</span><span class="nw">部分歷史背景取材自真實史料。</span></footer>
+
+<script>
+{
+const Y=window.YLY,$=i=>document.getElementById(i);
+const KEYS=['yly-v1','tomb-v2','wreck-v1','temple-v1','snow-v1','rain-v1','ship-v1','caravan-v1','tomb-sound'];
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const LVN={1:['墓道入口','壁畫長廊','陪葬品室','星象祭室','主墓室'],2:['礁石灘','貨艙','水手艙','船長室','底艙密室'],3:['神廟前庭','鏡之迴廊','聖泉室','月相壁畫廳','日月殿'],4:['山門雪徑','鐘樓','藏經閣','寒潭','雪聲殿'],5:['水巷碼頭','漏窗長廊','曲水流觴','月洞拱橋','石舫'],6:['作塘碼頭','木料工坊','牽星台','天妃祠','舵桿暗庫'],7:['南山古道','趙記馬店','四方街古戲台','戲台後台','戲台下的暗室']};
+const got=Y.got();
+// 每集卡片的進度
+for(const a of document.querySelectorAll('a[data-ep]')){
+  const n=+a.dataset.ep,s=rd(Y.EPS[n].key),tags=a.closest('.in').querySelector('.tags');
+  let t='';
+  if(got[n]||(s&&s.f&&s.f.won)){t='<span class="tag on prog done">已破關・玉牌「'+Y.EPS[n].ch+'」</span>';a.textContent='再玩一次'}
+  else if(s&&(s.t>0||s.lv>0)){t='<span class="tag prog">進行中・'+LVN[n][s.lv|0]+'</span>';a.textContent='繼續尋寶'}
+  if(t)tags.insertAdjacentHTML('beforeend',t);
+}
+// 繼續冒險
+{const c=(rd('yly-v1')||{}).cur;if(c&&Y.EPS[c]){const s=rd(Y.EPS[c].key);const won=got[c]||(s&&s.f&&s.f.won);
+  const nx=won?c+1:c;
+  if(Y.EPS[nx]){const b=$('cont');b.hidden=false;b.href='ep'+nx+'/index.html';b.textContent=(won?'前往第'+Y.NUM[nx-1]+'集：':'繼續冒險：')+Y.EPS[nx].name;$('pick').className='btn'}}}
+// 收藏冊
+{const byCh={};for(const n in Y.EPS)if(got[n])byCh[Y.EPS[n].ch]=1;
+ let h='';for(let l=0;l<4;l++){h+='<div class="ln">';for(let i=0;i<5;i++){const ch=Y.POEM[l*5+i];h+=byCh[ch]?'<div class="t on" title="已收集">'+ch+'</div>':'<div class="t" aria-label="未收集">？</div>'}h+='</div>'}
+ $('poem').innerHTML=h;$('bcount').textContent='已收集 '+Object.keys(byCh).length+' / 20 塊'}
+// 備份與還原
+$('bakMake').onclick=async()=>{
+  const o={};for(const k of KEYS){try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}}
+  const code='YLY1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  const t=$('bakOut');t.hidden=false;t.value=code;t.select();
+  try{await navigator.clipboard.writeText(code);$('bakMsg').textContent='已複製備份碼，貼到記事本或傳給自己保存。'}
+  catch(e){$('bakMsg').textContent='請長按上面的文字，全選後複製保存。'}
+};
+$('bakLoad').onclick=()=>{
+  const v=$('bakIn').value.trim();
+  try{if(!v.startsWith('YLY1-'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
+    let n=0;for(const k of KEYS)if(typeof o[k]==='string'){localStorage.setItem(k,o[k]);n++}
+    if(!n)throw 0;$('bakMsg').textContent='進度已還原，重新整理中…';setTimeout(()=>location.reload(),600);
+  }catch(e){$('bakMsg').textContent='這串備份碼讀不出來，請確認有完整複製。'}
+};
+}
+</script>
+</body>
+</html>
