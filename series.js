@@ -11,9 +11,10 @@ const EPS={
   5:{name:'煙雨園林',ch:'槎',key:'rain-v1'},
   6:{name:'龍江寶船',ch:'闊',key:'ship-v1'},
   7:{name:'馬幫古道',ch:'馬',key:'caravan-v1'},
-  8:{name:'票號密押',ch:'寄',key:'piaohao-v1'}
+  8:{name:'票號密押',ch:'寄',key:'piaohao-v1'},
+  9:{name:'圓樓祖訓',ch:'鄉',key:'tulou-v1'}
 };
-const LAST=8; // 已開放的最後一集
+const LAST=9; // 已開放的最後一集
 function get(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}}
 function put(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function tablet(ch,size){

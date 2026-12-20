@@ -228,8 +228,19 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-al
      <a class="btn pri" data-ep="8" href="ep8/index.html">開始尋寶</a>
     </div>
    </article>
+   <article class="ep">
+    <div class="cov"><img src="img/ep9.jpg" alt="午後的陽光斜照進一座巨大的圓形土樓，棟哥站在三樓的木迴廊上，一手扶著欄杆、一手捧著翻開的祖訓冊，望向一圈圈的屋頂和中間的祖堂"><span class="cap"><span class="no">09</span><span class="ttl">圓樓祖訓</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時 30 分</span><span class="tag">單人</span></div>
+     <p class="place">📍 福建・永定土樓</p>
+     <h3>圓樓祖訓</h3>
+     <p>山坳裡一座空了多年的客家圓樓，開基祖留下十條祖訓。照著祖訓，從樓門一圈一圈走到中庭，找回陸行舟託付給葉家的東西。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 4 / 5">★★★★<i>★</i></span></p>
+     <a class="btn pri" data-ep="9" href="ep9/index.html">開始尋寶</a>
+    </div>
+   </article>
    <article class="ep soon">
-    <div class="cov"><span class="no">09</span></div>
+    <div class="cov"><span class="no">10</span></div>
     <div class="in">
      <div class="tags"><span class="tag">籌備中</span></div>
      <h3>下一站，尚未公開</h3>
@@ -271,9 +282,9 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-al
 <script>
 {
 const Y=window.YLY,$=i=>document.getElementById(i);
-const KEYS=['yly-v1','tomb-v2','wreck-v1','temple-v1','snow-v1','rain-v1','ship-v1','caravan-v1','piaohao-v1','tomb-sound'];
+const KEYS=['yly-v1','tomb-v2','wreck-v1','temple-v1','snow-v1','rain-v1','ship-v1','caravan-v1','piaohao-v1','tulou-v1','tomb-sound'];
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const LVN={1:['墓道入口','壁畫長廊','陪葬品室','星象祭室','主墓室'],2:['礁石灘','貨艙','水手艙','船長室','底艙密室'],3:['神廟前庭','鏡之迴廊','聖泉室','月相壁畫廳','日月殿'],4:['山門雪徑','鐘樓','藏經閣','寒潭','雪聲殿'],5:['水巷碼頭','漏窗長廊','曲水流觴','月洞拱橋','石舫'],6:['作塘碼頭','木料工坊','牽星台','天妃祠','舵桿暗庫'],7:['南山古道','趙記馬店','四方街古戲台','戲台後台','戲台下的暗室'],8:['南大街','恆裕昌前櫃','帳房','喬家後院','地下銀庫']};
+const LVN={1:['墓道入口','壁畫長廊','陪葬品室','星象祭室','主墓室'],2:['礁石灘','貨艙','水手艙','船長室','底艙密室'],3:['神廟前庭','鏡之迴廊','聖泉室','月相壁畫廳','日月殿'],4:['山門雪徑','鐘樓','藏經閣','寒潭','雪聲殿'],5:['水巷碼頭','漏窗長廊','曲水流觴','月洞拱橋','石舫'],6:['作塘碼頭','木料工坊','牽星台','天妃祠','舵桿暗庫'],7:['南山古道','趙記馬店','四方街古戲台','戲台後台','戲台下的暗室'],8:['南大街','恆裕昌前櫃','帳房','喬家後院','地下銀庫'],9:['念祖樓門前','祖堂','天井','樓上祖房','中庭石環']};
 const got=Y.got();
 // 每集卡片的進度
 for(const a of document.querySelectorAll('a[data-ep]')){
