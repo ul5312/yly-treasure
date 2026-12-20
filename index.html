@@ -107,7 +107,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-al
  <div class="box">
   <p class="sub">每一張藏寶圖，都從博物館的研究室出發。菱兒讀懂線索，棟哥帶著地圖上路，走進一個個沉睡已久的地方。不用身手，只用眼力和腦力。</p>
   <p class="sub">六百年前，有人把一首詩刻成二十塊玉牌，藏在他走過的地方。湊齊了，才讀得懂最後一句。</p>
-  <div class="row"><a class="btn pri" id="cont" href="#episodes" hidden>繼續冒險</a><a class="btn pri" id="pick" href="#episodes">選擇尋寶任務</a><a class="btn" href="#book">玉牌收藏冊</a><a class="btn" href="#team">認識隊員</a></div>
+  <div class="row"><a class="btn pri" id="cont" href="#episodes" hidden>繼續冒險</a><a class="btn pri" id="pick" href="#episodes">選擇尋寶任務</a><a class="btn" href="#book">玉牌收藏冊</a><a class="btn" href="#team">認識隊員</a><a class="btn" href="#bak" id="bakBtn">備份／還原進度</a></div>
   <p class="note"><span class="nw">本故事純屬虛構。</span><span class="nw">遊戲中的人物、地點、</span><span class="nw">古籍《行舟錄》與玉牌皆為虛構，</span><span class="nw">部分歷史背景取材自真實史料。</span></p>
  </div>
 </header>
@@ -233,7 +233,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-al
   <div class="sec-h"><h2 id="book-h">玉牌收藏冊</h2><span id="bcount">已收集 0 / 20 塊</span></div>
   <p class="lead">明代鄭和船隊的書記官陸行舟，把一首五言絕句刻成二十塊玉牌，一塊一字，藏在他走過的二十個地方。每破一集，就能帶回一塊。</p>
   <div class="poem" id="poem"></div>
-  <details class="bak">
+  <details class="bak" id="bak">
    <summary>備份與還原進度</summary>
    <p>進度存在這台裝置的這個瀏覽器裡。換手機、換電腦，或改用別的 App 打開連結之前，先複製備份碼，到新的地方貼上還原。</p>
    <div class="row l"><button class="btn" id="bakMake" type="button">產生備份碼</button></div>
@@ -281,6 +281,7 @@ for(const a of document.querySelectorAll('a[data-ep]')){
  let h='';for(let l=0;l<4;l++){h+='<div class="ln">';for(let i=0;i<5;i++){const ch=Y.POEM[l*5+i];h+=byCh[ch]?'<div class="t on" title="已收集">'+ch+'</div>':'<div class="t" aria-label="未收集">？</div>'}h+='</div>'}
  $('poem').innerHTML=h;$('bcount').textContent='已收集 '+Object.keys(byCh).length+' / 20 塊'}
 // 備份與還原
+{const d=$('bak'),op=()=>{d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),30)};$('bakBtn').onclick=e=>{e.preventDefault();op()};if(location.hash==='#bak')op()}
 $('bakMake').onclick=async()=>{
   const o={};for(const k of KEYS){try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}}
   const code='YLY1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
