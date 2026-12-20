@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-ep="8">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>票號密押</title>
+<script src="../series.js"></script>
+<meta name="claude:search" content="岳來岳愛你尋寶隊第八集。一款點擊式解謎尋寶遊戲：深夜走進山西平遙南大街的老票號恆裕昌，讀門前石獅足下的字、在前櫃撥算盤算出寄存的銀兩、用密押冊驗出真假匯票、在喬家後院的照壁上找出福祿壽喜，最後在地下銀庫找到鎮庫金元寶和「寄」字玉牌。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0d12;--ink:#efe6d6;--dim:#b4a894;--stone:#221c1c;--line:#5a4232;--carve:#e8c070;--fire:#e8603a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;max-width:1100px;margin:0 auto;padding:18px 16px 10px}
+h1{font:900 clamp(28px,5vw,42px)/1.05 "Noto Serif TC",serif;margin:0}
+h1 small{display:block;font:600 16px/1.4 "Noto Serif TC",serif;color:var(--fire);margin-top:6px}
+#prog{color:var(--dim);font-variant-numeric:tabular-nums;display:flex;gap:14px;align-items:center}
+#prog i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--carve);margin-left:3px;vertical-align:-2px;opacity:.35}
+#prog i.on{opacity:1}
+main{max-width:1100px;margin:0 auto;padding:0 16px 28px}
+#wrap{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;touch-action:manipulation}
+#scene{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.hot{cursor:pointer}
+#msg{min-height:3.2em;margin:12px 0 10px;padding:10px 14px;background:var(--stone);border-left:3px solid var(--fire);border-radius:6px}
+#bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#inv{display:flex;flex-wrap:wrap;gap:8px}
+.slot{width:60px;height:60px;border-radius:10px;border:1px solid var(--line);background:#22160f;display:grid;place-items:center;padding:6px;color:var(--carve)}
+button.slot{cursor:pointer}
+.slot.sel{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset;background:#3a2418}
+.slot svg{width:100%;height:100%}
+#tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 16px/1 "Noto Sans TC",sans-serif;color:var(--ink);background:#4a2c1a;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:#5a3822}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.hot:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+button.main{background:var(--fire);color:#1a1004;border-color:var(--fire);font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(10,5,2,.84);display:none;place-items:center;padding:16px;z-index:9}
+#modal.on{display:grid}
+#mbox{width:min(600px,100%);max-height:92vh;overflow:auto;background:#24170f;border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;position:relative}
+#mbox h2{font:900 24px/1.2 "Noto Serif TC",serif;margin:0 40px 12px 0}
+#mclose{position:absolute;top:10px;right:10px;width:44px;padding:0}
+.view{background:#2f1f14;border-radius:10px;display:block;width:100%;height:auto;color:var(--carve)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row.c{justify-content:center}
+.note{border-top:1px solid var(--line);padding:12px 0}
+.note h3{margin:0 0 6px;font:600 17px/1.3 "Noto Serif TC",serif;color:var(--carve)}
+.note p{margin:4px 0}
+.lvh{font:900 19px/1.3 "Noto Serif TC",serif;color:var(--fire);margin:18px 0 4px}
+.paper{background:#e8d8b0;color:#3a2410;border-radius:6px;padding:14px 16px;font-family:"Noto Serif TC",serif;line-height:1.9}
+.paper h4{margin:0 0 4px;text-align:center;font-size:17px}
+.hint{background:#160e0a;border-radius:8px;padding:10px 12px;margin:8px 0}
+.stat{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0}
+.stat b{display:block;font:900 30px/1.1 "Noto Serif TC",serif;color:var(--fire)}
+.small{font-size:14px;color:var(--dim)}
+.hrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;font-size:15px;margin:6px 0}
+.hrs b{font-size:18px}
+.dialbox{display:grid;justify-items:center;gap:10px}
+.dialbox svg{width:min(320px,100%);height:auto}
+.ctl{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.ctl b{font:900 24px/1 "Noto Serif TC",serif;color:var(--carve);min-width:5em;text-align:center}
+.grid svg{width:100%;height:auto;max-width:460px;display:block;margin:auto;background:#1c130c;border-radius:10px}
+.jugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin:10px 0}
+.jugs svg{width:100%;max-width:120px;height:auto}
+.jugs b{display:block;font:900 20px/1.3 "Noto Serif TC",serif;color:var(--carve)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts button{font-size:15px;padding:0 8px;min-height:44px}
+.slide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:min(330px,100%);margin:10px auto;background:#140d08;padding:3px;border-radius:8px}
+.slide button{padding:0;border-radius:2px;min-height:0;aspect-ratio:1;background:#140d08;border:0;overflow:hidden}
+.slide button.blank{background:#0b0704;cursor:default}
+.slide button.tip{outline:4px solid var(--fire);outline-offset:-4px;box-shadow:0 0 18px var(--fire);position:relative;z-index:1}
+.slide svg{width:100%;height:100%;display:block}
+.lampv svg{width:min(300px,100%);height:auto;display:block;margin:auto}
+.gl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.gl button{width:56px;height:56px;padding:6px}
+.gl button.sel{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset}
+.gl svg{width:100%;height:100%}
+.ling{margin:0 0 10px}
+.ling img{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;margin:0 auto;border-radius:10px;border:1px solid var(--line)}
+.ling .say{background:#160e0a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative;margin-top:12px}
+.ling .say:before{content:"";position:absolute;left:46%;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--line)}
+.onair{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fire);margin-bottom:4px}
+.onair i{width:8px;height:8px;border-radius:50%;background:var(--fire);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.victory{position:relative;margin:-4px 0 12px;border-radius:12px;overflow:hidden;border:2px solid #e0b04f;box-shadow:0 0 0 4px rgba(224,176,79,.18),0 0 40px rgba(255,190,80,.35)}
+.victory img{display:block;width:100%;height:auto}
+.victory .vt{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 12px;text-align:center;background:linear-gradient(180deg,transparent,rgba(10,6,2,.88));font:900 clamp(26px,6vw,40px)/1.15 "Noto Serif TC",serif;color:#ffd77a;text-shadow:0 2px 0 #6b4210,0 0 18px rgba(255,200,90,.7);letter-spacing:.08em}
+.victory .vt small{display:block;font:700 13px/1.6 "Noto Sans TC",sans-serif;color:#f3e3c0;letter-spacing:.2em;text-shadow:none;margin-top:4px}
+.victory:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.35) 50%,transparent 60%);transform:translateX(-120%);animation:shine 2.6s .6s ease-out 2}
+@keyframes shine{to{transform:translateX(120%)}}
+.medal{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:linear-gradient(#f6d27a,#c8902c);color:#2a1804;font:900 18px/1.3 "Noto Serif TC",serif;box-shadow:0 2px 0 #7a5010}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.beam{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.7}}
+#frags b{display:inline-block;min-width:22px;text-align:center;font:700 18px/1 "Noto Serif TC",serif;color:var(--carve);opacity:.3}
+#frags b.on{opacity:1}
+button.tip{background:var(--fire);color:#1a1004;box-shadow:0 0 16px var(--fire)}
+.rings{display:flex;gap:5px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.rings div{display:grid;gap:6px;justify-items:center;background:#b89040;border:2px solid #4a3010;border-radius:10px;padding:4px}
+.rings b{font:900 28px/1.2 "Noto Serif TC",serif;color:#2a1808;background:#efe2b8;width:42px;text-align:center;border-radius:4px}
+.rings button{width:42px;min-height:40px;padding:0;background:#6a4a20;border-color:#4a3010}
+.rings button.tip{background:var(--fire)}
+.abacus{display:flex;gap:6px;justify-content:center;background:#3a2010;border:3px solid #1a0c06;border-radius:8px;padding:6px;margin:8px auto;max-width:280px}
+.rod{display:grid;justify-items:center;gap:2px}
+.rod small{color:var(--carve)}.rod b{font-size:18px;color:var(--carve)}
+.rod button{width:44px;min-height:30px;padding:0}
+.tks{display:grid;gap:5px;max-width:520px;margin:4px auto}
+.tk{display:flex;align-items:center;gap:6px;background:#e8dcc0;color:#2a1808;border-radius:6px;padding:4px 8px}
+.tk .tx{flex:1;font:16px/1.4 "Noto Serif TC",serif}
+.tk .ya{float:right;color:#9a2a1a;font-weight:700}
+.tk .vb{display:flex;gap:4px}
+.tk .vb button{min-height:34px;padding:0 10px}
+.tk .vb button.on{background:#9a2a1a;color:#fff;border-color:#9a2a1a}
+.tk .vb button.tip{background:var(--fire)}
+.bricks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px;margin:6px auto;background:#5a564e;padding:6px;border-radius:6px}
+.bricks button{padding:2px 0;display:grid;justify-items:center;min-height:0;background:#8a867c;border-color:#4a463e;color:#1a1814}
+.bricks button small{font-size:12px}
+.bricks button.out{background:#2a2824;color:var(--dim);transform:translateY(-3px);box-shadow:0 4px 0 #1a1814}
+.bricks button.tip{background:var(--fire)}
+.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin:6px auto}
+.boxes button{min-height:44px;font:700 22px "Noto Serif TC",serif;background:#5a3a22}
+.boxes button.on,.hes button.on{background:#c8a060;color:#1a1004;border-color:#c8a060}
+.hes{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:440px;margin:0 auto}
+.hes button{padding:0;min-height:36px;font-size:15px}
+.boxes button.tip,.hes button.tip{background:var(--fire)}
+.tw{animation:tw 1.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.onair i,.beam{animation:none}.victory:after{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>票號密押<small id="sub">第一關 · 南大街</small></h1>
+  <span id="prog"><span id="frags"></span><span id="clock">00:00</span></span>
+</header>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs id="gdefs">
+    <linearGradient id="gBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6bf74"/><stop offset="1" stop-color="#8a5f28"/></linearGradient>
+  </defs>
+</svg>
+
+<div id="wrap">
+<svg id="scene" viewBox="0 0 1000 560" role="img" aria-label="票號密押場景">
+  <defs>
+    <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1020"/><stop offset=".6" stop-color="#1a2236"/><stop offset="1" stop-color="#2a2a38"/></linearGradient>
+    <radialGradient id="gMoon"><stop offset="0" stop-color="#f4ecd0" stop-opacity=".35"/><stop offset="1" stop-color="#f4ecd0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gGlow"><stop offset="0" stop-color="#ffb060" stop-opacity=".5"/><stop offset="1" stop-color="#ff8030" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="world"></g>
+</svg>
+</div>
+
+<div id="msg" aria-live="polite">點擊畫面中的東西來調查。</div>
+<div id="bar">
+  <div id="inv" aria-label="背包"></div>
+  <div id="tools">
+    <button id="bNote">尋寶手記</button>
+    <button id="bHint">📻 呼叫菱兒</button>
+    <button id="bNext" class="main" hidden>▶ 下一關</button>
+    <button id="bReset">重新開始</button>
+    <button id="bSnd" aria-pressed="true">🔊 音效</button>
+  </div>
+</div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true"><div id="mbox"><button id="mclose" aria-label="關閉">✕</button><div id="mbody"></div></div></div>
+
+<script>
+{
+const KEY='piaohao-v1';
+const $=s=>document.querySelector(s);
+const CN='一二三四';
+const PG='壹貳參肆';
+// L1: door letter-lock, four rings with the same eight characters
+const RING='天下匯通南北東西';
+const LOCK_OK=[2,3,0,1]; // 匯 通 天 下
+// L2: abacus, four rods 千 百 十 兩
+const AB_OK=[1,3,2,3];   // 1323 兩
+// L3: 密押 verses and the six drafts waiting to be checked
+const MV='誠信立身為本勤儉持家有方';   // 月押：正月…臘月
+const NV='莫欺心頭秤常懷戒慎思';       // 數押：一…十
+const MON=['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','臘月'];
+const NUM='一二三四五六七八九十';
+// [month index, amount (hundreds of 兩), 月押, 數押]
+const TKS=[[2,4,'立','頭'],[6,2,'勤','欺'],[4,6,'本','常'],[8,8,'持','慎'],[9,1,'家','莫'],[0,5,'信','秤']];
+const TK_OK=TKS.map(([m,n,a,b])=>MV[m]===a&&NV[n-1]===b?0:1); // 0 真 1 偽
+// L4: brick carvings on the screen wall, left→right, top→bottom
+const BRICKS=[['魚','年年有「餘」'],['蝙蝠',''],['花瓶','平「安」'],['鹿',''],['蓮花','「連」年'],['喜鵲',''],['白菜','「百財」'],['壽桃',''],['獅子','']];
+const BK_OK=[0,1,0,1,0,1,0,1,0]; // 蝙蝠 鹿 喜鵲 壽桃 pulled out
+// Final: strongboxes numbered with the Thousand Character Classic
+const QZW='天地玄黃宇宙洪荒';
+const BOXES=['荒','玄','天','宙','黃','洪','宇','地']; // wall layout
+const BOX_OK=6;   // 宇 = 5th character, 秤 = 5
+const HE_OK=1;    // 第二盒, 欺 = 2
+const fresh=()=>({v:1,lv:0,inv:['rec'],sel:null,f:{},notes:{},hints:{},t:0,lk:[5,6,7,4],ab:[0,0,0,0],tv:[-1,-1,-1,-1,-1,-1],bk:[0,0,0,0,0,0,0,0,0],bx:-1,hx:-1,egg:0});
+let S,stepTip=null;
+
+// ---------- items ----------
+const ITEMS={
+  rec:{n:'《行舟錄》抄頁',d:'周教授抄錄的《行舟錄》，其中一頁講到平遙。點擊可以看。',i:'<rect x="10" y="8" width="40" height="46" rx="2" fill="#e4d4a8" stroke="#5a4520" stroke-width="2"/><path d="M40,14 v34 M32,14 v34 M24,14 v28 M16,14 v20" stroke="#5a4520" stroke-width="2"/>'},
+  pole:{n:'叉竿',d:'一根長長的竹竿，頂端分成兩叉，是店家用來掛取招牌和燈籠的。',i:'<path d="M14,54 L44,10" stroke="#a8884a" stroke-width="5" stroke-linecap="round"/><path d="M44,10 l-2,-6 M44,10 l6,-2" stroke="#a8884a" stroke-width="4" stroke-linecap="round"/>'},
+  lamp:{n:'燈籠',d:'一盞紅紙燈籠，裡面的蠟燭還點著。走到暗處，提著它就看得見。',i:'<path d="M30,6 v8" stroke="#3a2414" stroke-width="3"/><rect x="16" y="14" width="28" height="36" rx="10" fill="#d8402a" stroke="#5a1008" stroke-width="2"/><path d="M16,24 h28 M16,40 h28" stroke="#8a2010" stroke-width="2"/><circle cx="30" cy="32" r="6" fill="#ffd880"/>'},
+  code:{n:'密押冊',d:'恆裕昌票號的密押冊，記著兩首當作暗字用的詩。點擊可以看。',i:'<rect x="12" y="8" width="36" height="46" rx="2" fill="#3a4a6a" stroke="#1a2030" stroke-width="2"/><rect x="20" y="14" width="10" height="30" fill="#e8dcc0"/><path d="M12,16 h-3 M12,28 h-3 M12,40 h-3" stroke="#c8a050" stroke-width="2"/><circle cx="40" cy="46" r="4" fill="#b8281e"/>'},
+  key1:{n:'帳房鑰匙',d:'一把黃銅鑰匙，柄上刻著「帳」字。',i:'<circle cx="18" cy="30" r="9" fill="none" stroke="#c8a050" stroke-width="4"/><path d="M27,30 h24 M44,30 v8 M50,30 v6" stroke="#c8a050" stroke-width="4"/>'},
+  stub:{n:'存根',d:'一張發黃的寄存存根，上面記著取物的方法。點擊可以看。',i:'<rect x="14" y="8" width="32" height="46" fill="#e8d8b0" stroke="#6a5028" stroke-width="2"/><path d="M14,14 h32" stroke="#b8281e" stroke-width="2" stroke-dasharray="3 3"/><path d="M38,20 v26 M30,20 v26 M22,20 v18" stroke="#5a4520" stroke-width="2"/><rect x="18" y="42" width="10" height="8" fill="#b8281e" opacity=".8"/>'},
+  key2:{n:'後院鑰匙',d:'一把鐵鑰匙，柄上繫著一段褪色的紅繩。',i:'<circle cx="18" cy="30" r="9" fill="none" stroke="#7a7a80" stroke-width="4"/><path d="M27,30 h24 M44,30 v8 M50,30 v6" stroke="#7a7a80" stroke-width="4"/><path d="M10,30 q-6,10 2,18" stroke="#c0302a" stroke-width="2" fill="none"/>'},
+  key3:{n:'庫鑰',d:'一把又粗又長的鐵鑰匙，柄上鑄著一個「庫」字。',i:'<rect x="8" y="22" width="18" height="16" rx="3" fill="none" stroke="#5a5a60" stroke-width="4"/><path d="M26,30 h26 M44,30 v10 M50,30 v8" stroke="#5a5a60" stroke-width="5"/>'}
+};
+
+// ---------- state ----------
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const say=t=>{$('#msg').textContent=t};
+const give=id=>{if(!S.inv.includes(id))S.inv.push(id)};
+const take=id=>{S.inv=S.inv.filter(x=>x!==id);if(S.sel===id)S.sel=null};
+const has=id=>S.inv.includes(id);
+const note=id=>{S.notes[id]=1};
+const reveal=(id,ms)=>setTimeout(()=>{if(!$('#modal').classList.contains('on')){LV[S.lv].on[id]?.();render()}},ms);
+
+// ---------- sound ----------
+const SND={on:(()=>{try{return localStorage.getItem('tomb-sound')!=='0'}catch(e){return true}})()};
+let ac,master,nbuf,amb=null;
+function actx(){if(!SND.on)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);const n=ac.sampleRate*2;nbuf=ac.createBuffer(1,n,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function env(g,t,a,d,v){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f=660,d=.18,type='triangle',v=.12,when=0,slide=0){const c=actx();if(!c)return;try{const t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);env(g,t,.005,d,v);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function noise(d=.2,{type='bandpass',f=1000,f2=0,q=1,v=.1,a=.005,when=0}={}){const c=actx();if(!c)return;try{const t=c.currentTime+when,s=c.createBufferSource(),bq=c.createBiquadFilter(),g=c.createGain();s.buffer=nbuf;s.loop=true;bq.type=type;bq.frequency.setValueAtTime(f,t);if(f2)bq.frequency.exponentialRampToValueAtTime(f2,t+a+d);bq.Q.value=q;env(g,t,a,d,v);s.connect(bq).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+a+d+.05)}catch(e){}}
+const sfx={
+  click:()=>tone(900,.04,'square',.025),
+  pick:()=>{noise(.12,{f:2500,q:.8,v:.06});tone(520,.09,'triangle',.08,.02);tone(780,.14,'triangle',.08,.1)},
+  paper:()=>{for(let i=0;i<3;i++)noise(.08,{f:2600+i*800,q:.7,v:.08,when:i*.07})},
+  creak:()=>{tone(180,.6,'sawtooth',.03,0,120);noise(.6,{f:400,q:6,v:.06,a:.1})},
+  stone:()=>{noise(.5,{type:'lowpass',f:500,f2:200,q:2,v:.35,a:.03});tone(80,.4,'sine',.15)},
+  wood:()=>{noise(.12,{type:'lowpass',f:900,q:4,v:.35});tone(210,.12,'triangle',.12)},
+  turn:()=>{noise(.12,{type:'lowpass',f:1200,q:3,v:.2});tone(260,.06,'triangle',.06)},
+  bead:()=>{noise(.03,{type:'highpass',f:3000,v:.25});tone(1500,.04,'triangle',.05)},
+  stamp:()=>{noise(.1,{type:'lowpass',f:700,q:3,v:.4});tone(140,.12,'sine',.12)},
+  coin:()=>[2600,3300,2900].forEach((f,i)=>tone(f,.25,'sine',.04,i*.08)),
+  knock:()=>{[0,.22].forEach(w=>{noise(.06,{type:'lowpass',f:700,v:.4,when:w});tone(160,.08,'sine',.12,w)})},
+  meow:()=>{tone(700,.35,'sawtooth',.03,0,1100);tone(1000,.3,'triangle',.03,.25,600)},
+  rumble:(d=1.6)=>{noise(d,{type:'lowpass',f:160,q:1,v:.5,a:.15});tone(48,d,'sine',.25)},
+  unlock:()=>{noise(.04,{type:'highpass',f:2500,v:.3});tone(700,.08,'square',.04,.05);tone(1050,.18,'triangle',.08,.14)},
+  nope:()=>{tone(220,.12,'triangle',.06);tone(165,.18,'triangle',.06,.1)},
+  radio:()=>{noise(.45,{f:1600,q:.6,v:.12,a:.01});for(let i=0;i<6;i++)noise(.02,{type:'highpass',f:4000,v:.15,when:Math.random()*.4});tone(1000,.06,'sine',.05,.47)},
+  steps:()=>{for(let i=0;i<3;i++)noise(.1,{type:'lowpass',f:1200,v:.2,when:i*.3})},
+  glint:()=>[1568,2093,2637].forEach((f,i)=>tone(f,.35,'sine',.05,i*.06)),
+  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>{tone(f,.9,'triangle',.09,i*.14);tone(f*2,.5,'sine',.02,i*.14)});[2093,2637,3136].forEach((f,i)=>tone(f,.6,'sine',.03,.8+i*.1))},
+  cheer:()=>{[[392,0],[392,.16],[392,.32],[523,.5],[659,.9],[784,1.1],[1047,1.4]].forEach(([f,w],i)=>{tone(f,i>5?1.6:.3,'square',.035,w);tone(f/2,i>5?1.6:.3,'triangle',.06,w)});[1047,1319,1568].forEach(f=>tone(f,1.8,'sine',.03,1.4));for(let i=0;i<14;i++)tone(2200+Math.random()*2200,.08,'sine',.02,1.5+Math.random()*1.4)}
+};
+const chime=()=>{tone(523,.3);tone(784,.45,'triangle',.12,.14)};
+// ambience: night wind over the old town, a night-watchman's clapper far away now and then
+function ambStart(){const c=actx();if(!c||amb)return;try{const g=c.createGain();g.gain.value=.0001;g.connect(master);const s=c.createBufferSource();s.buffer=nbuf;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.7;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.06;lg.gain.value=180;lfo.connect(lg).connect(bp.frequency);s.connect(bp).connect(g);s.start();lfo.start();g.gain.exponentialRampToValueAtTime(.03,c.currentTime+2);amb={g,s,lfo,next:c.currentTime+6,clap:c.currentTime+12,timer:setInterval(ambTick,150)}}catch(e){}}
+function ambTick(){if(!amb||!ac||ac.state!=='running'||!S)return;const t=ac.currentTime;
+  if(t>amb.next){amb.next=t+6+Math.random()*9;const f=3600+Math.random()*700;for(let i=0;i<3;i++)tone(f,.04,'sine',.006,i*.09)}
+  if(t>amb.clap){amb.clap=t+26+Math.random()*24;[0,.5,1].forEach(w=>{noise(.05,{type:'bandpass',f:1400,q:4,v:.05,when:w});tone(900,.05,'triangle',.012,w)})}}
+function ambStop(){if(!amb)return;clearInterval(amb.timer);try{amb.s.stop();amb.lfo.stop();amb.g.disconnect()}catch(e){}amb=null}
+
+// ---------- modal ----------
+function modal(title,html){$('#mbody').innerHTML=`<h2>${title}</h2>${html}`;$('#modal').classList.add('on');$('#mclose').focus()}
+function closeM(){$('#modal').classList.remove('on');render()}
+$('#mclose').onclick=closeM;
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))closeM()});
+const curM=()=>$('#modal').classList.contains('on')?$('#mbody h2').textContent:'';
+
+// ---------- scenery helpers ----------
+const T=(x,y,t,fs=16,col='#e8d090',ls=4)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Noto Serif TC,serif" font-size="${fs}" fill="${col}" letter-spacing="${ls}">${t}</text>`;
+const lantern=(x,y,r=80)=>`<g pointer-events="none"><path d="M${x},${y-30} v12" stroke="#2a1810" stroke-width="3"/><rect x="${x-13}" y="${y-18}" width="26" height="32" rx="10" fill="#d8402a" stroke="#5a1008" stroke-width="2"/><path d="M${x-13},${y-8} h26 M${x-13},${y+4} h26" stroke="#8a2010" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gGlow)"/></g>`;
+const paperLines=(x,y,w,n,c='#5a4520')=>Array.from({length:n},(_,j)=>`<path d="M${x+w-8-j*9},${y+6} v${26+j%2*6}" stroke="${c}" stroke-width="2" opacity=".7"/>`).join('');
+// a stone lion seen from the front; male holds a ball under its paw, female shelters a cub
+const lion=(x,y,male,lit=1)=>{const c=lit?'#8a8478':'#3a3834',d=lit?'#4a443c':'#1e1c1a';return`<g transform="translate(${x} ${y})"><rect x="-58" y="40" width="116" height="60" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M-44,40 q-4,-70 12,-100 q32,-30 64,0 q16,30 12,100Z" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="0" cy="-58" r="34" fill="${c}" stroke="${d}" stroke-width="3"/>${Array.from({length:10},(_,k)=>{const a=k/10*Math.PI*2;return`<circle cx="${(Math.cos(a)*34).toFixed(1)}" cy="${(-58+Math.sin(a)*34).toFixed(1)}" r="9" fill="${c}" stroke="${d}" stroke-width="2"/>`}).join('')}<circle cx="-12" cy="-64" r="5" fill="${d}"/><circle cx="12" cy="-64" r="5" fill="${d}"/><path d="M-12,-44 q12,10 24,0" stroke="${d}" stroke-width="3" fill="none"/>${male?`<circle cx="${-30}" cy="26" r="16" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M-44,20 q14,-6 28,0 M-42,32 q12,4 24,0" stroke="${d}" stroke-width="2" fill="none"/>`:`<g transform="translate(30 20)"><ellipse rx="16" ry="12" fill="${c}" stroke="${d}" stroke-width="2.5"/><circle cx="0" cy="-14" r="10" fill="${c}" stroke="${d}" stroke-width="2.5"/></g>`}</g>`};
+
+// ---------- level views ----------
+const P=t=>`<p style="font-size:19px;line-height:2;margin:4px 0">${t}</p>`;
+const help=a=>`<div class="row c"><button data-act="${a}">📻 菱兒一步一步教</button></div>`;
+function recView(){note('rec');save();modal('《行舟錄》抄頁',`<div class="paper">${P('余北行，過平遙，宿南大街。')}${P('一牌寄於<b>喬氏</b>，喬東家親收，囑以<b>密押</b>守之。')}${P('他日來取者，須識其押。')}<p class="small" style="text-align:right;margin:0">——周教授抄本</p></div><p class="small">菱兒在無線電裡說：「平遙在山西，是保存得最完整的明清古城之一。喬家後來在南大街開了一家票號，叫『恆裕昌』。票號就是古代的銀行；『密押』是票號用來防偽的暗字。」</p>`)}
+function plateView(){note('plate');save();modal('門邊的銅牌',`<div class="paper" style="text-align:center">${P('本號門鎖　字環四道')}${P('門前二獅　<b>先雄後雌</b>')}${P('各讀其足下二字')}</div><p class="small">銅牌釘在大門右邊，字是刻上去的，摸得出來。</p>`)}
+function lionView(male){const lit=male||S.f.litL;
+ if(!male&&!S.f.litL){modal('左邊的石獅',`<svg viewBox="-80 -110 160 220" style="width:min(220px,70%);display:block;margin:auto;background:#0e1016;border-radius:10px">${lion(0,0,0,0)}</svg><p>左邊這隻石獅子整個躲在屋簷的陰影裡，黑漆漆的，只看得出一個輪廓。底座上好像刻著字，可是一個也看不清。</p>`);return}
+ note(male?'lionR':'lionL');save();
+ modal(male?'右邊的石獅':'左邊的石獅',`<svg viewBox="-80 -110 160 220" style="width:min(220px,70%);display:block;margin:auto;background:${male?'#1e2a3a':'#3a2214'};border-radius:10px">${lion(0,0,male,1)}${T(0,82,male?'匯　通':'天　下',22,'#2a2418',2)}</svg>
+ <p>${male?'這隻石獅子的右前爪下，<b>按著一顆繡球</b>。':'你提著燈籠湊近。這隻石獅子的前爪下，<b>護著一隻小獅子</b>。'}底座上刻著兩個字：<b style="font-size:20px">${male?'匯通':'天下'}</b>。</p>`)}
+function doorLockView(){
+ const ring=(k)=>`<div><button data-act="rg" data-k="${k}" data-d="-1" class="${stepTip===k+'-'?'tip':''}" aria-label="第${k+1}環往上">▲</button><b>${RING[S.lk[k]]}</b><button data-act="rg" data-k="${k}" data-d="1" class="${stepTip===k+'+'?'tip':''}" aria-label="第${k+1}環往下">▼</button></div>`;
+ modal('大門的字鎖',`<p class="small">大門上掛著一把黃銅字鎖，四道字環，每道都刻著同樣的八個字：${RING.split('').join('、')}。從左到右轉好四個字，再拉門環。</p><div class="rings">${[0,1,2,3].map(ring).join('')}</div><p style="text-align:center;font-size:20px;letter-spacing:.3em">${S.lk.map(i=>RING[i]).join('')}</p><div class="row c"><button data-act="pull" class="main ${stepTip==='pull'?'tip':''}">拉門環</button></div>${help('lockhelp')}`)}
+// L2
+function ledgerView(){note('ledger');save();modal('櫃台上的存銀帳',`<div class="paper">${P('<b>存銀帳</b>　（逐筆登記）')}<p style="font-size:18px;line-height:2;margin:4px 0">正月　喬東家存紋銀　一千二百五十兩<br>四月　喬東家存紋銀　四百八十兩　<b style="color:#b8281e">〔朱批：已取〕</b><br>六月　王記綢莊存紋銀　三百兩<br>八月　喬東家存制錢　三千文<br>臘月　喬東家存紋銀　七十兩</p></div><p class="small">燈籠的光照在帳頁上，每一筆都看得清清楚楚。</p>`)}
+function rateView(){note('rate');save();modal('牆上的牌價',`<div class="paper" style="text-align:center">${P('本號今日牌價')}${P('紋銀<b>一兩</b>　兌制錢<b>一千文</b>')}</div><p class="small">「紋銀」是銀子，「制錢」是銅錢。存銅錢的，要照牌價換算成銀兩。</p>`)}
+function abacusView(){note('drawer');save();
+ const rod=(k)=>{const d=S.ab[k],up=d>=5,low=d%5;
+  return`<div class="rod"><small>${'千百十兩'[k]}</small><button data-act="ab" data-k="${k}" data-d="1" class="${stepTip===k+'+'?'tip':''}" aria-label="${'千百十兩'[k]}位加一">▲</button><svg viewBox="0 0 40 150" width="30" height="104"><path d="M20,4 v142" stroke="#5a3a18" stroke-width="3"/><path d="M0,44 h40" stroke="#3a2010" stroke-width="5"/><ellipse cx="20" cy="${up?32:14}" rx="17" ry="9" fill="#6a2a1a" stroke="#2a0a06" stroke-width="2"/>${[0,1,2,3].map(j=>`<ellipse cx="20" cy="${j<low?58+j*19:80+j*19}" rx="17" ry="9" fill="#6a2a1a" stroke="#2a0a06" stroke-width="2"/>`).join('')}</svg><b>${d}</b><button data-act="ab" data-k="${k}" data-d="-1" class="${stepTip===k+'-'?'tip':''}" aria-label="${'千百十兩'[k]}位減一">▼</button></div>`};
+ modal('抽屜上的算盤鎖',`<p class="small" style="margin:0">掌櫃的抽屜上嵌著一把小算盤，抽屜面貼著一張紙條：</p><div class="paper" style="padding:4px 12px;text-align:center;margin:4px 0"><p style="font-size:18px;margin:0">喬東家寄存之銀　撥其<b>總數</b>（兩）即開</p></div><p class="small" style="margin:0">上面一顆珠子當五，下面一顆當一。按 ▲▼ 撥珠，四檔從左到右是千、百、十、兩。</p><div class="abacus">${[0,1,2,3].map(rod).join('')}</div><div class="row c" style="margin-top:6px"><button data-act="draw" class="main ${stepTip==='draw'?'tip':''}">拉開抽屜</button><button data-act="abhelp">📻 菱兒一步一步教</button></div>`)}
+function codeView(){note('code');save();modal('密押冊',`<div class="paper"><p class="small" style="margin:0;color:#7a3a1a">恆裕昌號　密押</p>${P('<b>月押</b>：以十二字當十二月')}<p style="font-size:24px;letter-spacing:.25em;margin:2px 0 10px;text-align:center">誠信立身為本<br>勤儉持家有方</p>${P('<b>數押</b>：以十字當一至十')}<p style="font-size:24px;letter-spacing:.25em;margin:2px 0;text-align:center">莫欺心頭秤<br>常懷戒慎思</p></div><p class="small">第一個字是正月（或「一」），第二個字是二月（或「二」），依此類推。票號在匯票上寫押字代替真正的月份和數目，外人看了也不懂。</p>`)}
+// L3
+function rule3View(){note('rule3');save();modal('帳房的驗票規矩',`<div class="paper">${P('驗票之法：')}${P('票上所書月份、銀數，各對<b>密押冊</b>。')}${P('<b>月押、數押皆合者為真</b>；一字不合，即為偽票。')}${P('六票驗畢，分入真偽二格，匣自開。')}</div>`)}
+function ticketsView(){
+ modal('待驗的六張匯票',`<p class="small" style="margin:0 0 6px">每張匯票寫著月份和銀數，右下角是兩個押字（先月押、後數押）。驗完每一張，按「真」或「偽」，六張都驗好了再按「放入驗票匣」。</p>
+ <div class="tks">${TKS.map(([m,n,a,b],i)=>`<div class="tk"><div class="tx"><b>第${NUM[i]}張</b>　${MON[m]}　匯銀${NUM[n-1]}百兩<span class="ya">押：${a}・${b}</span></div><div class="vb"><button data-act="tv" data-i="${i}" data-v="0" class="${S.tv[i]===0?'on':''}${stepTip==='t'+i+'-0'?' tip':''}">真</button><button data-act="tv" data-i="${i}" data-v="1" class="${S.tv[i]===1?'on':''}${stepTip==='t'+i+'-1'?' tip':''}">偽</button></div></div>`).join('')}</div>
+ <div class="row c"><button data-act="submit" class="main ${stepTip==='submit'?'tip':''}">放入驗票匣</button></div>${help('tkhelp')}`)}
+function stubView(){note('stub');save();modal('存根',`<div class="paper">${P('萬曆十年十月，陸公行舟寄存<b>玉牌一方</b>，喬東家親收。')}${P('取物之法：')}${P('後院照壁，抽出<b>「福祿壽喜」</b>四磚，推壁而入。')}${P('庫中箱號，依《千字文》；取第<b>〔秤〕</b>箱、第<b>〔欺〕</b>盒。')}</div><p class="small">「秤」和「欺」兩個字，旁邊都畫了一個小圈。</p>`)}
+// L4
+const brickPic=(n)=>({
+ 魚:'<path d="M-20,0 q20,-16 36,0 q-16,16 -36,0Z M16,0 l10,-9 v18Z" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/><circle cx="-10" cy="-2" r="2" fill="#4a3e30"/>',
+ 蝙蝠:'<path d="M0,-4 q-10,-14 -26,-8 q6,6 2,14 q10,-6 14,4 q4,-6 10,-6 q6,0 10,6 q4,-10 14,-4 q-4,-8 2,-14 q-16,-6 -26,8Z" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/><circle cx="0" cy="-2" r="4" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/>',
+ 花瓶:'<path d="M-6,-20 h12 v6 q14,8 10,22 q-4,12 -16,12 q-12,0 -16,-12 q-4,-14 10,-22Z" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/>',
+ 鹿:'<path d="M-18,8 q0,-10 14,-10 h14 q8,0 8,8 M-14,8 v14 M-6,8 v14 M8,8 v14 M16,8 v14 M18,-2 l4,-14 M22,-16 l-6,-8 M22,-16 l6,-8 M18,-2 q6,-2 8,2" fill="none" stroke="#4a3e30" stroke-width="3" stroke-linecap="round"/>',
+ 蓮花:'<path d="M0,10 q-8,-14 0,-26 q8,12 0,26Z M0,10 q-20,-4 -22,-18 q14,0 22,18Z M0,10 q20,-4 22,-18 q-14,0 -22,18Z" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/><path d="M-20,14 h40" stroke="#4a3e30" stroke-width="2"/>',
+ 喜鵲:'<path d="M-20,4 q10,-14 26,-8 l10,-6 l-2,8 q6,8 -4,14 q-14,6 -30,-8Z M-20,4 l-10,6" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/><circle cx="10" cy="-6" r="2" fill="#4a3e30"/><path d="M-26,18 h40" stroke="#4a3e30" stroke-width="2"/>',
+ 白菜:'<path d="M-4,18 q-18,-10 -12,-30 q8,-10 16,0 q8,-10 16,0 q6,20 -12,30Z" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/><path d="M0,16 v-26" stroke="#4a3e30" stroke-width="2"/>',
+ 壽桃:'<path d="M0,16 q-20,-6 -16,-22 q6,-12 16,-4 q10,-8 16,4 q4,16 -16,22Z" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/><path d="M0,-10 q4,-8 12,-10 M0,-10 q-6,-6 -12,-6" stroke="#4a3e30" stroke-width="2" fill="none"/>',
+ 獅子:'<circle cx="0" cy="0" r="14" fill="#c8bca8" stroke="#4a3e30" stroke-width="2"/>'+Array.from({length:8},(_,k)=>{const a=k/8*Math.PI*2;return`<circle cx="${(Math.cos(a)*15).toFixed(1)}" cy="${(Math.sin(a)*15).toFixed(1)}" r="5" fill="#c8bca8" stroke="#4a3e30" stroke-width="1.5"/>`}).join('')+'<circle cx="-5" cy="-3" r="2" fill="#4a3e30"/><circle cx="5" cy="-3" r="2" fill="#4a3e30"/>'
+})[n];
+function wallView(){
+ modal('照壁上的九塊磚雕',`<p class="small" style="margin:0 0 6px">照壁中間嵌著九塊磚雕，每一塊都能抽出來，也能推回去。抽好了，再按「推動照壁」。</p>
+ <div class="bricks">${BRICKS.map(([n],i)=>`<button data-act="bk" data-i="${i}" class="${S.bk[i]?'out':''}${stepTip==='b'+i?' tip':''}" aria-label="${n}磚雕，${S.bk[i]?'已抽出':'在壁裡'}"><svg viewBox="-30 -28 60 52" width="56" height="48">${brickPic(n)}</svg><small>${n}${S.bk[i]?'・抽出':''}</small></button>`).join('')}</div>
+ <div class="row c"><button data-act="push" class="main ${stepTip==='push'?'tip':''}">推動照壁</button></div>${help('bkhelp')}`)}
+// Final
+function plaqueView(){note('plaque');save();modal('銀庫牆上的庫規',`<div class="paper" style="text-align:center">${P('本庫銀箱，以《千字文》為號：')}<p style="font-size:26px;letter-spacing:.35em;margin:6px 0">天地玄黃<br>宇宙洪荒</p>${P('每箱十盒，盒以數記。')}</div><p class="small">《千字文》是古時候小孩子識字的課本，開頭八個字就是「天地玄黃，宇宙洪荒」。商號常用它的字來編號：天字第一、地字第二……</p>`)}
+function vaultView(){
+ modal('一整排鐵箍銀箱',`<p class="small" style="margin:0 0 6px">${S.f.lit?'燈籠的光照著八口銀箱，每口箱子上都漆著一個字。每口箱裡有十個錦盒。':'銀箱上漆著字，可是太暗了，看不清。'}選一口箱子、選一個盒子，再插入庫鑰轉開。</p>
+ <div class="boxes">${BOXES.map((c,i)=>`<button data-act="bx" data-i="${i}" class="${S.bx===i?'on':''}${stepTip==='x'+i?' tip':''}" aria-label="${S.f.lit?c+'字箱':'看不清字的箱子'}">${S.f.lit?c:'？'}</button>`).join('')}</div>
+ <p class="small" style="margin:4px 0 2px">箱裡的錦盒：</p>
+ <div class="hes">${[...NUM].map((c,i)=>`<button data-act="hx" data-i="${i}" class="${S.hx===i?'on':''}${stepTip==='h'+i?' tip':''}">${c}</button>`).join('')}</div>
+ <p style="text-align:center;margin:6px 0">${S.bx>=0&&S.f.lit?BOXES[S.bx]+'字箱':'還沒選箱子'}　·　${S.hx>=0?'第'+NUM[S.hx]+'盒':'還沒選盒子'}</p>
+ <div class="row c"><button data-act="vkey" class="main ${stepTip==='vkey'?'tip':''}">插入庫鑰轉開</button></div>${help('finhelp')}`)}
+function finishLevel(){if(S.f['done'+S.lv])return levelDone();S.f['done'+S.lv]=1;sfx.pick();setTimeout(chime,150);render();levelDone()}
+
+const roofTiles=(x1,x2,y)=>Array.from({length:Math.floor((x2-x1)/36)},(_,k)=>`<path d="M${x1+k*36},${y} q18,-12 36,0" stroke="#14161c" stroke-width="3" fill="none"/>`).join('');
+const LV=[
+// ===== Level 1: South Street at night =====
+{name:'南大街',
+ intro:['票號密押','<p class="small" style="margin-top:0">難易度 <span style="color:#e0b04f;letter-spacing:1px">★★★★</span><span style="color:#4a5a68;letter-spacing:1px">★</span>（滿分五顆星）</p><p>你是<b>棟哥</b>，岳來岳愛你尋寶隊的老尋寶人。</p><p>菱兒在周教授抄錄的《行舟錄》裡讀到：「余北行，過平遙，宿南大街。一牌寄於喬氏，喬東家親收，囑以密押守之。」</p><p>平遙的晉商，明朝就靠鹽和茶的生意起家。陸行舟北上時，把一塊玉牌託給了平遙的喬家。到了清朝，喬家在南大街開了一家<b>票號</b>——「恆裕昌」。票號就是古代的銀行，做匯兌、存銀子的生意；為了防止有人偽造匯票，票號會用幾句詩當暗字，叫做<b>「密押」</b>。</p><p>夜深了，南大街上的店鋪都關了門。你站在恆裕昌的老鋪面前。菱兒守在研究室，透過無線電跟你保持聯絡。</p><p class="small">操作：點擊畫面調查東西；點擊下方道具來選取，再點擊場景或另一個道具來使用它。抄頁隨時可以點開來看。卡關時可以按「呼叫菱兒」。建議戴耳機遊玩，可以用「🔊 音效」按鈕開關聲音；關掉聲音也能過關。</p>','走到票號門前'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="url(#gNight)"/>
+  <circle cx="880" cy="70" r="30" fill="#f4ecd0"/><circle cx="880" cy="70" r="90" fill="url(#gMoon)" pointer-events="none"/>
+  <path d="M0,150 H1000 V190 H0Z" fill="#2a2c34" pointer-events="none"/>${Array.from({length:25},(_,k)=>`<rect x="${k*42}" y="138" width="24" height="14" fill="#2a2c34"/>`).join('')}<rect x="60" y="96" width="90" height="56" fill="#24262e"/><path d="M48,98 L105,70 L162,98Z" fill="#1a1c22"/><rect x="820" y="104" width="80" height="48" fill="#24262e"/><path d="M808,106 L860,82 L912,106Z" fill="#1a1c22"/>
+  <rect x="140" y="190" width="720" height="290" fill="#4a3428"/>${Array.from({length:6},(_,r)=>`<path d="M140,${230+r*42} H860" stroke="#3a2820" stroke-width="2" opacity=".6"/>`).join('')}
+  <path d="M110,200 L170,150 H830 L890,200Z" fill="#1c1e26"/>${roofTiles(176,824,190)}
+  <rect x="380" y="160" width="240" height="44" fill="#1a1410" stroke="#c8a050" stroke-width="3"/>${T(500,192,'恆裕昌',26,'#e8c070',10)}
+  <path d="M170,200 v280 M830,200 v280" stroke="#6a2a1a" stroke-width="16"/>
+  <g class="hot" data-id="door" tabindex="0" aria-label="票號大門"><rect x="420" y="230" width="160" height="250" fill="${F.open1?'#0a0806':'#5a1a12'}" stroke="#2a0a06" stroke-width="5"/>${F.open1?'<path d="M420,230 l40,20 v210 l-40,20Z M580,230 l-40,20 v210 l40,20Z" fill="#4a1610"/><rect x="460" y="250" width="80" height="230" fill="#e8c890" opacity=".08"/>':`<path d="M500,230 v250" stroke="#2a0a06" stroke-width="3"/>${[0,1,2,3,4].map(r=>[0,1,2].map(c=>`<circle cx="${440+c*22}" cy="${262+r*44}" r="4" fill="#c8a050"/><circle cx="${516+c*22}" cy="${262+r*44}" r="4" fill="#c8a050"/>`).join('')).join('')}<circle cx="484" cy="350" r="10" fill="none" stroke="#c8a050" stroke-width="3"/><circle cx="516" cy="350" r="10" fill="none" stroke="#c8a050" stroke-width="3"/><rect x="486" y="366" width="28" height="40" rx="4" fill="#c8a050" stroke="#4a3010" stroke-width="2"/>`}</g>
+  <g class="hot" data-id="plate" tabindex="0" aria-label="門邊的銅牌"><rect x="596" y="300" width="40" height="60" fill="#a8883a" stroke="#4a3010" stroke-width="2"/>${[0,1,2].map(j=>`<path d="M${626-j*10},308 v44" stroke="#4a3010" stroke-width="2"/>`).join('')}</g>
+  <rect x="140" y="200" width="250" height="280" fill="#05060a" opacity=".6" pointer-events="none"/>
+  <g class="hot" data-id="lionL" tabindex="0" aria-label="左邊的石獅"><rect x="220" y="320" width="150" height="200" fill="transparent"/><g transform="translate(296 410) scale(.85)">${lion(0,0,0,F.litL?1:0)}</g></g>
+  <g class="hot" data-id="lionR" tabindex="0" aria-label="右邊的石獅"><rect x="630" y="320" width="150" height="200" fill="transparent"/><g transform="translate(704 410) scale(.85)">${lion(0,0,1,1)}</g></g>
+  <g class="hot" data-id="lamp" tabindex="0" aria-label="屋簷下的燈籠"><rect x="760" y="196" width="60" height="90" fill="transparent"/><path d="M790,200 v14" stroke="#c8a050" stroke-width="3"/>${F.lamp?'<path d="M784,214 q6,8 12,0" stroke="#c8a050" stroke-width="2" fill="none"/>':lantern(790,244,90)}</g>
+  <g class="hot" data-id="pole" tabindex="0" aria-label="靠在牆邊的竹竿"><rect x="70" y="220" width="70" height="290" fill="transparent"/>${F.pole?'':'<path d="M90,500 L126,234" stroke="#a8884a" stroke-width="7" stroke-linecap="round"/><path d="M126,234 l-4,-14 M126,234 l12,-6" stroke="#a8884a" stroke-width="5" stroke-linecap="round"/>'}</g>
+  <rect y="480" width="1000" height="80" fill="#2a2c32"/>${Array.from({length:12},(_,k)=>`<path d="M${k*90},480 v80" stroke="#1c1e24" stroke-width="2"/>`).join('')}`},
+ on:{
+  plate(){sfx.paper();plateView()},
+  lionR(){sfx.stone();lionView(1)},
+  lionL(){if(!S.f.litL&&has('lamp')){S.f.litL=1;sfx.glint()}sfx.stone();lionView(0)},
+  lamp(){if(S.f.lamp)return say('屋簷下空著一個掛燈籠的鐵鉤。');say('屋簷下掛著一盞紅燈籠，裡面的蠟燭還亮著。掛得太高了，伸手搆不到。')},
+  pole(){if(S.f.pole)return say('牆邊空了。');S.f.pole=1;give('pole');sfx.pick();say('牆邊靠著一根竹竿，頂端分成兩叉——這是店家掛燈籠用的叉竿。你把它拿了起來。')},
+  door(){if(S.f.open1)return finishLevel();sfx.click();doorLockView()}
+ },
+ use:{
+  lamp(sel){if(sel!=='pole')return;if(S.f.lamp)return;S.f.lamp=1;take('pole');give('lamp');sfx.wood();setTimeout(sfx.pick,300);say('你用叉竿叉住燈籠的提把，輕輕一挑，燈籠就取了下來。蠟燭還亮著。');return 1},
+  lionL(sel){if(sel!=='lamp')return;LV[0].on.lionL();return 1}
+ },
+ stage:()=>!S.notes.rec?0:!S.notes.plate?1:!S.f.litL?2:!S.f.open1?3:4,
+ hints:[['抄頁',['背包裡有《行舟錄》的抄頁。','點下方的抄頁打開來看。']],
+  ['大門',['大門上掛著一把字鎖。門旁邊釘著一塊銅牌。','點大門右邊的銅牌來看。']],
+  ['暗處的石獅',['銅牌說要讀兩隻石獅足下的字，可是左邊那隻躲在陰影裡，看不清。屋簷下有一盞燈籠，但掛得太高。','牆邊有一根叉竿：拿起來，選取叉竿，點屋簷下的燈籠把它取下來。再提著燈籠去點左邊的石獅。']],
+  ['先雄後雌',['銅牌說「先雄後雌」：先讀公獅子，再讀母獅子。傳統上，公獅子爪下按著一顆繡球，母獅子爪下護著一隻小獅子。字鎖四道環要轉滿才會知道對不對。','右邊的石獅按著繡球，是公的，足下「匯通」；左邊的護著小獅子，是母的，足下「天下」。字鎖轉成「匯通天下」，再拉門環。也可以按「菱兒一步一步教」。']],
+  ['大門',['大門打開了。','點大門走進去。']]]
+},
+// ===== Level 2: front counter =====
+{name:'恆裕昌前櫃',
+ intro:['恆裕昌前櫃','<p>大門裡面是票號的前櫃，一排長長的木櫃台把屋子隔成兩半。從前的客人就是隔著這道櫃台，把銀子交給夥計。</p><p>屋裡很暗，只有你手上的燈籠亮著。</p>','走到櫃台前'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="#1a1410"/>
+  <rect width="1000" height="330" fill="#2e2018"/>${Array.from({length:11},(_,k)=>`<path d="M${k*100},0 v330" stroke="#241810" stroke-width="3"/>`).join('')}
+  <rect x="380" y="30" width="240" height="50" fill="#120c08" stroke="#c8a050" stroke-width="3"/>${T(500,66,'匯通天下',24,'#e8c070',8)}
+  <g class="hot" data-id="rate" tabindex="0" aria-label="牆上的牌價"><rect x="60" y="80" width="140" height="170" fill="#1e1814" stroke="#c8a050" stroke-width="3"/>${T(130,110,'牌價',16,'#e8c070',6)}<path d="M150,124 v104 M110,124 v104" stroke="#e8d8b0" stroke-width="3" opacity=".8"/></g>
+  <g class="hot" data-id="cash" tabindex="0" aria-label="牆上掛的錢串"><rect x="230" y="90" width="110" height="200" fill="transparent"/>${[250,280,310].map(x=>`<path d="M${x},90 v180" stroke="#8a6a3a" stroke-width="3"/>${Array.from({length:12},(_,j)=>`<circle cx="${x}" cy="${110+j*14}" r="7" fill="#7a6a3a" stroke="#3a2a10" stroke-width="1.5"/>`).join('')}`).join('')}</g>
+  <g class="hot" data-id="door" tabindex="0" aria-label="帳房的門"><rect x="820" y="100" width="130" height="230" fill="${F.open2?'#0a0806':'#4a2a18'}" stroke="#1a0c06" stroke-width="5"/>${F.open2?'<rect x="830" y="110" width="110" height="220" fill="#e8c890" opacity=".06"/>':'<path d="M885,100 v230" stroke="#1a0c06" stroke-width="3"/><circle cx="900" cy="220" r="6" fill="#c8a050"/>'}${T(885,92,'帳房',14,'#e8c070',4)}</g>
+  ${lantern(500,170,160)}
+  <rect y="330" width="1000" height="230" fill="#2a1c14"/>
+  <rect x="40" y="300" width="760" height="40" fill="#5a3a20" stroke="#2a1a0c" stroke-width="4"/><rect x="40" y="340" width="760" height="170" fill="#4a2e18" stroke="#2a1a0c" stroke-width="4"/>${[0,1,2,3].map(k=>`<rect x="${70+k*185}" y="360" width="150" height="130" fill="#3e2614" stroke="#2a1a0c" stroke-width="3"/>`).join('')}
+  <g class="hot" data-id="ledger" tabindex="0" aria-label="櫃台上的存銀帳"><rect x="120" y="270" width="140" height="50" fill="transparent"/><rect x="130" y="284" width="110" height="26" fill="#d8c8a0" stroke="#5a4020" stroke-width="2" transform="rotate(-3 185 297)"/><path d="M185,284 v26" stroke="#5a4020" stroke-width="2"/></g>
+  <g class="hot" data-id="drawer" tabindex="0" aria-label="掌櫃的抽屜"><rect x="440" y="370" width="170" height="100" fill="${F.drawer?'#1a100a':'#5a3a20'}" stroke="#c8a050" stroke-width="3"/>${F.drawer?'<rect x="450" y="380" width="150" height="40" fill="#2a1a10"/>':`<rect x="470" y="396" width="110" height="46" fill="#3a2010" stroke="#2a1008" stroke-width="2"/>${[0,1,2,3].map(k=>`<path d="M${488+k*25},400 v38" stroke="#8a6a3a" stroke-width="2"/><circle cx="${488+k*25}" cy="${426}" r="5" fill="#6a2a1a"/>`).join('')}<path d="M470,410 h110" stroke="#2a1008" stroke-width="3"/>`}</g>
+  <g class="hot" data-id="abacus" tabindex="0" aria-label="櫃台上的大算盤"><rect x="560" y="270" width="200" height="40" fill="#3a2010" stroke="#1a0c06" stroke-width="3"/>${Array.from({length:11},(_,k)=>`<path d="M${574+k*17},272 v36" stroke="#8a6a3a" stroke-width="1.5"/><circle cx="${574+k*17}" cy="${282+(k%3)*6}" r="5" fill="#6a2a1a"/>`).join('')}</g>`},
+ on:{
+  rate(){sfx.paper();rateView()},
+  cash(){sfx.coin();say('牆上掛著好幾串銅錢，一串一千文。古時候銅錢中間有方孔，可以用繩子串起來。')},
+  ledger(){sfx.paper();ledgerView()},
+  drawer(){if(S.f.drawer)return say('抽屜已經拉開了，裡面空了。');sfx.click();abacusView()},
+  abacus(){sfx.bead();say('櫃台上一把大算盤，珠子上積了一層灰。掌櫃的抽屜上，另外嵌著一把小算盤。')},
+  door(){if(S.f.open2)return finishLevel();say('帳房的門鎖著，鎖孔是銅的。')}
+ },
+ use:{
+  door(sel){if(sel!=='key1')return;S.f.open2=1;take('key1');sfx.unlock();setTimeout(sfx.creak,300);say('帳房鑰匙插進鎖孔，一轉就開了。');return 1},
+  ledger(sel){if(sel!=='lamp')return;LV[1].on.ledger();return 1}
+ },
+ stage:()=>!S.notes.drawer?0:!S.notes.ledger?1:!S.notes.rate?2:!S.f.drawer?3:!S.f.open2?4:5,
+ hints:[['抽屜',['櫃台下面正中間，是掌櫃的抽屜。','點櫃台中間的抽屜，看看上面寫了什麼。']],
+  ['存銀帳',['抽屜要撥「喬東家寄存之銀」的總數。櫃台上攤著一本帳。','點櫃台左邊的存銀帳來看。']],
+  ['銅錢',['帳上有一筆存的不是銀子，是「制錢」（銅錢）。牆上掛著一塊牌價。','點左邊牆上的牌價，看看銅錢怎麼換成銀兩。']],
+  ['總數',['只算喬東家的；王記綢莊的不算。四月那一筆旁邊寫著「已取」——已經領走了，不算在寄存裡。三千文制錢照牌價換成銀子。抽屜的算盤要撥好才拉得開。','1250 ＋ 3（三千文 = 三兩）＋ 70 ＝ 1323 兩。算盤撥成 1、3、2、3，再按「拉開抽屜」。也可以按「菱兒一步一步教」。']],
+  ['帳房',['抽屜裡有一把帳房鑰匙。','選取帳房鑰匙，點右邊帳房的門。']],
+  ['帳房',['帳房的門開了。','點帳房的門走進去。']]]
+},
+// ===== Level 3: accounting room =====
+{name:'帳房',
+ intro:['帳房','<p>帳房是票號裡管帳、驗票的地方。窗下一張大書案，案上一只烏木匣子，旁邊疊著六張匯票，像是還等著人來驗。</p><p>你翻了翻從抽屜裡拿到的密押冊。</p>','走到書案前'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="#16120e"/>
+  <rect width="1000" height="340" fill="#2a1e16"/>
+  <g pointer-events="none"><rect x="400" y="50" width="200" height="160" fill="#2a3448" stroke="#1a1008" stroke-width="6"/>${[0,1,2,3].map(k=>`<path d="M${400+k*50},50 v160 M400,${50+k*40} h200" stroke="#1a1008" stroke-width="4"/>`).join('')}<path d="M440,210 L360,340 H700 L560,210Z" fill="#a8c0e0" opacity=".08"/></g>
+  <g class="hot" data-id="rule" tabindex="0" aria-label="牆上的驗票規矩"><rect x="80" y="70" width="150" height="180" fill="#e4d4a8" stroke="#5a3a18" stroke-width="4"/>${paperLines(80,84,150,13)}${T(155,64,'規矩',14,'#e8c070',4)}</g>
+  <g class="hot" data-id="shelf" tabindex="0" aria-label="帳本櫃"><rect x="260" y="60" width="110" height="260" fill="#3a2414" stroke="#1a0c06" stroke-width="4"/>${[0,1,2,3].map(r=>`<path d="M260,${120+r*60} h110" stroke="#1a0c06" stroke-width="4"/>${[0,1,2,3,4].map(c=>`<rect x="${268+c*20}" y="${76+r*60}" width="16" height="40" fill="${['#3a4a6a','#6a3a2a','#4a5a3a'][(r+c)%3]}"/>`).join('')}`).join('')}</g>
+  <g class="hot" data-id="door" tabindex="0" aria-label="通往後院的門"><rect x="820" y="90" width="130" height="250" fill="${F.open3?'#0a0806':'#4a2a18'}" stroke="#1a0c06" stroke-width="5"/>${F.open3?'<rect x="830" y="100" width="110" height="240" fill="#a8c0e0" opacity=".1"/>':'<path d="M885,90 v250" stroke="#1a0c06" stroke-width="3"/><rect x="870" y="210" width="12" height="22" fill="#6a6a70"/>'}${T(885,82,'後院',14,'#e8c070',4)}</g>
+  <rect y="340" width="1000" height="220" fill="#241810"/>
+  <rect x="300" y="330" width="440" height="30" fill="#5a3a20" stroke="#2a1a0c" stroke-width="4"/><path d="M330,360 v170 M710,360 v170" stroke="#3a2410" stroke-width="18"/>
+  ${lantern(330,300,130)}
+  <g class="hot" data-id="desk" tabindex="0" aria-label="書案上的驗票匣和匯票"><rect x="420" y="270" width="300" height="70" fill="transparent"/><rect x="560" y="284" width="120" height="48" fill="${F.tk?'#2a1a10':'#1e1410'}" stroke="#c8a050" stroke-width="3"/>${F.tk?'<path d="M560,284 l14,-24 h120 l-14,24" fill="#2e1e14" stroke="#c8a050" stroke-width="2"/>':`<path d="M620,284 v48" stroke="#c8a050" stroke-width="2"/>${T(590,316,'真',14,'#e8c070',0)}${T(650,316,'偽',14,'#e8c070',0)}`}${F.tk?'':[0,1,2,3,4,5].map(k=>`<rect x="${436+k*3}" y="${318-k*4}" width="90" height="16" fill="#e8d8b0" stroke="#6a5028" stroke-width="1.5"/>`).join('')}</g>`},
+ on:{
+  rule(){sfx.paper();rule3View()},
+  shelf(){say('帳本櫃裡擺滿了一本本藍布、紅布封面的舊帳，按年份排得整整齊齊。')},
+  desk(){if(S.f.tk)return say('驗票匣已經打開了，匯票都收進去了。');sfx.paper();ticketsView()},
+  door(){if(S.f.open3)return finishLevel();say('通往後院的門鎖著，是一把老鐵鎖。')}
+ },
+ use:{
+  door(sel){if(sel!=='key2')return;S.f.open3=1;take('key2');sfx.unlock();setTimeout(sfx.creak,300);say('鐵鑰匙有點鏽了，你用力一扭，鎖才喀的一聲開了。');return 1},
+  desk(sel){if(sel!=='code')return;codeView();return 1}
+ },
+ stage:()=>!S.notes.rule3?0:!S.notes.code?1:!S.f.tk?2:!S.f.open3?3:4,
+ hints:[['規矩',['左邊牆上貼著一張帳房的規矩。','點左邊牆上的規矩來看。']],
+  ['密押冊',['規矩說，驗票要對照密押冊。你在掌櫃的抽屜裡拿到了它。','點背包裡的密押冊來看。']],
+  ['驗票',['每張匯票寫著月份和銀數，右下角有兩個押字。用密押冊把月份和數目換成押字，看看跟票上寫的對不對得上。兩個都對才是真票，有一個不對就是偽票。六張都分好了才會知道對不對。','月押：誠信立身為本勤儉持家有方（正月到臘月）；數押：莫欺心頭秤常懷戒慎思（一到十）。第一、二、五張是真的；第三張五月應該押「為」、第四張八百兩應該押「戒」、第六張正月應該押「誠」，所以是偽票。也可以按「菱兒一步一步教」。']],
+  ['後院',['驗票匣裡有一把後院鑰匙，還有一張存根。','選取後院鑰匙，點右邊通往後院的門。也別忘了讀一讀存根。']],
+  ['後院',['後院的門開了。','點門走進後院。']]]
+},
+// ===== Level 4: owner's courtyard =====
+{name:'喬家後院',
+ intro:['喬家後院','<p>門後是喬東家的內院。四四方方的院子，月光把青磚地照得發白。正對著門的，是一堵大照壁。</p><p>存根上說，取物的路就在這堵照壁後面。</p>','走進院子'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="url(#gNight)"/>
+  <circle cx="140" cy="70" r="26" fill="#f4ecd0"/><circle cx="140" cy="70" r="80" fill="url(#gMoon)" pointer-events="none"/>
+  <rect y="120" width="1000" height="260" fill="#3a3c44"/>${Array.from({length:7},(_,r)=>`<path d="M0,${150+r*36} H1000" stroke="#30323a" stroke-width="2"/>`).join('')}
+  <path d="M0,130 L40,100 H960 L1000,130Z" fill="#1c1e26"/>${roofTiles(40,960,124)}
+  <g class="hot" data-id="egg" tabindex="0" aria-label="屋脊上的影子"><rect x="680" y="60" width="90" height="50" fill="transparent"/><g transform="translate(720 96)"><ellipse rx="16" ry="10" fill="#0a0a0e"/><circle cx="16" cy="-10" r="8" fill="#0a0a0e"/><path d="M12,-16 l2,-8 l4,6 M20,-16 l4,-8 l2,8" fill="#0a0a0e"/><path d="M-16,0 q-16,-6 -12,-22" stroke="#0a0a0e" stroke-width="4" fill="none"/><circle cx="19" cy="-11" r="1.6" fill="#e8d060"/></g></g>
+  <g class="hot" data-id="wall" tabindex="0" aria-label="照壁"><rect x="330" y="150" width="340" height="290" fill="transparent"/><path d="M310,170 L340,140 H660 L690,170Z" fill="#1c1e26"/><rect x="330" y="170" width="340" height="270" fill="#6a6660" stroke="#3a3832" stroke-width="4"/>${F.wall?'<rect x="420" y="210" width="160" height="230" fill="#050608"/><path d="M430,440 l20,-30 h100 l20,30Z M450,410 l14,-24 h72 l14,24" fill="#1a1a1e" stroke="#3a3a40" stroke-width="2"/>':`<rect x="380" y="200" width="240" height="210" fill="#7a766e" stroke="#3a3832" stroke-width="3"/>${BRICKS.map(([n],i)=>`<g transform="translate(${420+(i%3)*80} ${240+Math.floor(i/3)*70}) scale(.9)"><rect x="-34" y="-28" width="68" height="56" fill="${S.bk[i]?'#2a2824':'#8a867c'}" stroke="#4a463e" stroke-width="2"/>${S.bk[i]?'':brickPic(n)}</g>`).join('')}`}</g>
+  <g class="hot" data-id="well" tabindex="0" aria-label="水井"><rect x="90" y="360" width="140" height="110" fill="transparent"/><ellipse cx="160" cy="400" rx="60" ry="18" fill="#2a2c32" stroke="#5a5c64" stroke-width="4"/><rect x="100" y="400" width="120" height="60" fill="#5a5c64"/><path d="M110,400 v-70 M210,400 v-70 M104,330 h112" stroke="#5a3a20" stroke-width="7"/></g>
+  <g class="hot" data-id="vat" tabindex="0" aria-label="大水缸"><rect x="770" y="360" width="140" height="110" fill="transparent"/><path d="M780,370 h120 q-6,90 -60,90 q-54,0 -60,-90Z" fill="#4a3a2a" stroke="#2a1a10" stroke-width="3"/><ellipse cx="840" cy="370" rx="60" ry="12" fill="#2a3448"/><ellipse cx="826" cy="368" rx="10" ry="3" fill="#f4ecd0" opacity=".7"/></g>
+  <rect y="440" width="1000" height="120" fill="#4a4c54"/>${Array.from({length:14},(_,k)=>`<path d="M${k*75},440 v120" stroke="#3a3c44" stroke-width="2"/>`).join('')}`},
+ on:{
+  wall(){if(S.f.wall)return finishLevel();sfx.stone();wallView()},
+  well(){say('一口老井，井口的石欄被井繩磨出了好幾道深溝。往下看，黑漆漆的，聽得到很深的地方有水聲。')},
+  vat(){say('一口大水缸，水面上映著月亮。北方的院子都會擺一口，以前是防火用的。')},
+  egg(){if(!S.egg){S.egg=1;save()}sfx.meow();say('屋脊上蹲著一隻大黑貓，兩隻眼睛在月光下閃著黃光。牠「喵」了一聲，弓起背，順著屋脊跑走了。（發現隱藏彩蛋！）')}
+ },
+ use:{
+  wall(sel){if(sel!=='stub')return;stubView();return 1}
+ },
+ stage:()=>!S.notes.stub?0:!S.f.wall?1:2,
+ hints:[['存根',['帳房驗票匣裡拿到的存根，寫了取物的方法。','點背包裡的存根來看。']],
+  ['照壁',['存根說要抽出「福祿壽喜」四塊磚。可是照壁上沒有字，只有九塊磚雕，都是圖案。中國人喜歡用諧音：圖案的名字念起來像哪個吉祥字，就代表哪個字。九塊抽好了才會知道對不對。','蝙蝠的「蝠」音同「福」；鹿音同「祿」；壽桃代表「壽」；喜鵲代表「喜」。抽出這四塊，其他五塊留在壁裡，再按「推動照壁」。也可以按「菱兒一步一步教」。']],
+  ['地道',['照壁推開了，後面有一道往下的石階。','點照壁後面的石階走下去。']]]
+},
+// ===== Final: silver vault =====
+{name:'地下銀庫',final:1,
+ intro:['地下銀庫','<p>石階一直往下。盡頭是一間青磚砌成的拱頂地窖——恆裕昌的銀庫。從前票號收的銀子，都鎖在這裡。</p><p>沿著牆排著一整排鐵箍銀箱。四周黑得伸手不見五指，只有你手裡的燈籠亮著一小圈。</p>','走進銀庫'],
+ draw(){const F=S.f,L=F.lit;
+  return`<rect width="1000" height="560" fill="${L?'#2a2018':'#0c0a08'}"/>
+  <path d="M0,0 H1000 V150 Q500,30 0,150Z" fill="${L?'#3a2e24':'#120e0c'}"/>${L?Array.from({length:8},(_,r)=>`<path d="M0,${170+r*36} H1000" stroke="#221a14" stroke-width="2"/>`).join(''):''}
+  <g class="hot" data-id="hook" tabindex="0" aria-label="牆上的燈鉤"><rect x="460" y="80" width="80" height="110" fill="transparent"/><path d="M500,90 v20 q0,12 -10,12" stroke="#6a6a70" stroke-width="4" fill="none"/>${L?lantern(492,150,260):''}</g>
+  <g class="hot" data-id="plaque" tabindex="0" aria-label="牆上的庫規"><rect x="90" y="110" width="150" height="110" fill="${L?'#e4d4a8':'#1a1610'}" stroke="#5a3a18" stroke-width="4"/>${L?paperLines(90,122,150,12):''}</g>
+  <g class="hot" data-id="door" tabindex="0" aria-label="銀庫的鐵門"><rect x="790" y="120" width="150" height="240" fill="${L?'#3a3a40':'#141416'}" stroke="#1a1a1e" stroke-width="5"/>${Array.from({length:5},(_,r)=>[0,1,2].map(c=>`<circle cx="${815+c*50}" cy="${145+r*48}" r="5" fill="${L?'#6a6a70':'#222226'}"/>`).join('')).join('')}</g>
+  <g class="hot" data-id="boxes" tabindex="0" aria-label="一整排銀箱"><rect x="40" y="360" width="920" height="170" fill="transparent"/>${BOXES.map((c,i)=>{const x=50+i*114;return`<rect x="${x}" y="380" width="100" height="120" fill="${L?'#5a3a22':'#16100c'}" stroke="${L?'#2a1a0c':'#0a0806'}" stroke-width="4"/><path d="M${x},410 h100 M${x},470 h100" stroke="${L?'#3a3a40':'#141414'}" stroke-width="6"/>${L?T(x+50,450,c,24,'#e8c070',0):''}<rect x="${x+42}" y="414" width="16" height="16" fill="${L?'#8a8a90':'#1a1a1c'}"/>`}).join('')}</g>
+  ${L?'':`<circle cx="160" cy="480" r="120" fill="url(#gGlow)" pointer-events="none"/>`}`},
+ on:{
+  hook(){if(S.f.lit)return say('燈籠掛在牆上的鐵鉤上，把整間銀庫都照亮了。');say('牆上有一個鐵鉤，是從前掛燈用的。')},
+  plaque(){if(!S.f.lit)return say('牆上好像釘著一塊木牌，太暗了，看不清寫了什麼。');sfx.paper();plaqueView()},
+  door(){say('銀庫的鐵門有一掌厚，門上釘滿了鉚釘。你就是從這道門進來的。')},
+  boxes(){if(S.f.won)return;sfx.wood();vaultView()}
+ },
+ use:{
+  hook(sel){if(sel!=='lamp')return;S.f.lit=1;take('lamp');sfx.glint();say('你把燈籠掛上鐵鉤。燈光一下子散開，整間銀庫都亮了：一整排鐵箍銀箱，每口箱子上都漆著一個大字。');return 1},
+  boxes(sel){if(sel!=='key3')return;vaultView();return 1}
+ },
+ stage:()=>S.f.won?4:!S.f.lit?0:!S.notes.plaque?1:(S.bx!==BOX_OK||S.hx!==HE_OK)?2:3,
+ hints:[['燈光',['銀庫裡太暗了，只靠手上的燈籠看不清楚。牆上有一個掛燈的鐵鉤。','選取燈籠，點牆上的鐵鉤，把它掛上去。']],
+  ['庫規',['燈亮了以後，左邊牆上的木牌看得清了。','點左邊牆上的庫規來看。']],
+  ['箱與盒',['存根說：取第〔秤〕箱、第〔欺〕盒；箱號依《千字文》。「秤」「欺」是押字——查密押冊的數押，就知道是第幾。再照千字文的順序，數到那一個字。箱和盒都選好、插了庫鑰才會知道對不對。','數押「莫欺心頭秤」：秤是第五、欺是第二。千字文「天地玄黃宇」，第五個字是「宇」。選「宇」字箱、第二盒，再按「插入庫鑰轉開」。也可以按「菱兒一步一步教」。']],
+  ['開箱',['箱和盒都選對了。','按「插入庫鑰轉開」。']],
+  ['寶藏',['寶藏到手了！','']]]
+}];
+
+// ---------- step-helper tips ----------
+const short=(cur,tgt,mod)=>((tgt-cur+mod)%mod)<=mod/2?'+':'-';
+function lockTip(){const k=S.lk.findIndex((c,q)=>c!==LOCK_OK[q]);return k<0?'pull':k+short(S.lk[k],LOCK_OK[k],8)}
+function abTip(){const k=S.ab.findIndex((c,q)=>c!==AB_OK[q]);return k<0?'draw':k+(S.ab[k]<AB_OK[k]?'+':'-')}
+function tkTip(){const i=S.tv.findIndex((v,q)=>v!==TK_OK[q]);return i<0?'submit':'t'+i+'-'+TK_OK[i]}
+function bkTip(){const i=S.bk.findIndex((v,q)=>v!==BK_OK[q]);return i<0?'push':'b'+i}
+function finTip(){if(S.bx!==BOX_OK)return'x'+BOX_OK;if(S.hx!==HE_OK)return'h'+HE_OK;return'vkey'}
+const LIONWORD=['匯','通','天','下'];
+
+// ---------- modal actions ----------
+$('#mbody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const i=+b.dataset.i,a=b.dataset.act;
+  // L1 door letter-lock
+  if(a==='rg'){const k=+b.dataset.k;S.lk[k]=(S.lk[k]+(+b.dataset.d)+8)%8;sfx.turn();if(stepTip)stepTip=lockTip();save();return doorLockView()}
+  if(a==='pull'){const ok=S.lk.every((c,q)=>c===LOCK_OK[q])&&S.notes.plate&&S.notes.lionR&&S.notes.lionL;
+   if(ok){S.f.open1=1;stepTip=null;save();closeM();sfx.unlock();setTimeout(sfx.creak,300);say('四道字環轉成「匯通天下」，字鎖喀的一聲彈開了。你推開沉重的大門，裡面黑漆漆的。');return}
+   sfx.knock();say(`字環停在「${S.lk.map(c=>RING[c]).join('')}」。你拉了拉門環，門紋風不動。`);return doorLockView()}
+  if(a==='lockhelp'){S.hints['1-step']=1;sfx.radio();
+   if(!S.notes.plate){stepTip=null;save();say('菱兒：「先看大門右邊那塊銅牌，上面寫了開鎖的方法。」');return doorLockView()}
+   if(!S.notes.lionR){stepTip=null;save();say('菱兒：「銅牌說要讀兩隻石獅足下的字。先去看右邊那隻石獅。」');return doorLockView()}
+   if(!S.notes.lionL){stepTip=null;save();say(has('lamp')?'菱兒：「左邊那隻石獅還沒看清楚。提著燈籠去點牠。」':'菱兒：「左邊那隻石獅躲在陰影裡。牆邊有一根叉竿——拿它把屋簷下的燈籠取下來，再提著燈籠去照石獅。」');return doorLockView()}
+   stepTip=lockTip();save();
+   if(stepTip==='pull'){say('菱兒：「四個字都對了：匯通天下。按『拉門環』。」');return doorLockView()}
+   const k=+stepTip[0];
+   say(k<2?`菱兒：「『先雄後雌』。石獅子爪下按著繡球的是公獅，護著小獅子的是母獅。右邊那隻按著繡球，是公的，足下是『匯通』——先讀牠。第${CN[k]}道環轉到『${LIONWORD[k]}』，跟著發亮的箭頭按。」`:`菱兒：「接著讀母獅子：左邊那隻護著小獅子，足下是『天下』。第${CN[k]}道環轉到『${LIONWORD[k]}』。」`);return doorLockView()}
+  // L2 abacus drawer
+  if(a==='ab'){const k=+b.dataset.k;S.ab[k]=Math.max(0,Math.min(9,S.ab[k]+(+b.dataset.d)));sfx.bead();if(stepTip)stepTip=abTip();save();return abacusView()}
+  if(a==='draw'){const ok=S.ab.every((c,q)=>c===AB_OK[q])&&S.notes.ledger&&S.notes.rate&&S.notes.drawer;
+   if(ok){S.f.drawer=1;give('code');give('key1');stepTip=null;save();closeM();sfx.unlock();setTimeout(sfx.pick,300);say('算盤撥到「一千三百二十三兩」，抽屜喀的一聲鬆開了。裡面躺著一本藍布面的小冊子，封面寫著「密押」，旁邊還有一把刻著「帳」字的銅鑰匙。');return}
+   sfx.knock();say(`算盤停在「${+S.ab.join('')} 兩」。你拉了拉抽屜，拉不開。`);return abacusView()}
+  if(a==='abhelp'){S.hints['2-step']=1;sfx.radio();
+   if(!S.notes.ledger){stepTip=null;save();say('菱兒：「要撥的是喬東家寄存的銀子總數。先看櫃台上那本存銀帳。」');return abacusView()}
+   if(!S.notes.rate){stepTip=null;save();say('菱兒：「帳上有一筆存的是銅錢，不是銀子。先看左邊牆上的牌價，知道銅錢怎麼換成銀兩。」');return abacusView()}
+   stepTip=abTip();save();
+   if(stepTip==='draw'){say('菱兒：「一千三百二十三兩，撥好了。按『拉開抽屜』。」');return abacusView()}
+   const k=+stepTip[0];
+   say(k===0?'菱兒：「我們一筆一筆算。只算喬東家的：正月一千二百五十兩；四月那筆四百八十兩旁邊有朱批『已取』，已經領走了，不算；六月是王記綢莊的，也不算；八月存了三千文制錢，牌價一千文換一兩，就是三兩；臘月七十兩。加起來：1250＋3＋70＝1323 兩。先把千位撥成 1。」':`菱兒：「總數是 1323 兩。把${'千百十兩'[k]}位撥成 ${AB_OK[k]}。」`);return abacusView()}
+  // L3 drafts
+  if(a==='tv'){S.tv[i]=+b.dataset.v;sfx.paper();if(stepTip)stepTip=tkTip();save();return ticketsView()}
+  if(a==='submit'){if(S.tv.some(v=>v<0)){say('還有匯票沒有驗。六張都分好了再放進去。');return ticketsView()}
+   const ok=S.tv.every((v,q)=>v===TK_OK[q])&&S.notes.code&&S.notes.rule3;
+   if(ok){S.f.tk=1;give('stub');give('key2');stepTip=null;save();closeM();sfx.stamp();setTimeout(sfx.unlock,350);say('六張匯票分進真偽兩格，驗票匣的匣蓋自己彈了起來。匣底壓著一張發黃的存根，和一把繫著紅繩的鐵鑰匙。');return}
+   S.tv=S.tv.map(()=>-1);stepTip=null;save();closeM();sfx.wood();say('你把匯票放進匣裡，匣子一點動靜也沒有。你只好把六張票都拿出來，重新驗一遍。');return}
+  if(a==='tkhelp'){S.hints['3-step']=1;sfx.radio();
+   if(!S.notes.rule3){stepTip=null;save();say('菱兒：「先看左邊牆上那張驗票的規矩。」');return ticketsView()}
+   if(!S.notes.code){stepTip=null;save();say('菱兒：「驗票要對照密押冊。點背包裡的密押冊，把兩首押詩看一遍。」');return ticketsView()}
+   stepTip=tkTip();save();
+   if(stepTip==='submit'){say('菱兒：「六張都驗好了。按『放入驗票匣』。」');return ticketsView()}
+   const q=+stepTip[1],[m,n,x,y]=TKS[q],mg=MV[m],ng=NV[n-1];
+   say(`菱兒：「第${NUM[q]}張：${MON[m]}，月押詩的第${m+1}個字是『${mg}』，票上寫『${x}』——${mg===x?'對':'不對'}。${NUM[n-1]}百兩，數押詩的第${n}個字是『${ng}』，票上寫『${y}』——${ng===y?'對':'不對'}。${TK_OK[q]?'有一個不對，是偽票。':'兩個都對，是真票。'}」`);return ticketsView()}
+  // L4 screen wall
+  if(a==='bk'){S.bk[i]=S.bk[i]?0:1;sfx.stone();if(stepTip)stepTip=bkTip();save();return wallView()}
+  if(a==='push'){const ok=S.bk.every((v,q)=>v===BK_OK[q])&&S.notes.stub;
+   if(ok){S.f.wall=1;give('key3');stepTip=null;save();closeM();sfx.rumble(2);setTimeout(sfx.pick,1600);say('你雙手按住照壁一推——整堵照壁低低地轟隆一聲，往一邊轉開了，後面是一道往下的石階。抽出磚的空洞裡，還藏著一把粗大的鐵鑰匙。');return}
+   S.bk=S.bk.map(()=>0);stepTip=null;save();closeM();sfx.stone();say('你用力推了推照壁，紋風不動。你只好把磚雕都推回原位，重新想一想。');return}
+  if(a==='bkhelp'){S.hints['4-step']=1;sfx.radio();
+   if(!S.notes.stub){stepTip=null;save();say('菱兒：「存根上寫了取物的方法。點背包裡的存根來看。」');return wallView()}
+   stepTip=bkTip();save();
+   if(stepTip==='push'){say('菱兒：「福祿壽喜四塊都抽出來了，其他的都在壁裡。按『推動照壁』。」');return wallView()}
+   const q=+stepTip.slice(1),nm=BRICKS[q][0];
+   say(BK_OK[q]?'菱兒：「'+{蝙蝠:'蝙蝠的「蝠」，念起來跟「福」一樣——抽出蝙蝠。',鹿:'鹿，念起來跟「祿」一樣——祿就是做官的俸祿。抽出鹿。',喜鵲:'喜鵲叫，喜事到——喜鵲代表「喜」。抽出喜鵲。',壽桃:'壽桃是給老人家祝壽的——代表「壽」。抽出壽桃。'}[nm]+'」':`菱兒：「${nm}${BRICKS[q][1]?'代表'+BRICKS[q][1]:''}，不是福祿壽喜。把它推回去。」`);return wallView()}
+  // Final vault
+  if(a==='bx'){S.bx=i;sfx.wood();if(stepTip)stepTip=finTip();save();return vaultView()}
+  if(a==='hx'){S.hx=i;sfx.click();if(stepTip)stepTip=finTip();save();return vaultView()}
+  if(a==='vkey'){if(!has('key3')){say('箱子都上了鎖，要有庫鑰才打得開。');return vaultView()}
+   if(S.bx<0||S.hx<0){say('先選好一口箱子和一個盒子。');return vaultView()}
+   const ok=S.bx===BOX_OK&&S.hx===HE_OK&&S.f.lit&&S.notes.plaque&&S.notes.stub&&S.notes.code;
+   if(ok){S.f.won=1;take('key3');stepTip=null;save();closeM();sfx.unlock();setTimeout(()=>sfx.rumble(1),300);setTimeout(sfx.win,1200);say('庫鑰一轉，箱蓋鬆開了……');setTimeout(()=>{if(!$('#modal').classList.contains('on'))ending()},1800);return}
+   S.bx=-1;S.hx=-1;stepTip=null;save();closeM();sfx.wood();say('庫鑰插進去，卻怎麼也轉不動。你把鑰匙抽了出來。');return}
+  if(a==='finhelp'){S.hints['5-step']=1;sfx.radio();
+   if(!S.f.lit){stepTip=null;save();say('菱兒：「太暗了，箱子上的字都看不清。關掉這個畫面，選取燈籠，點牆上的鐵鉤把它掛起來。」');return vaultView()}
+   if(!S.notes.plaque){stepTip=null;save();say('菱兒：「先看左邊牆上的庫規，知道箱子怎麼編號。」');return vaultView()}
+   stepTip=finTip();save();
+   say(stepTip==='vkey'?'菱兒：「宇字箱、第二盒。按『插入庫鑰轉開』。」':stepTip[0]==='x'?'菱兒：「存根說取第〔秤〕箱、第〔欺〕盒。『秤』『欺』是押字——看密押冊的數押：莫一、欺二、心三、頭四、秤五。所以是第五箱、第二盒。箱號照《千字文》：天一、地二、玄三、黃四、宇五——選『宇』字箱。」':'菱兒：「『欺』是數押的第二個字，就是第二盒。」');return vaultView()}
+  // common
+  if(a==='next'){S.lv++;S.sel=null;stepTip=null;sfx.steps();closeM();say('點擊畫面中的東西來調查。');intro()}
+  if(a==='hint'){S.hints[b.dataset.k]=1;save();sfx.radio();showHint()}
+  if(a==='reset'){S=fresh();stepTip=null;closeM();say('一切回到原點。點擊畫面中的東西來調查。');intro()}
+  if(a==='start'){S.f['intro'+S.lv]=1;closeM()}
+});
+$('#mclose').addEventListener('click',()=>{stepTip=null});
+
+// ---------- scene ----------
+const svg=$('#scene');
+function act(id){
+  const L=LV[S.lv],sel=S.sel;
+  if(sel){if(!L.use[id]?.(sel)){sfx.nope();say(`把${ITEMS[sel].n}用在這裡，好像沒有用。`)}S.sel=null}
+  else L.on[id]?.();
+  render();
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.hot');if(!g||!S.f['intro'+S.lv])return;act(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.hot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(g.dataset.id)}});
+
+const READ={rec:recView,code:codeView,stub:stubView};
+$('#inv').addEventListener('click',e=>{
+  const b=e.target.closest('[data-item]');if(!b)return;const id=b.dataset.item;
+  if(!S.sel&&READ[id]){sfx.paper();READ[id]();render();return}
+  if(S.sel&&S.sel!==id){
+   if(READ[id]){S.sel=null;sfx.paper();READ[id]();render();return}
+   sfx.nope();say('這兩樣東西沒辦法組合。');S.sel=null}
+  else if(S.sel===id){S.sel=null;say('放下了'+ITEMS[id].n+'。')}
+  else{S.sel=id;sfx.click();say(`${ITEMS[id].n}：${ITEMS[id].d}（點擊場景中的東西或另一個道具來使用它。）`)}
+  render();
+});
+
+function render(){
+  const L=LV[S.lv];
+  $('#world').innerHTML=L.draw();
+  {const nx=LV[S.lv+1],bn=$('#bNext');bn.hidden=!(S.f['done'+S.lv]&&nx&&!S.f.won);if(nx)bn.textContent='▶ 前往'+(nx.final?'終章':'下一關')}
+  $('#sub').textContent=L.final?'終章 · '+L.name:`第${CN[S.lv]}關 · ${L.name}`;
+  $('#frags').innerHTML='進度 '+[0,1,2,3].map(q=>`<b class="${S.f['done'+q]?'on':''}">${PG[q]}</b>`).join('');
+  $('#inv').innerHTML=S.inv.map(id=>`<button class="slot${S.sel===id?' sel':''}" data-item="${id}" aria-label="${ITEMS[id].n}" title="${ITEMS[id].n}"><svg viewBox="0 0 60 60">${ITEMS[id].i}</svg></button>`).join('')+Array.from({length:Math.max(0,5-S.inv.length)},()=>'<span class="slot"></span>').join('');
+  save();
+}
+
+// ---------- notebook ----------
+function notebook(){
+  const N=S.notes,sec=[];
+  const add=(lv,list)=>{const l=list.filter(x=>x[0]);if(l.length)sec.push(`<div class="lvh">${lv}</div>`+l.map(([,t,b])=>`<div class="note"><h3>${t}</h3>${b}</div>`).join(''))};
+  add('南大街',[[N.rec,'《行舟錄》抄頁','<p>一牌寄於喬氏，喬東家親收，囑以密押守之。他日來取者，須識其押。</p>'],[N.plate,'門邊的銅牌','<p>本號門鎖，字環四道。門前二獅，先雄後雌，各讀其足下二字。</p>'],[N.lionR,'右邊的石獅','<p>爪下按著一顆繡球。足下刻「匯通」。</p>'],[N.lionL,'左邊的石獅','<p>爪下護著一隻小獅子。足下刻「天下」。</p>']]);
+  add('恆裕昌前櫃',[[N.drawer,'抽屜上的算盤鎖','<p>喬東家寄存之銀，撥其總數（兩）即開。</p>'],[N.ledger,'存銀帳','<p>正月 喬東家 紋銀1250兩<br>四月 喬東家 紋銀480兩〔已取〕<br>六月 王記綢莊 紋銀300兩<br>八月 喬東家 制錢3000文<br>臘月 喬東家 紋銀70兩</p>'],[N.rate,'牌價','<p>紋銀一兩，兌制錢一千文。</p>']]);
+  add('帳房',[[N.code,'密押冊','<p>月押（正月→臘月）：誠信立身為本勤儉持家有方</p><p>數押（一→十）：莫欺心頭秤常懷戒慎思</p>'],[N.rule3,'驗票規矩','<p>月押、數押皆合者為真；一字不合，即為偽票。</p>']]);
+  add('喬家後院',[[N.stub,'存根','<p>後院照壁，抽出「福祿壽喜」四磚，推壁而入。</p><p>庫中箱號依《千字文》；取第〔秤〕箱、第〔欺〕盒。</p>']]);
+  add('地下銀庫',[[N.plaque,'庫規','<p>本庫銀箱，以《千字文》為號：天地玄黃，宇宙洪荒。每箱十盒，盒以數記。</p>']]);
+  modal('尋寶手記',sec.join('')||'<p>還沒有記下任何線索。</p>');
+}
+$('#bNote').onclick=()=>{sfx.paper();notebook()};
+const bSnd=$('#bSnd');
+const sndUI=()=>{bSnd.textContent=SND.on?'🔊 音效':'🔇 靜音';bSnd.setAttribute('aria-pressed',String(SND.on))};
+bSnd.onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('tomb-sound',SND.on?'1':'0')}catch(e){}if(SND.on){ambStart();sfx.click()}else{ambStop();try{ac&&ac.suspend()}catch(e){}}sndUI()};
+sndUI();
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(SND.on&&!amb)ambStart()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!ac)return;try{document.hidden?ac.suspend():SND.on&&ac.resume()}catch(e){}});
+
+// ---------- hints ----------
+function showHint(){
+  const L=LV[S.lv],st=L.stage(),[name,hs]=L.hints[st],k=`${S.lv}-${st}-`;
+  const body=hs.filter(Boolean).map((t,i)=>{const key=k+i;if(S.hints[key])return`<div class="hint"><b>提示${i?'二':'一'}</b>　${t}</div>`;if(i===0||S.hints[k+(i-1)])return`<div class="row"><button data-act="hint" data-k="${key}">翻開提示${i?'二':'一'}</button></div>`;return''}).join('');
+  modal('📻 菱兒的提示',`<div class="ling"><img src="img/ling-radio.jpg" alt="深夜的博物館研究室，菱兒坐在檯燈下，拿著無線電說話，桌上攤著地圖、放大鏡和古籍"><div class="say"><div class="onair"><i></i>研究室連線中</div><div>「棟哥，聽得到嗎？我是菱兒。你現在卡在<b>${name}</b>這裡吧？別急，我一點一點告訴你。」</div></div></div>${body}<p class="small">提示不扣分，但通關時會顯示用了幾次。</p>`);
+}
+$('#bHint').onclick=()=>{if(S.f.won)return say('你已經找到寶藏了。');sfx.radio();showHint()};
+$('#bNext').onclick=()=>levelDone();
+$('#bReset').onclick=()=>modal('重新開始？','<p>所有關卡的進度、道具和筆記都會清除。</p><div class="row"><button class="main" data-act="reset">確定重新開始</button></div>');
+
+// ---------- flow ----------
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+setInterval(()=>{if(S.f['intro'+S.lv]&&!S.f.won&&!document.hidden){S.t++;if(S.t%5===0)save()}$('#clock').textContent=fmt(S.t)},1000);
+const rank=()=>{const n=Object.keys(S.hints).length;return n===0?'傳奇尋寶人':n<=3?'老練的尋寶人':n<=8?'默契十足的搭檔':'還好有菱兒'};
+function levelDone(){
+  const n=S.lv,nx=LV[n+1];
+  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['恆裕昌的大門打開了','掌櫃的抽屜拉開了','驗票匣打開了','照壁推開了'][n]}</p></div><p>${['「先雄後雌」：按著繡球的公獅足下「匯通」，護著小獅子的母獅足下「天下」。字鎖轉成「匯通天下」，大門開了。','只算喬東家寄存的：一千二百五十兩，加上三千文制錢折成三兩，再加七十兩；已經取走的和王記綢莊的不算——一千三百二十三兩。抽屜裡是密押冊和帳房鑰匙。','照密押冊一個字一個字對：三張真票、三張偽票。驗票匣開了，裡面是陸行舟當年的存根，和一把後院鑰匙。','照壁上沒有字，只有圖：蝙蝠、鹿、壽桃、喜鵲，念起來就是福、祿、壽、喜。照壁轉開，後面是往下的石階，還有一把庫鑰。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
+}
+function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let cv=document.getElementById('fx');if(!cv){cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv)}
+ const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,g=cv.getContext('2d'),d=devicePixelRatio,cols=['#ffd77a','#d8452c','#f0b632','#3fa66a','#3a78c8'];
+ const P=Array.from({length:160},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14*d,vy:(-10-Math.random()*12)*d,r:(3+Math.random()*5)*d,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[i%cols.length],coin:i%3===0}));
+ let t=0;(function f(){t++;g.clearRect(0,0,W,H);for(const p of P){p.vy+=.35*d;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=Math.max(0,1-t/260);g.fillStyle=p.coin?'#f0c050':p.c;
+  if(p.coin){g.scale(Math.abs(Math.cos(p.a*2))+.15,1);g.beginPath();g.arc(0,0,p.r*1.3,0,7);g.fill();g.strokeStyle='#8a5a14';g.lineWidth=d;g.stroke()}else g.fillRect(-p.r,-p.r/3,p.r*2,p.r/1.5);g.restore()}
+  if(t<260)requestAnimationFrame(f);else cv.remove()})();
+ setTimeout(()=>{if(S.f.won&&document.getElementById('modal').classList.contains('on'))sfx.cheer()},500)}
+function ending(){
+  modal('🎉 恭喜破關！',`<div class="victory"><img src="img/ending.jpg" alt="青磚拱頂的地下銀庫裡，兩旁堆滿舊木箱，牆上點著一盞燈。棟哥站在中間，雙手捧著一錠金元寶笑著，身旁石台上是一個打開的紅漆錦盒"><div class="vt">寶藏到手！<small>第八集・票號密押・破關</small></div></div>
+  <p>宇字箱的第二個錦盒裡，墊著黃緞子，躺著一錠沉甸甸的<b>鎮庫金元寶</b>。老票號開張時，會在銀庫裡放一錠元寶「鎮庫」，祈求生意興隆、銀子只進不出。</p><p>元寶底下壓著一張發黃的小紙條：</p><p class="hint">「此心有寄，處處為家。」——陸行舟</p><p>紙條旁邊，是一塊白玉牌，刻著一個「寄」字。無線電裡，菱兒說：「第八塊了。」</p>
+  ${YLY.endBlock(8)}
+  <div class="stat"><div><b>${fmt(S.t)}</b>通關時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div><div><b><span class="medal">🏅 ${rank()}</span></b>評價</div></div>
+  <p class="small">隱藏彩蛋：${S.egg?'已發現 ✓':'未發現（它藏在某一關的某個角落）'}</p><div class="row"><button data-act="reset">重新挑戰</button></div>`);
+  celebrate();
+}
+function intro(){const L=LV[S.lv];if(S.f['intro'+S.lv])return;const[t,b,btn]=L.intro;modal(t,`${b}<div class="row"><button class="main" data-act="start">${btn}</button></div>`)}
+
+function start(data){
+  S=data&&data.v===1&&data.inv?data:load();
+  const d=fresh();for(const k in d)if(S[k]==null)S[k]=d[k];
+  window.claude?.hot?.snapshot?.(()=>S);
+  render();
+  if(S.f.won)ending();else if(S.f['done'+S.lv])levelDone();else intro();
+  $('#clock').textContent=fmt(S.t);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+
+}
+</script>
+</body>
+</html>
