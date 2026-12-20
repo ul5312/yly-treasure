@@ -426,7 +426,7 @@ const LV=[
   door(sel){if(sel!=='key2')return;S.f.open3=1;take('key2');sfx.unlock();setTimeout(sfx.creak,300);say('鐵鑰匙有點鏽了，你用力一扭，鎖才喀的一聲開了。');return 1},
   desk(sel){if(sel!=='code')return;codeView();return 1}
  },
- stage:()=>!S.notes.rule3?0:!S.notes.code?1:!S.f.tk?2:!S.f.open3?3:4,
+ stage:()=>S.f.tk?(S.f.open3?4:3):!S.notes.code?1:!S.notes.rule3?0:2,
  hints:[['規矩',['左邊牆上貼著一張帳房的規矩。','點左邊牆上的規矩來看。']],
   ['密押冊',['規矩說，驗票要對照密押冊。你在掌櫃的抽屜裡拿到了它。','點背包裡的密押冊來看。']],
   ['驗票',['每張匯票寫著月份和銀數，右下角有兩個押字。用密押冊把月份和數目換成押字，看看跟票上寫的對不對得上。兩個都對才是真票，有一個不對就是偽票。六張都分好了才會知道對不對。','月押：誠信立身為本勤儉持家有方（正月到臘月）；數押：莫欺心頭秤常懷戒慎思（一到十）。第一、二、五張是真的；第三張五月應該押「為」、第四張八百兩應該押「戒」、第六張正月應該押「誠」，所以是偽票。也可以按「菱兒一步一步教」。']],
@@ -529,11 +529,10 @@ $('#mbody').addEventListener('click',e=>{
   // L3 drafts
   if(a==='tv'){S.tv[i]=+b.dataset.v;sfx.paper();if(stepTip)stepTip=tkTip();save();return ticketsView()}
   if(a==='submit'){if(S.tv.some(v=>v<0)){say('還有匯票沒有驗。六張都分好了再放進去。');return ticketsView()}
-   const ok=S.tv.every((v,q)=>v===TK_OK[q])&&S.notes.code&&S.notes.rule3;
+   const ok=S.tv.every((v,q)=>v===TK_OK[q])&&S.notes.code;
    if(ok){S.f.tk=1;give('stub');give('key2');stepTip=null;save();closeM();sfx.stamp();setTimeout(sfx.unlock,350);say('六張匯票分進真偽兩格，驗票匣的匣蓋自己彈了起來。匣底壓著一張發黃的存根，和一把繫著紅繩的鐵鑰匙。');return}
    S.tv=S.tv.map(()=>-1);stepTip=null;save();closeM();sfx.wood();say('你把匯票放進匣裡，匣子一點動靜也沒有。你只好把六張票都拿出來，重新驗一遍。');return}
   if(a==='tkhelp'){S.hints['3-step']=1;sfx.radio();
-   if(!S.notes.rule3){stepTip=null;save();say('菱兒：「先看左邊牆上那張驗票的規矩。」');return ticketsView()}
    if(!S.notes.code){stepTip=null;save();say('菱兒：「驗票要對照密押冊。點背包裡的密押冊，把兩首押詩看一遍。」');return ticketsView()}
    stepTip=tkTip();save();
    if(stepTip==='submit'){say('菱兒：「六張都驗好了。按『放入驗票匣』。」');return ticketsView()}
@@ -555,7 +554,7 @@ $('#mbody').addEventListener('click',e=>{
   if(a==='hx'){S.hx=i;sfx.click();if(stepTip)stepTip=finTip();save();return vaultView()}
   if(a==='vkey'){if(!has('key3')){say('箱子都上了鎖，要有庫鑰才打得開。');return vaultView()}
    if(S.bx<0||S.hx<0){say('先選好一口箱子和一個盒子。');return vaultView()}
-   const ok=S.bx===BOX_OK&&S.hx===HE_OK&&S.f.lit&&S.notes.plaque&&S.notes.stub&&S.notes.code;
+   const ok=S.bx===BOX_OK&&S.hx===HE_OK&&S.f.lit&&S.notes.stub&&S.notes.code;
    if(ok){S.f.won=1;take('key3');stepTip=null;save();closeM();sfx.unlock();setTimeout(()=>sfx.rumble(1),300);setTimeout(sfx.win,1200);say('庫鑰一轉，箱蓋鬆開了……');setTimeout(()=>{if(!$('#modal').classList.contains('on'))ending()},1800);return}
    S.bx=-1;S.hx=-1;stepTip=null;save();closeM();sfx.wood();say('庫鑰插進去，卻怎麼也轉不動。你把鑰匙抽了出來。');return}
   if(a==='finhelp'){S.hints['5-step']=1;sfx.radio();
