@@ -177,7 +177,7 @@ const PG='壹貳參肆';
 const RING='天下匯通南北東西';
 const LOCK_OK=[2,3,0,1]; // 匯 通 天 下
 // L2: abacus, four rods 千 百 十 兩
-const AB_OK=[1,3,2,3];   // 1323 兩
+const AB_OK=[0,8,4,3];   // 843 兩
 // L3: 密押 verses and the six drafts waiting to be checked
 const MV='誠信立身為本勤儉持家有方';   // 月押：正月…臘月
 const NV='莫欺心頭秤常懷戒慎思';       // 數押：一…十
@@ -285,12 +285,12 @@ function doorLockView(){
  const ring=(k)=>`<div><button data-act="rg" data-k="${k}" data-d="-1" class="${stepTip===k+'-'?'tip':''}" aria-label="第${k+1}環往上">▲</button><b>${RING[S.lk[k]]}</b><button data-act="rg" data-k="${k}" data-d="1" class="${stepTip===k+'+'?'tip':''}" aria-label="第${k+1}環往下">▼</button></div>`;
  modal('大門的字鎖',`<p class="small">大門上掛著一把黃銅字鎖，四道字環，每道都刻著同樣的八個字：${RING.split('').join('、')}。從左到右轉好四個字，再拉門環。</p><div class="rings">${[0,1,2,3].map(ring).join('')}</div><p style="text-align:center;font-size:20px;letter-spacing:.3em">${S.lk.map(i=>RING[i]).join('')}</p><div class="row c"><button data-act="pull" class="main ${stepTip==='pull'?'tip':''}">拉門環</button></div>${help('lockhelp')}`)}
 // L2
-function ledgerView(){note('ledger');save();modal('櫃台上的存銀帳',`<div class="paper">${P('<b>存銀帳</b>　（逐筆登記）')}<p style="font-size:18px;line-height:2;margin:4px 0">正月　喬東家存紋銀　一千二百五十兩<br>四月　喬東家存紋銀　四百八十兩　<b style="color:#b8281e">〔朱批：已取〕</b><br>六月　王記綢莊存紋銀　三百兩<br>八月　喬東家存制錢　三千文<br>臘月　喬東家存紋銀　七十兩</p></div><p class="small">燈籠的光照在帳頁上，每一筆都看得清清楚楚。</p>`)}
+function ledgerView(){note('ledger');save();modal('櫃台上的存銀帳',`<div class="paper">${P('<b>存銀帳</b>　（逐筆登記）')}<p style="font-size:18px;line-height:2;margin:4px 0">正月　喬東家存紋銀　一千二百五十兩<br>四月　喬東家取紋銀　四百八十兩<br>六月　王記綢莊存紋銀　三百兩<br>八月　喬東家存制錢　三千文<br>臘月　喬東家存紋銀　七十兩</p></div><p class="small">燈籠的光照在帳頁上，每一筆都看得清清楚楚。</p>`)}
 function rateView(){note('rate');save();modal('牆上的牌價',`<div class="paper" style="text-align:center">${P('本號今日牌價')}${P('紋銀<b>一兩</b>　兌制錢<b>一千文</b>')}</div><p class="small">「紋銀」是銀子，「制錢」是銅錢。存銅錢的，要照牌價換算成銀兩。</p>`)}
 function abacusView(){note('drawer');save();
  const rod=(k)=>{const d=S.ab[k],up=d>=5,low=d%5;
   return`<div class="rod"><small>${'千百十兩'[k]}</small><button data-act="ab" data-k="${k}" data-d="1" class="${stepTip===k+'+'?'tip':''}" aria-label="${'千百十兩'[k]}位加一">▲</button><svg viewBox="0 0 40 150" width="30" height="104"><path d="M20,4 v142" stroke="#5a3a18" stroke-width="3"/><path d="M0,44 h40" stroke="#3a2010" stroke-width="5"/><ellipse cx="20" cy="${up?32:14}" rx="17" ry="9" fill="#6a2a1a" stroke="#2a0a06" stroke-width="2"/>${[0,1,2,3].map(j=>`<ellipse cx="20" cy="${j<low?58+j*19:80+j*19}" rx="17" ry="9" fill="#6a2a1a" stroke="#2a0a06" stroke-width="2"/>`).join('')}</svg><b>${d}</b><button data-act="ab" data-k="${k}" data-d="-1" class="${stepTip===k+'-'?'tip':''}" aria-label="${'千百十兩'[k]}位減一">▼</button></div>`};
- modal('抽屜上的算盤鎖',`<p class="small" style="margin:0">掌櫃的抽屜上嵌著一把小算盤，抽屜面貼著一張紙條：</p><div class="paper" style="padding:4px 12px;text-align:center;margin:4px 0"><p style="font-size:18px;margin:0">喬東家寄存之銀　撥其<b>總數</b>（兩）即開</p></div><p class="small" style="margin:0">上面一顆珠子當五，下面一顆當一。按 ▲▼ 撥珠，四檔從左到右是千、百、十、兩。</p><div class="abacus">${[0,1,2,3].map(rod).join('')}</div><div class="row c" style="margin-top:6px"><button data-act="draw" class="main ${stepTip==='draw'?'tip':''}">拉開抽屜</button><button data-act="abhelp">📻 菱兒一步一步教</button></div>`)}
+ modal('抽屜上的算盤鎖',`<p class="small" style="margin:0">掌櫃的抽屜上嵌著一把小算盤，抽屜面貼著一張紙條：</p><div class="paper" style="padding:4px 12px;text-align:center;margin:4px 0"><p style="font-size:18px;margin:0">喬東家寄存之銀　撥其<b>現存</b>之數（兩）即開</p></div><p class="small" style="margin:0">上面一顆珠子當五，下面一顆當一。按 ▲▼ 撥珠，四檔從左到右是千、百、十、兩。</p><div class="abacus">${[0,1,2,3].map(rod).join('')}</div><div class="row c" style="margin-top:6px"><button data-act="draw" class="main ${stepTip==='draw'?'tip':''}">拉開抽屜</button><button data-act="abhelp">📻 菱兒一步一步教</button></div>`)}
 function codeView(){note('code');save();modal('密押冊',`<div class="paper"><p class="small" style="margin:0;color:#7a3a1a">恆裕昌號　密押</p>${P('<b>月押</b>：以十二字當十二月')}<p style="font-size:24px;letter-spacing:.25em;margin:2px 0 10px;text-align:center">誠信立身為本<br>勤儉持家有方</p>${P('<b>數押</b>：以十字當一至十')}<p style="font-size:24px;letter-spacing:.25em;margin:2px 0;text-align:center">莫欺心頭秤<br>常懷戒慎思</p></div><p class="small">第一個字是正月（或「一」），第二個字是二月（或「二」），依此類推。票號在匯票上寫押字代替真正的月份和數目，外人看了也不懂。</p>`)}
 // L3
 function rule3View(){note('rule3');save();modal('帳房的驗票規矩',`<div class="paper">${P('驗票之法：')}${P('票上所書月份、銀數，各對<b>密押冊</b>。')}${P('<b>月押、數押皆合者為真</b>；一字不合，即為偽票。')}${P('六票驗畢，分入真偽二格，匣自開。')}</div>`)}
@@ -396,9 +396,9 @@ const LV=[
  },
  stage:()=>!S.notes.drawer?0:!S.notes.ledger?1:!S.notes.rate?2:!S.f.drawer?3:!S.f.open2?4:5,
  hints:[['抽屜',['櫃台下面正中間，是掌櫃的抽屜。','點櫃台中間的抽屜，看看上面寫了什麼。']],
-  ['存銀帳',['抽屜要撥「喬東家寄存之銀」的總數。櫃台上攤著一本帳。','點櫃台左邊的存銀帳來看。']],
+  ['存銀帳',['抽屜要撥「喬東家寄存之銀」現存的數目。櫃台上攤著一本帳。','點櫃台左邊的存銀帳來看。']],
   ['銅錢',['帳上有一筆存的不是銀子，是「制錢」（銅錢）。牆上掛著一塊牌價。','點左邊牆上的牌價，看看銅錢怎麼換成銀兩。']],
-  ['總數',['只算喬東家的；王記綢莊的不算。四月那一筆旁邊寫著「已取」——已經領走了，不算在寄存裡。三千文制錢照牌價換成銀子。抽屜的算盤要撥好才拉得開。','1250 ＋ 3（三千文 = 三兩）＋ 70 ＝ 1323 兩。算盤撥成 1、3、2、3，再按「拉開抽屜」。也可以按「菱兒一步一步教」。']],
+  ['現存之數',['只算喬東家的；王記綢莊的不算。帳上有存也有取：存的要加，取走的要減。三千文制錢照牌價換成銀子。抽屜的算盤要撥好才拉得開。','1250 － 480 ＋ 3（三千文 = 三兩）＋ 70 ＝ 843 兩。算盤撥成 0、8、4、3，再按「拉開抽屜」。也可以按「菱兒一步一步教」。']],
   ['帳房',['抽屜裡有一把帳房鑰匙。','選取帳房鑰匙，點右邊帳房的門。']],
   ['帳房',['帳房的門開了。','點帳房的門走進去。']]]
 },
@@ -517,15 +517,15 @@ $('#mbody').addEventListener('click',e=>{
   // L2 abacus drawer
   if(a==='ab'){const k=+b.dataset.k;S.ab[k]=Math.max(0,Math.min(9,S.ab[k]+(+b.dataset.d)));sfx.bead();if(stepTip)stepTip=abTip();save();return abacusView()}
   if(a==='draw'){const ok=S.ab.every((c,q)=>c===AB_OK[q])&&S.notes.ledger&&S.notes.rate&&S.notes.drawer;
-   if(ok){S.f.drawer=1;give('code');give('key1');stepTip=null;save();closeM();sfx.unlock();setTimeout(sfx.pick,300);say('算盤撥到「一千三百二十三兩」，抽屜喀的一聲鬆開了。裡面躺著一本藍布面的小冊子，封面寫著「密押」，旁邊還有一把刻著「帳」字的銅鑰匙。');return}
+   if(ok){S.f.drawer=1;give('code');give('key1');stepTip=null;save();closeM();sfx.unlock();setTimeout(sfx.pick,300);say('算盤撥到「八百四十三兩」，抽屜喀的一聲鬆開了。裡面躺著一本藍布面的小冊子，封面寫著「密押」，旁邊還有一把刻著「帳」字的銅鑰匙。');return}
    sfx.knock();say(`算盤停在「${+S.ab.join('')} 兩」。你拉了拉抽屜，拉不開。`);return abacusView()}
   if(a==='abhelp'){S.hints['2-step']=1;sfx.radio();
-   if(!S.notes.ledger){stepTip=null;save();say('菱兒：「要撥的是喬東家寄存的銀子總數。先看櫃台上那本存銀帳。」');return abacusView()}
+   if(!S.notes.ledger){stepTip=null;save();say('菱兒：「要撥的是喬東家現在還寄存著多少銀子。先看櫃台上那本存銀帳。」');return abacusView()}
    if(!S.notes.rate){stepTip=null;save();say('菱兒：「帳上有一筆存的是銅錢，不是銀子。先看左邊牆上的牌價，知道銅錢怎麼換成銀兩。」');return abacusView()}
    stepTip=abTip();save();
-   if(stepTip==='draw'){say('菱兒：「一千三百二十三兩，撥好了。按『拉開抽屜』。」');return abacusView()}
+   if(stepTip==='draw'){say('菱兒：「八百四十三兩，撥好了。按『拉開抽屜』。」');return abacusView()}
    const k=+stepTip[0];
-   say(k===0?'菱兒：「我們一筆一筆算。只算喬東家的：正月一千二百五十兩；四月那筆四百八十兩旁邊有朱批『已取』，已經領走了，不算；六月是王記綢莊的，也不算；八月存了三千文制錢，牌價一千文換一兩，就是三兩；臘月七十兩。加起來：1250＋3＋70＝1323 兩。先把千位撥成 1。」':`菱兒：「總數是 1323 兩。把${'千百十兩'[k]}位撥成 ${AB_OK[k]}。」`);return abacusView()}
+   say('菱兒：「我們一筆一筆算。只算喬東家的，六月是王記綢莊的，不算。正月存一千二百五十兩；四月『取』走四百八十兩，要減掉；八月存了三千文制錢，牌價一千文換一兩，就是三兩；臘月再存七十兩。1250－480＋3＋70＝843 兩，算盤撥成 0、8、4、3。'+(stepTip==='draw'?'撥好了，按『拉開抽屜』。」':`現在把${'千百十兩'[+stepTip[0]]}位撥成 ${AB_OK[+stepTip[0]]}，跟著發亮的箭頭按。」`));return abacusView()}
   // L3 drafts
   if(a==='tv'){S.tv[i]=+b.dataset.v;sfx.paper();if(stepTip)stepTip=tkTip();save();return ticketsView()}
   if(a==='submit'){if(S.tv.some(v=>v<0)){say('還有匯票沒有驗。六張都分好了再放進去。');return ticketsView()}
@@ -608,7 +608,7 @@ function notebook(){
   const N=S.notes,sec=[];
   const add=(lv,list)=>{const l=list.filter(x=>x[0]);if(l.length)sec.push(`<div class="lvh">${lv}</div>`+l.map(([,t,b])=>`<div class="note"><h3>${t}</h3>${b}</div>`).join(''))};
   add('南大街',[[N.rec,'《行舟錄》抄頁','<p>一牌寄於喬氏，喬東家親收，囑以密押守之。他日來取者，須識其押。</p>'],[N.plate,'門邊的銅牌','<p>本號門鎖，字環四道。門前二獅，先雄後雌，各讀其足下二字。</p>'],[N.lionR,'右邊的石獅','<p>爪下按著一顆繡球。足下刻「匯通」。</p>'],[N.lionL,'左邊的石獅','<p>爪下護著一隻小獅子。足下刻「天下」。</p>']]);
-  add('恆裕昌前櫃',[[N.drawer,'抽屜上的算盤鎖','<p>喬東家寄存之銀，撥其總數（兩）即開。</p>'],[N.ledger,'存銀帳','<p>正月 喬東家 紋銀1250兩<br>四月 喬東家 紋銀480兩〔已取〕<br>六月 王記綢莊 紋銀300兩<br>八月 喬東家 制錢3000文<br>臘月 喬東家 紋銀70兩</p>'],[N.rate,'牌價','<p>紋銀一兩，兌制錢一千文。</p>']]);
+  add('恆裕昌前櫃',[[N.drawer,'抽屜上的算盤鎖','<p>喬東家寄存之銀，撥其現存之數（兩）即開。</p>'],[N.ledger,'存銀帳','<p>正月 喬東家 存紋銀1250兩<br>四月 喬東家 取紋銀480兩<br>六月 王記綢莊 存紋銀300兩<br>八月 喬東家 存制錢3000文<br>臘月 喬東家 存紋銀70兩</p>'],[N.rate,'牌價','<p>紋銀一兩，兌制錢一千文。</p>']]);
   add('帳房',[[N.code,'密押冊','<p>月押（正月→臘月）：誠信立身為本勤儉持家有方</p><p>數押（一→十）：莫欺心頭秤常懷戒慎思</p>'],[N.rule3,'驗票規矩','<p>月押、數押皆合者為真；一字不合，即為偽票。</p>']]);
   add('喬家後院',[[N.stub,'存根','<p>後院照壁，抽出「福祿壽喜」四磚，推壁而入。</p><p>庫中箱號依《千字文》；取第〔秤〕箱、第〔欺〕盒。</p>']]);
   add('地下銀庫',[[N.plaque,'庫規','<p>本庫銀箱，以《千字文》為號：天地玄黃，宇宙洪荒。每箱十盒，盒以數記。</p>']]);
@@ -638,7 +638,7 @@ setInterval(()=>{if(S.f['intro'+S.lv]&&!S.f.won&&!document.hidden){S.t++;if(S.t%
 const rank=()=>{const n=Object.keys(S.hints).length;return n===0?'傳奇尋寶人':n<=3?'老練的尋寶人':n<=8?'默契十足的搭檔':'還好有菱兒'};
 function levelDone(){
   const n=S.lv,nx=LV[n+1];
-  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['恆裕昌的大門打開了','掌櫃的抽屜拉開了','驗票匣打開了','照壁推開了'][n]}</p></div><p>${['「先雄後雌」：按著繡球的公獅足下「匯通」，護著小獅子的母獅足下「天下」。字鎖轉成「匯通天下」，大門開了。','只算喬東家寄存的：一千二百五十兩，加上三千文制錢折成三兩，再加七十兩；已經取走的和王記綢莊的不算——一千三百二十三兩。抽屜裡是密押冊和帳房鑰匙。','照密押冊一個字一個字對：三張真票、三張偽票。驗票匣開了，裡面是陸行舟當年的存根，和一把後院鑰匙。','照壁上沒有字，只有圖：蝙蝠、鹿、壽桃、喜鵲，念起來就是福、祿、壽、喜。照壁轉開，後面是往下的石階，還有一把庫鑰。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
+  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['恆裕昌的大門打開了','掌櫃的抽屜拉開了','驗票匣打開了','照壁推開了'][n]}</p></div><p>${['「先雄後雌」：按著繡球的公獅足下「匯通」，護著小獅子的母獅足下「天下」。字鎖轉成「匯通天下」，大門開了。','只算喬東家的：存了一千二百五十兩，取走四百八十兩，再加上三千文制錢折成的三兩和七十兩；王記綢莊的不算——現存八百四十三兩。抽屜裡是密押冊和帳房鑰匙。','照密押冊一個字一個字對：三張真票、三張偽票。驗票匣開了，裡面是陸行舟當年的存根，和一把後院鑰匙。','照壁上沒有字，只有圖：蝙蝠、鹿、壽桃、喜鵲，念起來就是福、祿、壽、喜。照壁轉開，後面是往下的石階，還有一把庫鑰。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
 }
 function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let cv=document.getElementById('fx');if(!cv){cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv)}
  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,g=cv.getContext('2d'),d=devicePixelRatio,cols=['#ffd77a','#d8452c','#f0b632','#3fa66a','#3a78c8'];
