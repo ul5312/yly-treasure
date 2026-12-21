@@ -185,7 +185,7 @@ const FIG=[['甲','長冠','頭戴又高又平的長冠，身穿兩層長袍，�
 const S1_OK=[3,4,0,2]; // 立射 甲士 軍吏 將軍
 // L2: eight studs on the stone city map
 const MAP=['永寧門','東南角樓','長樂門','東北角樓','安遠門','西北角樓','安定門','西南角樓'];
-const S2_OK=[2,3,4,6];
+const S2_OK=[0,2,3,4,6];
 // L3: report the time: drum for 更, bell for 點
 const S3_OK=['g','g','g','g','z','z','z']; // 四更三點
 // L4: three character wheels
@@ -304,7 +304,7 @@ function mapView(){note('map');save();
  const pos=[[1,2],[2,2],[2,1],[2,0],[1,0],[0,0],[0,1],[0,2]];
  const cell=(x,y)=>{const k=pos.findIndex(([a,b])=>a===x&&b===y);if(k<0)return`<div class="mc">${x===1&&y===1?'<span>鐘樓</span>':''}</div>`;const n=S.s2.map((v,q)=>v===k?q+1:0).filter(Boolean);const nm=MAP[k].endsWith('門')?MAP[k]:'角樓';
   return`<button data-act="t2" data-i="${k}" class="mb${n.length?' on':''}${stepTip==='p'+k?' tip':''}">${nm}${n.length?`<i>${n.join('、')}</i>`:''}</button>`};
- modal('甕城牆上的石刻城圖',`<p class="small" style="margin:0">甕城的牆上嵌著一塊石刻的西安府城圖。城牆的四座城門和四個角樓上，各有一顆可以按下去的銅釘；圖上方刻著一個「北」字。依序按銅釘，按完四下再按中間的鐘樓。</p><div class="cmap"><b class="cn">北 ▲</b>${[0,1,2].map(y=>[0,1,2].map(x=>cell(x,y)).join('')).join('')}</div><p class="small" style="text-align:center;margin:2px 0">已按：${S.s2.length?S.s2.map((v,q)=>CN[q]).join('、')+' 下':'還沒按'}</p><div class="row c"><button data-act="clr2" class="${stepTip==='clr2'?'tip':''}">把銅釘全部拔起來</button><button data-act="press2" class="main ${stepTip==='press2'?'tip':''}">按下中間的鐘樓</button><button data-act="h2">📻 菱兒一步一步教</button></div>`)}
+ modal('甕城牆上的石刻城圖',`<p class="small" style="margin:0">甕城的牆上嵌著一塊石刻的西安府城圖。城牆的四座城門和四個角樓上，各有一顆可以按下去的銅釘；圖上方刻著一個「北」字。依序按銅釘，按完五下再按中間的鐘樓。</p><div class="cmap"><b class="cn">北 ▲</b>${[0,1,2].map(y=>[0,1,2].map(x=>cell(x,y)).join('')).join('')}</div><p class="small" style="text-align:center;margin:2px 0">已按：${S.s2.length?S.s2.map((v,q)=>CN[q]).join('、')+' 下':'還沒按'}</p><div class="row c"><button data-act="clr2" class="${stepTip==='clr2'?'tip':''}">把銅釘全部拔起來</button><button data-act="press2" class="main ${stepTip==='press2'?'tip':''}">按下中間的鐘樓</button><button data-act="h2">📻 菱兒一步一步教</button></div>`)}
 // L3
 function ruleView(){note('rule');save();modal('柱子上的木牌',`<div class="paper">${P('<b>報時之法</b>')}${P('先<b>擊鼓</b>報更：幾更，擊幾下；')}${P('再<b>撞鐘</b>報點：幾點，撞幾下。')}<p class="small" style="text-align:right;margin:0">——鐘樓更夫守則</p></div><p class="small">菱兒：「古人把一夜分成五更，每一更又分成五點。『三更半夜』的三更，大概是半夜十一點到一點。」</p>`)}
 function xiangView(){note('gx');save();const seg=k=>{const x=10+k*76;return`<rect x="${x}" y="40" width="76" height="14" fill="${k<3?'#5a5450':k===3?'url(#gx)':'#8a5a30'}" stroke="#2a1a10" stroke-width="1"/>${[1,2,3,4].map(j=>`<path d="M${x+j*15.2},36 v22" stroke="#e8d8b0" stroke-width="1.5"/>`).join('')}<text x="${x+38}" y="80" text-anchor="middle" font-size="13" fill="#e8d8b0" font-family="Noto Serif TC,serif">${CN[k]}更</text>`};
@@ -380,7 +380,7 @@ const LV=[
  stage:()=>S.f.c2?3:!S.notes.map?0:!S.notes.bz?1:2,
  hints:[['城圖',['甕城的牆上嵌著一塊石刻。','點閘樓小門右邊的石刻城圖。']],
   ['梆子',['城圖上有八顆銅釘，要照某個順序按。你在小木匣裡拿到的梆子上刻著字。','點背包裡的木梆子來看。']],
-  ['巡更',['巡更歌說「日出之門、北辰之門、日落之門」：太陽從哪邊升起、哪邊落下？北辰是北極星。城圖上方是北。按完四下再按中間的鐘樓才會知道對不對。','日出是東，東門是「長樂門」；長樂門北邊的角樓是東北角樓；北辰是北，北門是「安遠門」；日落是西，西門是「安定門」。依序按長樂門、東北角樓、安遠門、安定門，再按鐘樓。也可以按「菱兒一步一步教」。']],
+  ['巡更',['巡更歌說「日出之門、北辰之門、日落之門」：太陽從哪邊升起、哪邊落下？北辰是北極星。城圖上方是北。按完五下再按中間的鐘樓才會知道對不對。','起點永寧門是南門，先按它；日出是東，東門是「長樂門」；長樂門北邊的角樓是東北角樓；北辰是北，北門是「安遠門」；日落是西，西門是「安定門」。依序按永寧門、長樂門、東北角樓、安遠門、安定門，再按鐘樓。也可以按「菱兒一步一步教」。']],
   ['鐘樓',['閘樓的小門開了，你拿到了一對鼓槌。','點閘樓的小門，前往鐘樓。']]]
 },
 // ===== Level 3: the Bell Tower =====
@@ -501,17 +501,17 @@ $('#mbody').addEventListener('click',e=>{
    if(stepTip[0]==='x'){say(`菱兒：「第${CN[+stepTip[1]]}個凹槽放錯了，先點它取出來。」`);return boxView()}
    say(['菱兒：「『立而張弩者為鋒』：站著、拉弓、不披甲的是立射俑——丁。放第一個凹槽。」','菱兒：「『甲士繼之』：挽髮髻、全身披甲、執長兵器的是鎧甲武士——戊。」','菱兒：「『軍吏居車側』：戴長冠、穿兩層長袍的是軍吏——甲。」','菱兒：「『將軍在後』：戴分叉的鶡冠、胸前綁花結的是將軍——丙。跪著的乙是二號坑的跪射俑，不在這個陣裡。」'][S1_OK.indexOf(+stepTip.slice(1))]);return boxView()}
   // L2 city map
-  if(a==='t2'){if(S.s2.length>=4){say('已經按了四下了。按中間的鐘樓，或是把銅釘全部拔起來重按。');return mapView()}S.s2.push(i);sfx.click();if(stepTip)stepTip=t2Tip();save();return mapView()}
+  if(a==='t2'){if(S.s2.length>=5){say('已經按了五下了。按中間的鐘樓，或是把銅釘全部拔起來重按。');return mapView()}S.s2.push(i);sfx.click();if(stepTip)stepTip=t2Tip();save();return mapView()}
   if(a==='clr2'){S.s2=[];sfx.stone();if(stepTip)stepTip=t2Tip();save();return mapView()}
-  if(a==='press2'){if(S.s2.length<4){say('還沒按完四下。');return mapView()}
+  if(a==='press2'){if(S.s2.length<5){say('還沒按完五下。');return mapView()}
    if(S2_OK.every((v,k)=>S.s2[k]===v)){S.f.c2=1;give('mallet');stepTip=null;save();closeM();sfx.stone();setTimeout(sfx.unlock,500);setTimeout(sfx.creak,900);say('你按下中間的鐘樓。石刻後面傳來「喀啦喀啦」的聲音，閘樓底下的小門慢慢打開了。門後的小龕裡掛著一對包著紅布的鼓槌，你取了下來。');return}
    S.s2=[];stepTip=null;save();closeM();sfx.stone();say('你按下中間的鐘樓，等了一會兒，什麼也沒發生。銅釘一顆顆彈了回來。');return}
   if(a==='h2'){S.hints['2-step']=1;sfx.radio();
    if(!S.notes.bz){stepTip=null;save();say('菱兒：「你在小木匣裡拿到的木梆子上刻著字，先讀一讀。」');return mapView()}
    stepTip=t2Tip();save();
    if(stepTip==='clr2'){say('菱兒：「順序按錯了。先按『把銅釘全部拔起來』，重新來過。」');return mapView()}
-   if(stepTip==='press2'){say('菱兒：「四下都按對了。按中間的鐘樓。」');return mapView()}
-   say(['菱兒：「『起自永寧門』，永寧門是南門，你就站在這裡，不用按。『先往日出之門』：太陽從東邊升起，東門是長樂門。」','菱兒：「『再上其北之角樓』：長樂門北邊的角樓，就是東北角樓。」','菱兒：「『後過北辰之門』：北辰是北極星，北門是安遠門。」','菱兒：「『終到日落之門』：太陽從西邊落下，西門是安定門。」'][S.s2.length]);return mapView()}
+   if(stepTip==='press2'){say('菱兒：「五下都按對了。按中間的鐘樓。」');return mapView()}
+   say(['菱兒：「『起自永寧門』：從永寧門出發，永寧門是南門，就是你現在站的地方。先按永寧門。」','菱兒：「『先往日出之門』：太陽從東邊升起，東門是長樂門。」','菱兒：「『再上其北之角樓』：長樂門北邊的角樓，就是東北角樓。」','菱兒：「『後過北辰之門』：北辰是北極星，北門是安遠門。」','菱兒：「『終到日落之門』：太陽從西邊落下，西門是安定門。」'][S.s2.length]);return mapView()}
   // L3 drum and bell
   if(a==='g3'||a==='z3'){if(!S.f.mallet)return;if(S.s3.length>=12){say('敲太多下了，按「重來」。');return baoView()}S.s3.push(a==='g3'?'g':'z');(a==='g3'?sfx.drum:sfx.bell)();if(stepTip)stepTip=t3Tip();save();return baoView()}
   if(a==='clr3'){S.s3=[];sfx.click();if(stepTip)stepTip=t3Tip();save();return baoView()}
@@ -623,7 +623,7 @@ setInterval(()=>{if(S.f['intro'+S.lv]&&!S.f.won&&!document.hidden){S.t++;if(S.t%
 const rank=()=>{const n=Object.keys(S.hints).length;return n===0?'傳奇尋寶人':n<=3?'老練的尋寶人':n<=8?'默契十足的搭檔':'還好有菱兒'};
 function levelDone(){
   const n=S.lv,nx=LV[n+1];
-  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['小木匣打開了','閘樓的門開了','暗屜打開了','石匣打開了'][n]}</p></div><p>${['照展板認出四種秦俑：立射的丁打頭陣，披甲的戊跟著，戴長冠的軍吏甲在車側，戴鶡冠的將軍丙在最後。跪著的乙出自二號坑，不在這個陣裡。小木匣裡是一支木梆子。','巡更歌：東門長樂門、東北角樓、北門安遠門、西門安定門。閘樓的小門開了，裡面是一對鼓槌。','更香燒到四更三點：擊鼓四下報更，撞鐘三下報點。桌底的暗屜裡是一個拓包。','拓出小碑的字，找到開成石經《論語》首章右起第三行：「朋、遠、來」。石匣裡是一本《大唐西域記》和塔門鑰匙。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
+  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['小木匣打開了','閘樓的門開了','暗屜打開了','石匣打開了'][n]}</p></div><p>${['照展板認出四種秦俑：立射的丁打頭陣，披甲的戊跟著，戴長冠的軍吏甲在車側，戴鶡冠的將軍丙在最後。跪著的乙出自二號坑，不在這個陣裡。小木匣裡是一支木梆子。','巡更歌：從南門永寧門出發，再到東門長樂門、東北角樓、北門安遠門、西門安定門。閘樓的小門開了，裡面是一對鼓槌。','更香燒到四更三點：擊鼓四下報更，撞鐘三下報點。桌底的暗屜裡是一個拓包。','拓出小碑的字，找到開成石經《論語》首章右起第三行：「朋、遠、來」。石匣裡是一本《大唐西域記》和塔門鑰匙。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
 }
 function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let cv=document.getElementById('fx');if(!cv){cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv)}
  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,g=cv.getContext('2d'),d=devicePixelRatio,cols=['#ffd77a','#d8452c','#f0b632','#3fa66a','#3a78c8'];
