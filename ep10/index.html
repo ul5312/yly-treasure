@@ -191,11 +191,12 @@ const ITEMS={
   plate:{n:'拼好的青花瓷盤',d:'六片碎瓷拼成的一面青花纏枝盤，盤邊寫了一圈字。點擊可以看。',i:'<circle cx="30" cy="30" r="22" fill="#eef2f4" stroke="#2a4a9a" stroke-width="3"/><circle cx="30" cy="30" r="12" fill="none" stroke="#2a4a9a" stroke-width="2"/><path d="M30,8 v10 M49,19 l-9,5 M49,41 l-9,-5 M30,52 v-10 M11,41 l9,-5 M11,19 l9,5" stroke="#5a6070" stroke-width="1.5"/>'},
   glaze:{n:'一罐青白釉漿',d:'照方子調好的釉漿，乳白色，攪起來滑滑的。',i:'<path d="M16,18 h28 l-3,34 h-22Z" fill="#8a6a4a" stroke="#3a2a1a" stroke-width="2"/><ellipse cx="30" cy="18" rx="14" ry="4" fill="#eef0ea" stroke="#3a2a1a" stroke-width="2"/>'},
   k1:{n:'小銅鑰匙',d:'一把小小的銅鑰匙，柄上鑄著一朵雲。',i:'<circle cx="18" cy="30" r="9" fill="none" stroke="#c8a050" stroke-width="4"/><path d="M27,30 h24 M44,30 v8 M50,30 v6" stroke="#c8a050" stroke-width="4"/>'},
-  k2:{n:'庫房鑰匙',d:'一把又粗又長的鐵鑰匙，柄上掛著一塊木牌，寫著「庫」。',i:'<circle cx="16" cy="30" r="9" fill="none" stroke="#6a6a70" stroke-width="5"/><path d="M25,30 h28 M46,30 v10 M52,30 v8" stroke="#6a6a70" stroke-width="5"/><rect x="8" y="42" width="14" height="12" fill="#c8a060" stroke="#4a3010"/>'},
+  k2:{n:'庫房鑰匙',d:'一把又粗又長的鐵鑰匙，柄上掛著一塊木牌，寫著「庫」。',i:'<circle cx="16" cy="30" r="9" fill="none" stroke="#b8bcc4" stroke-width="5"/><path d="M25,30 h28 M46,30 v10 M52,30 v8" stroke="#b8bcc4" stroke-width="5"/><rect x="8" y="42" width="14" height="12" fill="#c8a060" stroke="#4a3010"/>'},
   tile:{n:'素坯瓷板',d:'一塊還沒燒過的白坯瓷板，上面用灰黑色的料寫了幾個字，顏色太淡，看不清楚。',i:'<rect x="12" y="14" width="36" height="32" rx="2" fill="#e8e4da" stroke="#6a6458" stroke-width="2"/><path d="M38,20 v20 M30,20 v16 M22,20 v20" stroke="#9a9890" stroke-width="2" opacity=".6"/>'},
   tile2:{n:'上了釉的瓷板',d:'素坯瓷板塗上了一層釉漿，等著進窯燒。',i:'<rect x="12" y="14" width="36" height="32" rx="2" fill="#f4f6f2" stroke="#6a6458" stroke-width="2"/><path d="M38,20 v20 M30,20 v16 M22,20 v20" stroke="#9a9890" stroke-width="2" opacity=".35"/><path d="M14,18 h32" stroke="#fff" stroke-width="3" opacity=".8"/>'},
   wood:{n:'松柴',d:'一捆劈好的松木柴。景德鎮的窯，燒的就是松柴。',i:'<path d="M10,40 L50,26 M12,48 L52,34 M14,32 L50,20" stroke="#8a5a2a" stroke-width="7" stroke-linecap="round"/><path d="M30,16 v36" stroke="#4a3010" stroke-width="3"/>'},
-  key3:{n:'窯門鑰匙',d:'一把沉甸甸的大鐵鑰匙，柄上刻著一個「窯」字。',i:'<circle cx="16" cy="30" r="10" fill="none" stroke="#3a3a40" stroke-width="6"/><path d="M26,30 h28 M44,30 v12 M52,30 v10" stroke="#3a3a40" stroke-width="6"/>'}
+  key3:{n:'窯門鑰匙',d:'一把沉甸甸的大鐵鑰匙，柄上刻著一個「窯」字。',i:'<circle cx="16" cy="30" r="10" fill="none" stroke="#d0d4dc" stroke-width="6"/><path d="M26,30 h28 M44,30 v12 M52,30 v10" stroke="#d0d4dc" stroke-width="6"/><circle cx="16" cy="30" r="10" fill="none" stroke="#f0f2f6" stroke-width="2"/><path d="M26,28 h26" stroke="#f4f6fa" stroke-width="2"/>'},
+  hoe:{n:'鋤頭',d:'一把舊鋤頭，鋤刃上沾著泥土和碎瓷片。',i:'<path d="M42,8 L20,54" stroke="#8a5a2a" stroke-width="5" stroke-linecap="round"/><path d="M14,46 l16,8 l-4,6 l-16,-6Z" fill="#a8acb4" stroke="#4a4a50" stroke-width="2"/>'}
 };
 
 // ---------- state ----------
@@ -321,18 +322,18 @@ const LV=[
   <rect y="340" width="1000" height="220" fill="#8a7a62"/><path d="M0,360 Q500,348 1000,362" stroke="#6a5a44" stroke-width="3" fill="none"/>
   <g class="hot" data-id="pile" tabindex="0" aria-label="碎瓷堆"><rect x="200" y="360" width="400" height="150" fill="transparent"/><path d="M200,500 Q260,380 400,370 Q540,380 600,500Z" fill="#7a6650"/>${Array.from({length:46},(_,k)=>{const x=230+(k*53)%350,y=410+(k*37)%84,r=k*41%180;return`<path d="M${x},${y} l10,-4 l6,7 l-9,5Z" transform="rotate(${r} ${x} ${y})" fill="${k%5===0?'#f0f0ea':k%7===0?'#d8dce0':'#e8e8e0'}" stroke="${k%3?'#3a5aa8':'#a04030'}" stroke-width="1.5"/>`}).join('')}${F.dig?'<path d="M360,440 q40,-24 80,0 q-40,20 -80,0Z" fill="#4a3a2a"/>':''}</g>
   <g class="hot" data-id="sign" tabindex="0" aria-label="插在土裡的木牌"><rect x="610" y="370" width="90" height="140" fill="transparent"/><path d="M655,410 v100" stroke="#4a2e18" stroke-width="7"/><rect x="616" y="376" width="78" height="54" fill="#c8a870" stroke="#4a2e18" stroke-width="3"/>${paperLines(616,382,78,6,'#3a2010')}</g>
-  <g class="hot" data-id="shovel" tabindex="0" aria-label="靠在牆邊的鋤頭"><rect x="120" y="380" width="60" height="140" fill="transparent"/><path d="M150,386 L136,512" stroke="#6a4a28" stroke-width="6"/><path d="M128,500 h22 l-4,18 h-16Z" fill="#5a5a60"/></g>`},
+  <g class="hot" data-id="shovel" tabindex="0" aria-label="靠在牆邊的鋤頭"><rect x="110" y="370" width="80" height="160" fill="transparent"/>${F.hoe&&!F.dig?'':'<path d="M150,386 L136,512" stroke="#6a4a28" stroke-width="7"/><path d="M126,498 h26 l-4,20 h-18Z" fill="#8a8e96" stroke="#3a3a40" stroke-width="2"/>'}</g>`},
  on:{
-  pile(){if(S.f.dig)return say('碎瓷堆被你翻過一遍了，剩下的都是碎得太厲害的小片。');S.f.dig=1;sfx.clink();setTimeout(sfx.clink,250);say('你蹲下來，在碎瓷堆裡小心地翻找。大部分都碎得不成樣子，但有九片比較大塊，看得出花紋，上面還各寫著一個字。你把它們撿了起來。');if(S.notes.tray)reveal('tray',900)},
+  pile(){if(S.f.dig)return say('碎瓷堆被你翻過一遍了，剩下的都是碎得太厲害的小片。');say('你伸手想去翻那堆碎瓷，菱兒在無線電裡喊：「小心！碎瓷片的邊跟刀一樣利，徒手翻會割傷手。找個工具吧。」')},
+  shovel(){if(S.f.dig)return say('一把舊鋤頭，鋤刃上沾著泥土和碎瓷片。');if(S.f.hoe)return say('牆邊空了，鋤頭在你手上。');S.f.hoe=1;give('hoe');sfx.pick();say('你把靠在牆邊的舊鋤頭拿了起來。')},
   sign(){sfx.paper();signView()},
-  shovel(){say('一把舊鋤頭，鋤頭上沾著碎瓷片和泥土。')},
   tray(){if(S.f.c1)return say('圓槽空了。拼好的瓷盤你已經收起來了。');sfx.click();trayView()},
   gate(){if(S.f.c1)return finishLevel();say('後門緊緊關著，推不開。門板正中嵌著一個圓形的淺槽。')}
  },
- use:{},
+ use:{pile(sel){if(sel!=='hoe')return;if(S.f.dig)return 1;S.f.dig=1;take('hoe');sfx.clink();setTimeout(sfx.clink,250);say('你用鋤頭小心地把碎瓷堆一層一層扒開。大部分都碎得不成樣子，但有九片比較大塊，看得出花紋，上面還各寫著一個字。你把它們撿了起來，鋤頭靠回牆邊。');if(S.notes.tray)reveal('tray',900);return 1}},
  stage:()=>S.f.c1?3:!S.notes.rec?0:!S.f.dig?1:2,
  hints:[['抄頁',['背包裡有《行舟錄》的抄頁。','點下方的抄頁打開來看。']],
-  ['圓槽',['後門上的圓槽要放進拼好的東西。院子裡有一大堆碎瓷片。','點畫面中間的碎瓷堆，把比較大的瓷片撿起來。']],
+  ['圓槽',['後門上的圓槽要放進拼好的東西。院子裡有一大堆碎瓷片，可是碎瓷很利，不能徒手翻。','點牆邊的鋤頭拿起來，選取鋤頭，再點畫面中間的碎瓷堆。']],
   ['拼盤',['槽邊寫著「青花纏枝盤一面，凡六片」。九片裡只有六片是要的，而且花枝要一片接一片連得起來。六格都放滿了才會知道對不對。','「青花」是藍色的花紋，紅色花紋的三片（福、壽、康）不是。把六片藍色的照花枝的高低接起來：果、三、灰、一、為、釉。也可以按「菱兒一步一步教」。']],
   ['後門',['後門開了。','點後門走進去。']]]
 },
