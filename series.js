@@ -13,9 +13,10 @@ const EPS={
   7:{name:'馬幫古道',ch:'馬',key:'caravan-v1'},
   8:{name:'票號密押',ch:'寄',key:'piaohao-v1'},
   9:{name:'圓樓祖訓',ch:'鄉',key:'tulou-v1'},
-  10:{name:'御窯青花',ch:'明',key:'kiln-v1'}
+  10:{name:'御窯青花',ch:'明',key:'kiln-v1'},
+  11:{name:'千年長安',ch:'長',key:'changan-v1'}
 };
-const LAST=10; // 已開放的最後一集
+const LAST=11; // 已開放的最後一集
 function get(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}}
 function put(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function tablet(ch,size){
