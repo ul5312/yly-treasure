@@ -91,6 +91,9 @@ section{margin-top:64px}
 .bak .msg{color:var(--amber);min-height:1.4em;margin:4px 0}
 .row.l{justify-content:flex-start}
 button.btn{font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.ep .btn.share{margin-top:8px;min-height:40px;font-size:14px;font-weight:400;background:transparent}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e8c070;color:#1a1004;padding:10px 18px;border-radius:8px;font-weight:700;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
 [hidden]{display:none!important}
 .hero .note{margin:16px auto 0;font-size:13px;color:var(--mute);max-width:40em}.hero .note .nw{display:inline-block}
 footer .ft{display:block;font-weight:500;margin-bottom:6px}footer .nw{display:inline-block}
@@ -315,7 +318,14 @@ for(const a of document.querySelectorAll('a[data-ep]')){
   if(got[n]||(s&&s.f&&s.f.won)){t='<span class="tag on prog done">已破關・玉牌「'+Y.EPS[n].ch+'」</span>';a.textContent='再玩一次'}
   else if(s&&(s.t>0||s.lv>0)){t='<span class="tag prog">進行中・'+LVN[n][s.lv|0]+'</span>';a.textContent='繼續尋寶'}
   if(t)tags.insertAdjacentHTML('beforeend',t);
+  a.insertAdjacentHTML('afterend','<button class="btn share" type="button" data-share="'+n+'">複製這一集的網址</button>');
 }
+// 複製每一集的網址（一律用 GitHub Pages 正式網址）
+{const BASE='https://ul5312.github.io/yly-treasure/';
+ const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2500)};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const n=+b.dataset.share,url=BASE+'ep'+n+'/index.html',
+  show=()=>window.prompt('請複製這個網址，傳給朋友：',url);
+  try{navigator.clipboard.writeText(url).then(()=>toast('已複製第'+Y.NUM[n-1]+'集《'+Y.EPS[n].name+'》的網址，可以直接貼給朋友'),show)}catch(err){show()}})}
 // 繼續冒險
 {const c=(rd('yly-v1')||{}).cur;if(c&&Y.EPS[c]){const s=rd(Y.EPS[c].key);const won=got[c]||(s&&s.f&&s.f.won);
   const nx=won?c+1:c;
