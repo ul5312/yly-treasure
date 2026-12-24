@@ -308,8 +308,19 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-al
      <a class="btn pri" data-ep="15" href="ep15/index.html">開始尋寶</a>
     </div>
    </article>
+   <article class="ep">
+    <div class="cov"><img src="img/ep16.jpg" alt="黃沙漫天的戈壁上，戴著毛帽的棟哥在又陡又窄的懸壁長城階梯上往上狂奔，一手壓著帽子，一手抓著舊地圖，身後一大團沙塵暴正捲過來"><span class="cap"><span class="no">16</span><span class="ttl">大漠孤煙</span></span></div>
+    <div class="in">
+     <div class="tags"><span class="tag on">已開放</span><span class="tag">約 1 小時 30 分</span><span class="tag">單人</span></div>
+     <p class="place">📍 甘肅・嘉峪關</p>
+     <h3>大漠孤煙</h3>
+     <p>漢朝時，魏家的祖先帶著半枚虎符出關，再也沒有回來。從關城出發，爬上懸壁長城，走過長城第一墩和九眼泉，把失散一千多年的兩半虎符重新合在一起。</p>
+     <p class="mute">難易度 <span class="stars" title="難易度 4 / 5">★★★★<i>★</i></span></p>
+     <a class="btn pri" data-ep="16" href="ep16/index.html">開始尋寶</a>
+    </div>
+   </article>
    <article class="ep soon">
-    <div class="cov"><span class="no">16</span></div>
+    <div class="cov"><span class="no">17</span></div>
     <div class="in">
      <div class="tags"><span class="tag">籌備中</span></div>
      <h3>下一站，尚未公開</h3>
@@ -351,9 +362,9 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-al
 <script>
 {
 const Y=window.YLY,$=i=>document.getElementById(i);
-const KEYS=['yly-v1','tomb-v2','wreck-v1','temple-v1','snow-v1','rain-v1','ship-v1','caravan-v1','piaohao-v1','tulou-v1','kiln-v1','changan-v1','pine-v1','lhasa-v1','jinguan-v1','shaolin-v1','tomb-sound'];
+const KEYS=['yly-v1','tomb-v2','wreck-v1','temple-v1','snow-v1','rain-v1','ship-v1','caravan-v1','piaohao-v1','tulou-v1','kiln-v1','changan-v1','pine-v1','lhasa-v1','jinguan-v1','shaolin-v1','gobi-v1','tomb-sound'];
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const LVN={1:['墓道入口','壁畫長廊','陪葬品室','星象祭室','主墓室'],2:['礁石灘','貨艙','水手艙','船長室','底艙密室'],3:['神廟前庭','鏡之迴廊','聖泉室','月相壁畫廳','日月殿'],4:['山門雪徑','鐘樓','藏經閣','寒潭','雪聲殿'],5:['水巷碼頭','漏窗長廊','曲水流觴','月洞拱橋','石舫'],6:['作塘碼頭','木料工坊','牽星台','天妃祠','舵桿暗庫'],7:['南山古道','趙記馬店','四方街古戲台','戲台後台','戲台下的暗室'],8:['南大街','恆裕昌前櫃','帳房','喬家後院','地下銀庫'],9:['念祖樓門前','祖堂','天井','樓上祖房','中庭石環'],10:['碎瓷堆','釉料作坊','督陶署','御器廠庫房','葫蘆窯'],11:['兵馬俑','古城牆','鐘鼓樓','碑林','大雁塔'],12:['宏村古宅','慈光寺','迎客松','飛來石','天都峰'],13:['八廓街老宅','小昭寺','大昭寺','布達拉宮白宮','法王洞'],14:['蜀錦老作坊','萬里橋','杜甫草堂','川劇茶館','武侯祠'],15:['山門・碑廊','練武場','千佛殿','塔林','達摩面壁洞']};
+const LVN={1:['墓道入口','壁畫長廊','陪葬品室','星象祭室','主墓室'],2:['礁石灘','貨艙','水手艙','船長室','底艙密室'],3:['神廟前庭','鏡之迴廊','聖泉室','月相壁畫廳','日月殿'],4:['山門雪徑','鐘樓','藏經閣','寒潭','雪聲殿'],5:['水巷碼頭','漏窗長廊','曲水流觴','月洞拱橋','石舫'],6:['作塘碼頭','木料工坊','牽星台','天妃祠','舵桿暗庫'],7:['南山古道','趙記馬店','四方街古戲台','戲台後台','戲台下的暗室'],8:['南大街','恆裕昌前櫃','帳房','喬家後院','地下銀庫'],9:['念祖樓門前','祖堂','天井','樓上祖房','中庭石環'],10:['碎瓷堆','釉料作坊','督陶署','御器廠庫房','葫蘆窯'],11:['兵馬俑','古城牆','鐘鼓樓','碑林','大雁塔'],12:['宏村古宅','慈光寺','迎客松','飛來石','天都峰'],13:['八廓街老宅','小昭寺','大昭寺','布達拉宮白宮','法王洞'],14:['蜀錦老作坊','萬里橋','杜甫草堂','川劇茶館','武侯祠'],15:['山門・碑廊','練武場','千佛殿','塔林','達摩面壁洞'],16:['關城','懸壁長城','長城第一墩','九眼泉','戈壁古烽燧']};
 const got=Y.got();
 // 每集卡片的進度
 for(const a of document.querySelectorAll('a[data-ep]')){
