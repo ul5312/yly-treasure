@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-ep="15">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>少室禪蹤</title>
+<script src="../series.js"></script>
+<meta name="claude:search" content="岳來岳愛你尋寶隊第十五集。一款點擊式解謎尋寶遊戲：走進河南嵩山少林寺，從山門碑廊出發，經過練武場、千佛殿、塔林，最後爬上五乳峰的達摩面壁洞，找到達摩祖師的鐵缽和「何」字玉牌。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14100c;--ink:#f2eadc;--dim:#bcae98;--stone:#2a2018;--line:#6a4a2a;--carve:#e8c060;--fire:#e89a30}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;max-width:1100px;margin:0 auto;padding:18px 16px 10px}
+h1{font:900 clamp(28px,5vw,42px)/1.05 "Noto Serif TC",serif;margin:0}
+h1 small{display:block;font:600 16px/1.4 "Noto Serif TC",serif;color:var(--fire);margin-top:6px}
+#prog{color:var(--dim);font-variant-numeric:tabular-nums;display:flex;gap:14px;align-items:center}
+#prog i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--carve);margin-left:3px;vertical-align:-2px;opacity:.35}
+#prog i.on{opacity:1}
+main{max-width:1100px;margin:0 auto;padding:0 16px 28px}
+#wrap{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;touch-action:manipulation}
+#scene{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.hot{cursor:pointer}
+#msg{min-height:3.2em;margin:12px 0 10px;padding:10px 14px;background:var(--stone);border-left:3px solid var(--fire);border-radius:6px}
+#bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#inv{display:flex;flex-wrap:wrap;gap:8px}
+.slot{width:60px;height:60px;border-radius:10px;border:1px solid var(--line);background:#24120e;display:grid;place-items:center;padding:6px;color:var(--carve)}
+button.slot{cursor:pointer}
+.slot.sel{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset;background:#3e1e16}
+.slot svg{width:100%;height:100%}
+#tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 16px/1 "Noto Sans TC",sans-serif;color:var(--ink);background:#7a2418;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:#94301f}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.hot:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+button.main{background:var(--fire);color:#1a1004;border-color:var(--fire);font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(10,5,2,.84);display:none;place-items:center;padding:16px;z-index:9}
+#modal.on{display:grid}
+#mbox{width:min(600px,100%);max-height:92vh;max-height:calc(100dvh - 32px);overflow:auto;background:#24130f;border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;position:relative}
+#mbox h2{font:900 24px/1.2 "Noto Serif TC",serif;margin:0 40px 12px 0}
+#mclose{position:absolute;top:10px;right:10px;width:44px;padding:0}
+.view{background:#36201a;border-radius:10px;display:block;width:100%;height:auto;color:var(--carve)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row.c{justify-content:center}
+.note{border-top:1px solid var(--line);padding:12px 0}
+.note h3{margin:0 0 6px;font:600 17px/1.3 "Noto Serif TC",serif;color:var(--carve)}
+.note p{margin:4px 0}
+.lvh{font:900 19px/1.3 "Noto Serif TC",serif;color:var(--fire);margin:18px 0 4px}
+.paper{background:#e8d8b0;color:#3a2410;border-radius:6px;padding:14px 16px;font-family:"Noto Serif TC",serif;line-height:1.9}
+.paper h4{margin:0 0 4px;text-align:center;font-size:17px}
+.hint{background:#180c0a;border-radius:8px;padding:10px 12px;margin:8px 0}
+.stat{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0}
+.stat b{display:block;font:900 30px/1.1 "Noto Serif TC",serif;color:var(--fire)}
+.small{font-size:14px;color:var(--dim)}
+.hrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;font-size:15px;margin:6px 0}
+.hrs b{font-size:18px}
+.dialbox{display:grid;justify-items:center;gap:10px}
+.dialbox svg{width:min(320px,100%);height:auto}
+.ctl{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.ctl b{font:900 24px/1 "Noto Serif TC",serif;color:var(--carve);min-width:5em;text-align:center}
+.grid svg{width:100%;height:auto;max-width:460px;display:block;margin:auto;background:#1c130c;border-radius:10px}
+.jugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin:10px 0}
+.jugs svg{width:100%;max-width:120px;height:auto}
+.jugs b{display:block;font:900 20px/1.3 "Noto Serif TC",serif;color:var(--carve)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts button{font-size:15px;padding:0 8px;min-height:44px}
+.slide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:min(330px,100%);margin:10px auto;background:#140d08;padding:3px;border-radius:8px}
+.slide button{padding:0;border-radius:2px;min-height:0;aspect-ratio:1;background:#140d08;border:0;overflow:hidden}
+.slide button.blank{background:#0b0704;cursor:default}
+.slide button.tip{outline:4px solid var(--fire);outline-offset:-4px;box-shadow:0 0 18px var(--fire);position:relative;z-index:1}
+.slide svg{width:100%;height:100%;display:block}
+.lampv svg{width:min(300px,100%);height:auto;display:block;margin:auto}
+.gl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.gl button{width:56px;height:56px;padding:6px}
+.gl button.sel{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset}
+.gl svg{width:100%;height:100%}
+.ling{margin:0 0 10px}
+.ling img{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;margin:0 auto;border-radius:10px;border:1px solid var(--line)}
+.ling .say{background:#180c0a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative;margin-top:12px}
+.ling .say:before{content:"";position:absolute;left:46%;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--line)}
+.onair{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fire);margin-bottom:4px}
+.onair i{width:8px;height:8px;border-radius:50%;background:var(--fire);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.victory{position:relative;margin:-4px 0 12px;border-radius:12px;overflow:hidden;border:2px solid #e0b04f;box-shadow:0 0 0 4px rgba(224,176,79,.18),0 0 40px rgba(255,190,80,.35)}
+.victory img{display:block;width:100%;height:auto}
+.victory .vt{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 12px;text-align:center;background:linear-gradient(180deg,transparent,rgba(10,6,2,.88));font:900 clamp(26px,6vw,40px)/1.15 "Noto Serif TC",serif;color:#ffd77a;text-shadow:0 2px 0 #6b4210,0 0 18px rgba(255,200,90,.7);letter-spacing:.08em}
+.victory .vt small{display:block;font:700 13px/1.6 "Noto Sans TC",sans-serif;color:#f3e3c0;letter-spacing:.2em;text-shadow:none;margin-top:4px}
+.victory:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.35) 50%,transparent 60%);transform:translateX(-120%);animation:shine 2.6s .6s ease-out 2}
+@keyframes shine{to{transform:translateX(120%)}}
+.medal{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:linear-gradient(#f6d27a,#c8902c);color:#2a1804;font:900 18px/1.3 "Noto Serif TC",serif;box-shadow:0 2px 0 #7a5010}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.beam{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.7}}
+#frags b{display:inline-block;min-width:22px;text-align:center;font:700 18px/1 "Noto Serif TC",serif;color:var(--carve);opacity:.3}
+#frags b.on{opacity:1}
+button.tip{background:var(--fire);color:#1a1004;box-shadow:0 0 16px var(--fire)}
+ul.rules{margin:6px 0;padding-left:20px;line-height:1.6}
+.pick{display:grid;gap:6px;margin:6px auto;max-width:360px}
+.pick button{min-height:54px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.2;position:relative}
+.pick button.on{background:#a87a28;color:#1a1004}
+.pick button.tip{background:var(--fire)}
+.pick svg{width:36px;height:36px}
+.pick .sw{display:block;width:24px;height:24px;border-radius:12px;border:2px solid #2a1810}
+.pick .bo{font-family:"Noto Serif Tibetan",Kailasa,"Microsoft Himalaya",serif;font-size:24px;line-height:1.4}
+.pick i{position:absolute;right:3px;top:1px;font-style:normal;font-size:12px;font-weight:700;color:#fff6d0}
+.weave{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:250px;margin:8px auto}
+.weave button{aspect-ratio:1;min-height:44px;padding:0;background:#a82a22;border:2px solid #4a0e08}
+.weave button.on{background:#e8b830}
+.weave button.tip{box-shadow:0 0 0 4px var(--fire),0 0 16px var(--fire)}
+.wheels{display:flex;justify-content:center;gap:14px;margin:10px 0}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wheel b{display:block;width:64px;height:64px;line-height:64px;text-align:center;font:700 36px/64px "Noto Serif TC",serif;background:#c8b870;color:#2a2008;border:3px solid #5a6a2a;border-radius:10px}
+.wheel button{min-width:64px;min-height:44px}
+.pick.slots button{min-height:66px}
+.pick button.cur{outline:3px solid #f0e0b0;outline-offset:-3px}
+.pick.doors{gap:4px;max-width:420px}
+.pick.doors button{min-height:46px;font:700 18px "Noto Serif TC",serif}
+.pick.doors button.used{opacity:.45}
+.pz{display:flex;flex-direction:column;align-items:center;font-size:13px;background:#3a2a1e;border-radius:8px;padding:4px}
+.wheel button.dm{min-width:64px;min-height:70px;padding:2px;background:#d8c8a0}
+.wheel button.dm.tip{background:var(--fire)}
+.wheel button.dm svg{width:58px!important;height:58px!important}
+.wheel .small{margin:0}
+@media (prefers-reduced-motion:reduce){.onair i,.beam{animation:none}.victory:after{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>少室禪蹤<small id="sub">第一關 · 山門・碑廊</small></h1>
+  <span id="prog"><span id="frags"></span><span id="clock">00:00</span></span>
+</header>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs id="gdefs">
+    <linearGradient id="gBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6bf74"/><stop offset="1" stop-color="#8a5f28"/></linearGradient>
+  </defs>
+</svg>
+
+<div id="wrap">
+<svg id="scene" viewBox="0 0 1000 560" role="img" aria-label="少室禪蹤場景">
+  <defs>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ab4cc"/><stop offset=".6" stop-color="#e0dcd0"/><stop offset="1" stop-color="#f4e4c4"/></linearGradient>
+    <radialGradient id="gGlow"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffd080" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="world"></g>
+</svg>
+</div>
+
+<div id="msg" aria-live="polite">點擊畫面中的東西來調查。</div>
+<div id="bar">
+  <div id="inv" aria-label="背包"></div>
+  <div id="tools">
+    <button id="bNote">尋寶手記</button>
+    <button id="bHint">📻 呼叫菱兒</button>
+    <button id="bNext" class="main" hidden>▶ 下一關</button>
+    <button id="bReset">重新開始</button>
+    <button id="bSnd" aria-pressed="true">🔊 音效</button>
+  </div>
+</div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true"><div id="mbox"><button id="mclose" aria-label="關閉">✕</button><div id="mbody"></div></div></div>
+
+<script>
+{
+const KEY='shaolin-v1';
+const $=s=>document.querySelector(s);
+const CN='一二三四五六七八';
+const PG='壹貳參肆';
+// L1: four number dials on the stone chest (monks who saved the prince, qing of land granted)
+const D1_OK=[1,3,4,0];
+// L2: four wooden dummies, six postures each
+const POSE=['金雞獨立','白鶴亮翅','童子拜佛','猛虎出洞','力劈華山','羅漢托塔'];
+const POSE_OK=[2,3,1,0]; // 拜佛 → 猛虎 → 亮翅 → 獨立
+// L3: twelve beads on the big rosary
+const BEAD=['將','心','寧','了','安','覓','我','不','汝','得','來','可'];
+const S3_OK=[5,1,3,7,11,9]; // 覓 心 了 不 可 得
+// L4: five stone stupa models (tiers), towers in the forest
+const TOWER=[{dy:'元',t:5,n:'息庵禪師塔'},{dy:'唐',t:1,n:'法玩禪師塔'},{dy:'明洪武',t:2,n:'古崖禪師塔'},{dy:'金',t:7,n:'西堂老師塔'},{dy:'宋',t:3,n:'惠公禪師塔'}];
+const MODEL=[3,5,1,7,2]; // tiers of the five models on the altar (display order)
+const S4_OK=[2,0,3,1]; // models: 1 tier(唐) → 3(宋) → 7(金) → 5(元)
+// Final: nine name stones in the cave
+const NAMES=['神秀','僧璨','曇宗','慧能','道信','志操','慧可','弘忍','道宣'];
+const S5_OK=[6,1,4,7,3]; // 慧可 僧璨 道信 弘忍 慧能
+const fresh=()=>({v:1,lv:0,inv:['rec'],sel:null,f:{},notes:{},hints:{},t:0,d1:[0,0,0,0],p2:[0,0,0,0],s3:[],s4:[],s5:[],egg:0});
+let S,stepTip=null;
+
+// ---------- items ----------
+const ITEMS={
+  rec:{n:'陸行舟的信',d:'少林寺整理藏經閣時發現的一封信，是陸行舟留下的。點擊可以看。',i:'<rect x="12" y="8" width="36" height="46" rx="2" fill="#e8dcb8" stroke="#5a4520" stroke-width="2"/><path d="M40,14 v34 M32,14 v34 M24,14 v28" stroke="#5a4520" stroke-width="2"/><rect x="16" y="40" width="8" height="8" fill="#c8302a"/>'},
+  lu:{n:'《景德傳燈錄》抄本',d:'陸行舟親手抄的一冊《景德傳燈錄》，只抄了跟達摩祖師有關的幾段。點擊可以看。',i:'<rect x="12" y="8" width="36" height="46" rx="2" fill="#6a4a2a" stroke="#2a1808" stroke-width="2"/><rect x="30" y="14" width="10" height="30" fill="#f0e6cc"/><path d="M12,16 h-3 M12,28 h-3 M12,40 h-3" stroke="#e8c870" stroke-width="2"/>'},
+  tong:{n:'竹筒',d:'一只封了蠟的小竹筒，裡面塞著一張紙條。點擊可以看。',i:'<rect x="20" y="6" width="20" height="50" rx="6" fill="#a8b060" stroke="#4a5a20" stroke-width="2"/><path d="M20,20 h20 M20,40 h20" stroke="#4a5a20" stroke-width="2"/><ellipse cx="30" cy="8" rx="10" ry="4" fill="#b03020"/>'},
+  tu:{n:'塔林圖',d:'一張畫著塔林的舊紙，旁邊寫著一行字。點擊可以看。',i:'<rect x="8" y="12" width="44" height="38" fill="#e8dcb8" stroke="#5a4520" stroke-width="2"/>'+[14,24,34,44].map((x,k)=>`<path d="M${x},44 v-${8+k*4} l3,-4 l3,4 v${8+k*4}Z" fill="#8a6a40"/>`).join('')},
+  gou:{n:'鐵鉤',d:'一根前端彎彎的老鐵鉤，柄上纏著舊布條。'  ,i:'<path d="M30,54 V18 q0,-12 12,-12 q10,0 10,10" stroke="#5a5a60" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="26" y="38" width="8" height="18" rx="2" fill="#8a6a40"/>'}
+};
+// ---------- state ----------
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const say=t=>{$('#msg').textContent=t};
+const give=id=>{if(!S.inv.includes(id))S.inv.push(id)};
+const take=id=>{S.inv=S.inv.filter(x=>x!==id);if(S.sel===id)S.sel=null};
+const has=id=>S.inv.includes(id);
+const note=id=>{S.notes[id]=1};
+const reveal=(id,ms)=>setTimeout(()=>{if(!$('#modal').classList.contains('on')){LV[S.lv].on[id]?.();render()}},ms);
+
+// ---------- sound ----------
+const SND={on:(()=>{try{return localStorage.getItem('tomb-sound')!=='0'}catch(e){return true}})()};
+let ac,master,nbuf,amb=null;
+function actx(){if(!SND.on)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);const n=ac.sampleRate*2;nbuf=ac.createBuffer(1,n,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function env(g,t,a,d,v){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f=660,d=.18,type='triangle',v=.12,when=0,slide=0){const c=actx();if(!c)return;try{const t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);env(g,t,.005,d,v);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function noise(d=.2,{type='bandpass',f=1000,f2=0,q=1,v=.1,a=.005,when=0}={}){const c=actx();if(!c)return;try{const t=c.currentTime+when,s=c.createBufferSource(),bq=c.createBiquadFilter(),g=c.createGain();s.buffer=nbuf;s.loop=true;bq.type=type;bq.frequency.setValueAtTime(f,t);if(f2)bq.frequency.exponentialRampToValueAtTime(f2,t+a+d);bq.Q.value=q;env(g,t,a,d,v);s.connect(bq).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+a+d+.05)}catch(e){}}
+const sfx={
+  click:()=>tone(900,.04,'square',.025),
+  pick:()=>{noise(.12,{f:2500,q:.8,v:.06});tone(520,.09,'triangle',.08,.02);tone(780,.14,'triangle',.08,.1)},
+  paper:()=>{for(let i=0;i<3;i++)noise(.08,{f:2600+i*800,q:.7,v:.08,when:i*.07})},
+  creak:()=>{tone(180,.6,'sawtooth',.03,0,120);noise(.6,{f:400,q:6,v:.06,a:.1})},
+  stone:()=>{noise(.5,{type:'lowpass',f:500,f2:200,q:2,v:.35,a:.03});tone(80,.4,'sine',.15)},
+  wood:()=>{noise(.12,{type:'lowpass',f:900,q:4,v:.35});tone(210,.12,'triangle',.12)},
+  turn:()=>{noise(.12,{type:'lowpass',f:1200,q:3,v:.2});tone(260,.06,'triangle',.06)},
+  bead:()=>{noise(.03,{type:'highpass',f:3000,v:.25});tone(1500,.04,'triangle',.05)},
+  hang:()=>{noise(.1,{type:'lowpass',f:900,q:4,v:.3});tone(320,.1,'triangle',.1)},
+  bell:()=>{tone(110,3.2,'sine',.22);tone(220.5,2.6,'sine',.09);tone(331,2,'sine',.05);tone(523,1.2,'sine',.03);noise(.08,{type:'lowpass',f:400,v:.2})},
+  drum:()=>{tone(70,.5,'sine',.35,0,45);noise(.25,{type:'lowpass',f:220,q:1,v:.45})},
+  clap:()=>[0,.18].forEach(w=>{noise(.05,{type:'bandpass',f:1400,q:3,v:.35,when:w});tone(900,.06,'triangle',.08,w)}),
+  rub:()=>{for(let i=0;i<4;i++)noise(.09,{type:'lowpass',f:700,q:1,v:.18,when:i*.11})},
+  clink:()=>{tone(2400,.18,'sine',.05);tone(3600,.12,'sine',.03,.02);noise(.03,{type:'highpass',f:5000,v:.12})},
+  pour:()=>{noise(.7,{f:900,q:1.5,v:.12,a:.08,f2:500})},
+  crackle:()=>{noise(.5,{type:'lowpass',f:700,q:1,v:.25,a:.05});for(let i=0;i<7;i++)noise(.02,{type:'highpass',f:2500,v:.3,when:Math.random()*.5})},
+  splash:()=>{noise(.5,{type:'lowpass',f:1600,q:.8,v:.18,a:.03});for(let i=0;i<5;i++)tone(900+Math.random()*900,.06,'sine',.02,.05+i*.07)},
+  hook:()=>{tone(1800,.08,'triangle',.05);noise(.25,{type:'lowpass',f:600,q:2,v:.25,when:.06})},
+  spin:()=>{noise(.6,{type:'bandpass',f:700,q:2,v:.12,a:.08});tone(1760,1.1,'sine',.035,.35);tone(2640,.7,'sine',.015,.35)},
+  flutter:()=>{for(let i=0;i<6;i++)noise(.07,{f:1600+i*120,q:1,v:.09,when:i*.08})},
+  staff:()=>{noise(.25,{type:'bandpass',f:500,q:1,v:.25,a:.05,f2:1400})},
+  muyu:()=>{noise(.04,{type:'bandpass',f:700,q:4,v:.3});tone(420,.08,'triangle',.12)},
+    loom:()=>{noise(.08,{type:'lowpass',f:900,q:3,v:.3});tone(200,.08,'triangle',.08);noise(.06,{type:'lowpass',f:700,q:3,v:.25,when:.2});tone(170,.06,'triangle',.06,.2)},
+  tea:()=>{noise(1,{f:1200,q:1.2,v:.1,a:.1,f2:700});tone(2400,.12,'sine',.02,1.05)},
+  gong:()=>{tone(220,1.6,'sine',.12);tone(330,1.2,'sine',.05);noise(.1,{type:'bandpass',f:1500,q:2,v:.2})},
+    flame:()=>{noise(.4,{type:'lowpass',f:500,q:1,v:.2,a:.05});tone(320,.2,'sine',.03,.05,520)},
+  chirp:()=>[0,.09,.18,.6,.69,.78].forEach(w=>tone(4200,.05,'square',.012,w)),
+  tweet:()=>[0,.12,.24,.5,.62].forEach(w=>tone(3200+Math.random()*900,.07,'sine',.03,w,2400)),
+  coin:()=>[2600,3300,2900].forEach((f,i)=>tone(f,.25,'sine',.04,i*.08)),
+  knock:()=>{[0,.22].forEach(w=>{noise(.06,{type:'lowpass',f:700,v:.4,when:w});tone(160,.08,'sine',.12,w)})},
+  rumble:(d=1.6)=>{noise(d,{type:'lowpass',f:160,q:1,v:.5,a:.15});tone(48,d,'sine',.25)},
+  unlock:()=>{noise(.04,{type:'highpass',f:2500,v:.3});tone(700,.08,'square',.04,.05);tone(1050,.18,'triangle',.08,.14)},
+  nope:()=>{tone(220,.12,'triangle',.06);tone(165,.18,'triangle',.06,.1)},
+  radio:()=>{noise(.45,{f:1600,q:.6,v:.12,a:.01});for(let i=0;i<6;i++)noise(.02,{type:'highpass',f:4000,v:.15,when:Math.random()*.4});tone(1000,.06,'sine',.05,.47)},
+  steps:()=>{for(let i=0;i<3;i++)noise(.1,{type:'lowpass',f:1200,v:.2,when:i*.3})},
+  glint:()=>[1568,2093,2637].forEach((f,i)=>tone(f,.35,'sine',.05,i*.06)),
+  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>{tone(f,.9,'triangle',.09,i*.14);tone(f*2,.5,'sine',.02,i*.14)});[2093,2637,3136].forEach((f,i)=>tone(f,.6,'sine',.03,.8+i*.1))},
+  cheer:()=>{[[392,0],[392,.16],[392,.32],[523,.5],[659,.9],[784,1.1],[1047,1.4]].forEach(([f,w],i)=>{tone(f,i>5?1.6:.3,'square',.035,w);tone(f/2,i>5?1.6:.3,'triangle',.06,w)});[1047,1319,1568].forEach(f=>tone(f,1.8,'sine',.03,1.4));for(let i=0;i<14;i++)tone(2200+Math.random()*2200,.08,'sine',.02,1.5+Math.random()*1.4)}
+};
+const chime=()=>{tone(523,.3);tone(784,.45,'triangle',.12,.14)};
+// ambience: mountain wind in the pines, birds, a far temple bell and the knock of a wooden fish
+function ambStart(){const c=actx();if(!c||amb)return;try{const g=c.createGain();g.gain.value=.0001;g.connect(master);const s=c.createBufferSource();s.buffer=nbuf;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=300;bp.Q.value=.6;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.04;lg.gain.value=120;lfo.connect(lg).connect(bp.frequency);s.connect(bp).connect(g);s.start();lfo.start();g.gain.exponentialRampToValueAtTime(.018,c.currentTime+2);amb={g,s,lfo,next:c.currentTime+4,clap:c.currentTime+14,timer:setInterval(ambTick,150)}}catch(e){}}
+function ambTick(){if(!amb||!ac||ac.state!=='running'||!S)return;const t=ac.currentTime;
+  if(t>amb.next){amb.next=t+6+Math.random()*8;const f=2600+Math.random()*900;[0,.12,.24].forEach(w=>tone(f+Math.random()*300,.06,'sine',.007,w))}
+  if(t>amb.clap){amb.clap=t+20+Math.random()*20;if(Math.random()<.5){tone(196,2.4,'sine',.03);tone(294,1.8,'sine',.012)}else[0,.5,1].forEach(w=>{noise(.04,{type:'bandpass',f:700,q:4,v:.06,when:w});tone(420,.07,'triangle',.025,w)})}}
+function ambStop(){if(!amb)return;clearInterval(amb.timer);try{amb.s.stop();amb.lfo.stop();amb.g.disconnect()}catch(e){}amb=null}
+
+// ---------- modal ----------
+function modal(title,html){$('#mbody').innerHTML=`<h2>${title}</h2>${html}`;$('#modal').classList.add('on');$('#mclose').focus()}
+function closeM(){$('#modal').classList.remove('on');render()}
+$('#mclose').onclick=closeM;
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))closeM()});
+const curM=()=>$('#modal').classList.contains('on')?$('#mbody h2').textContent:'';
+
+// ---------- scenery helpers ----------
+const T=(x,y,t,fs=16,col='#e8d090',ls=4)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Noto Serif TC,serif" font-size="${fs}" fill="${col}" letter-spacing="${ls}">${t}</text>`;
+const lantern=(x,y,r=80)=>`<g pointer-events="none"><path d="M${x},${y-30} v12" stroke="#2a1810" stroke-width="3"/><rect x="${x-13}" y="${y-18}" width="26" height="32" rx="10" fill="#d8402a" stroke="#5a1008" stroke-width="2"/><path d="M${x-13},${y-8} h26 M${x-13},${y+4} h26" stroke="#8a2010" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gGlow)"/></g>`;
+const paperLines=(x,y,w,n,c='#5a4520')=>Array.from({length:n},(_,j)=>`<path d="M${x+w-8-j*9},${y+6} v${26+j%2*6}" stroke="${c}" stroke-width="2" opacity=".7"/>`).join('');
+const lampC=(x,y,c,glow=0)=>`<g pointer-events="none"><path d="M${x},${y-30} v12" stroke="#2a1810" stroke-width="3"/><rect x="${x-15}" y="${y-18}" width="30" height="36" rx="12" fill="${c}" stroke="#3a2010" stroke-width="2"/><path d="M${x-15},${y-7} h30 M${x-15},${y+7} h30" stroke="#3a2010" stroke-width="1.2" opacity=".5"/><rect x="${x-6}" y="${y+18}" width="12" height="6" fill="#3a2010"/><path d="M${x-2},${y+24} v10 M${x+2},${y+24} v10" stroke="#c03020" stroke-width="2"/>${glow?`<circle cx="${x}" cy="${y}" r="70" fill="url(#gGlow)"/>`:''}</g>`;
+const VT=(x,y,s,fs=22,col='#e8c070',gap=1.15)=>[...s].map((c,k)=>`<text x="${x}" y="${y+k*fs*gap}" text-anchor="middle" font-family="Noto Serif TC,serif" font-size="${fs}" fill="${col}">${c}</text>`).join('');
+// ---------- level views ----------
+const P=t=>`<p style="font-size:19px;line-height:2;margin:4px 0">${t}</p>`;
+const LUNOTE='<p class="small" style="color:#9a8a7a">註：《景德傳燈錄》是北宋僧人道原編的禪宗史書，記載歷代祖師的故事與對話。遊戲裡的段落是摘錄，字句略有簡化；慧可出家前名叫「神光」，書裡稱他「光」。達摩、慧可的事跡多屬傳說。鄭和船隊到過南印度古里國是真實的歷史；陸行舟帶回鐵缽的故事是虛構的。</p>';
+function pickGrid(n,arr,act,cols,label,cls=''){return`<div class="pick ${cls}" style="grid-template-columns:repeat(${cols},1fr)">${Array.from({length:n},(_,k)=>{const c=arr.map((v,q)=>v===k?q+1:0).filter(Boolean);return`<button data-act="${act}" data-i="${k}" class="${c.length?'on':''}${stepTip==='p'+k?' tip':''}">${label(k)}${c.length?`<i>${c.join('、')}</i>`:''}</button>`}).join('')}</div>`}
+function recView(){note('rec');save();modal('陸行舟的信',`<div class="paper">${P('永樂中，余隨鄭公使西洋，至<b>南天竺古里</b>，得<b>鐵缽</b>一，土人云<b>達摩祖師</b>故物。')}${P('歸，攜之登嵩山，問於禪師：「<b>此心何所寄？</b>」師不答，但曰：「<b>將心來。</b>」')}${P('余乃奉缽還祖師面壁之所，留其引於後人。')}${P('其引藏<b>碑廊石匣</b>。匣以<b>救主之僧數</b>、<b>賜田之頃數</b>啟之。')}<p class="small" style="text-align:right;margin:0">——陸行舟</p></div><p class="small">菱兒在無線電裡說：「這封信是少林寺整理藏經閣的古籍時發現的，延法師特地請你來。碑廊就在山門裡面。『救主』，應該跟少林寺有名的那塊唐碑有關。」</p>`)}
+// L1
+function steleView(){note('stele');save();modal('〈皇唐嵩岳少林寺碑〉',`<div class="paper" style="font-size:16px">${P('隋末天下大亂，王世充據洛陽。')}${P('<b>武德四年</b>，秦王李世民討之。少林寺僧<b>志操、惠瑒、曇宗等十三人</b>，執王世充之姪仁則，以歸本朝。')}${P('太宗嘉其義烈，<b>賜地四十頃</b>，<b>水碾一具</b>。')}${P('<b>開元十一年</b>，立此碑。')}</div><p class="small">碑廊裡最大的一塊唐碑。菱兒：「這就是『十三棍僧救唐王』的由來。碑上還刻著李世民寫給少林寺的信，是少林寺最珍貴的碑之一。」</p>`)}
+function chestView(){note('chest');save();
+ const col=q=>`<div class="wheel"><button data-act="u1" data-i="${q}" class="${stepTip==='u'+q?'tip':''}" aria-label="往上轉">▲</button><b>${S.d1[q]}</b><button data-act="d1" data-i="${q}" class="${stepTip==='d'+q?'tip':''}" aria-label="往下轉">▼</button></div>`;
+ modal('碑廊的石匣',`<p class="small" style="margin:0">碑廊最裡面的牆腳下，嵌著一只青石匣。匣面上並排四個石輪，每一個刻著 0 到 9。轉好了，再拉拉匣上的銅環。</p><div class="wheels">${[0,1,2,3].map(col).join('')}</div><div class="row c"><button data-act="press1" class="main ${stepTip==='press1'?'tip':''}">拉銅環</button><button data-act="h1">📻 菱兒一步一步教</button></div>`)}
+// L2
+const posePic=k=>{const H='<circle cx="30" cy="10" r="6" fill="#e8b860"/>',B='<path d="M30,16 v20" stroke="#c86a20" stroke-width="6"/>';return`<svg viewBox="0 0 60 60" style="width:44px;height:44px">${H}${B}${[
+ '<path d="M30,36 v22 M30,36 l10,0 l0,10" stroke="#5a3a20" stroke-width="4" fill="none"/><path d="M30,22 l-12,-8 M30,22 l12,-8" stroke="#e8b860" stroke-width="4"/>',
+ '<path d="M30,36 l-8,22 M30,36 l8,22" stroke="#5a3a20" stroke-width="4"/><path d="M30,22 l-16,-12 M30,22 l16,-12" stroke="#e8b860" stroke-width="4"/><path d="M12,8 l-4,-2 M48,8 l4,-2" stroke="#e8b860" stroke-width="3"/>',
+ '<path d="M30,36 l-8,22 M30,36 l8,22" stroke="#5a3a20" stroke-width="4"/><path d="M30,24 l-6,-4 l6,-8 M30,24 l6,-4 l-6,-8" stroke="#e8b860" stroke-width="4" fill="none"/>',
+ '<path d="M30,36 l-18,18 M30,36 l14,22" stroke="#5a3a20" stroke-width="4"/><path d="M30,22 l20,0 M30,26 l18,6" stroke="#e8b860" stroke-width="4"/><path d="M50,18 l4,4 M50,22 l4,0 M50,26 l4,-4" stroke="#e8b860" stroke-width="2"/>',
+ '<path d="M30,36 l-12,22 M30,36 l12,22" stroke="#5a3a20" stroke-width="4"/><path d="M30,20 l10,-14 M30,24 l-14,6" stroke="#e8b860" stroke-width="4"/><path d="M42,4 l6,8" stroke="#fff" stroke-width="2"/>',
+ '<path d="M30,36 l-10,22 M30,36 l10,22" stroke="#5a3a20" stroke-width="4"/><path d="M30,20 l0,-18 M30,24 l-14,8" stroke="#e8b860" stroke-width="4"/><rect x="25" y="0" width="10" height="4" fill="#c8963a"/>'][k]}</svg>`};
+function puView(){note('pu');save();modal('拳譜殘頁',`<div class="paper">${P('<b>少林小洪拳</b>・起手四式')}${P('一曰<b>童子拜佛</b>，二曰<b>猛虎出洞</b>，')}${P('三曰<b>白鶴亮翅</b>，四曰<b>金雞獨立</b>。')}${P('依次擺定木人，機自開。')}<p class="small" style="text-align:right;margin:0">——陸行舟錄</p></div><p class="small">兵器架最底下壓著一張發黃的紙。菱兒：「小洪拳是少林最基本的一套拳，每個武僧都要先學它。」</p>`)}
+function boardView(){note('board');save();modal('牆上的招式圖',`<p class="small" style="margin:0">練武場邊的木牌上畫著六個招式，旁邊寫著名字。</p><div class="pick" style="grid-template-columns:repeat(3,1fr)">${POSE.map((n,k)=>`<div class="pz">${posePic(k)}<span>${n}</span></div>`).join('')}</div>`)}
+function dummyView(){note('dummy');save();
+ const col=q=>`<div class="wheel"><span class="small">第${CN[q]}座</span><button data-act="m2" data-i="${q}" class="dm${stepTip==='m'+q?' tip':''}" aria-label="第${q+1}座木人，換一個招式">${posePic(S.p2[q])}</button></div>`;
+ modal('四座木人樁',`<p class="small" style="margin:0">練武場角落立著四座老木人，手腳都是活動的關節。點一下木人，就換一個姿勢。四座都擺好了，再踩踩前面的踏板。</p><div class="wheels">${[0,1,2,3].map(col).join('')}</div><div class="row c"><button data-act="press2" class="main ${stepTip==='press2'?'tip':''}">踩踏板</button><button data-act="h2">📻 菱兒一步一步教</button></div>`)}
+// L3
+function tongView(){note('tong');save();modal('竹筒裡的紙條',`<div class="paper">${P('祖師謂慧可曰：「將心來，與汝安。」')}${P('慧可良久，<b>答曰何語</b>？')}${P('依其<b>所答</b>，撥立雪亭之<b>念珠</b>。')}<p class="small" style="text-align:right;margin:0">——陸行舟</p></div>`)}
+function luView(){note('lu');save();modal('《景德傳燈錄》',`<div class="paper" style="font-size:16px">${P('菩提達磨者，<b>南天竺國香至王第三子</b>也。')}${P('寓止於嵩山少林寺，<b>面壁而坐</b>，終日默然。')}${P('有僧<b>神光</b>，往彼晨夕參承。其年十二月九日夜，天大雨雪，光堅立不動，遲明積雪過膝。師乃為易名曰<b>慧可</b>。')}${P('光曰：「<b>我心未寧</b>，乞師與安。」師曰：「<b>將心來</b>，與汝安。」良久，光曰：「<b>覓心了不可得</b>。」師曰：「我與汝安心竟。」')}${P('師說偈曰：「吾本來茲土，傳法救迷情。<b>一花開五葉</b>，結果自然成。」')}${P('祖師以衣缽傳<b>二祖慧可</b>；可傳<b>三祖僧璨</b>；璨傳<b>四祖道信</b>；信傳<b>五祖弘忍</b>；忍傳<b>六祖慧能</b>。弘忍門下又有<b>神秀</b>，行化於北方。')}</div>${LUNOTE}`)}
+function beadView(){note('bead');save();
+ modal('立雪亭的念珠',`<p class="small" style="margin:0">立雪亭的柱子上掛著一串很大的木念珠，十二顆珠子上各刻一個字。撥過的珠子會滑到另一邊。撥完了，再敲一下旁邊的木魚。</p>${pickGrid(12,S.s3,'b3',4,k=>`<b style="font:700 22px 'Noto Serif TC',serif">${BEAD[k]}</b>`,'beads')}<p class="small" style="text-align:center;margin:2px 0">已撥：${S.s3.length?S.s3.length+' 顆':'還沒撥'}</p><div class="row c"><button data-act="clr3" class="${stepTip==='clr3'?'tip':''}">全部撥回來</button><button data-act="press3" class="main ${stepTip==='press3'?'tip':''}">敲木魚</button><button data-act="h3">📻 菱兒一步一步教</button></div>`)}
+// L4
+const stupa=(t,x,y,s=1,c='#9a8a78')=>{let o='';let w=34*s,yy=y;o+=`<rect x="${x-w/2-4}" y="${y}" width="${w+8}" height="${8*s}" fill="${c}" stroke="#3a3028" stroke-width="2"/>`;for(let i=0;i<t;i++){const ww=w-i*(t>1?(w*.45/(t-1)):0),h=(t===1?34:Math.max(10,52/t))*s;yy-=h;o+=`<rect x="${x-ww/2}" y="${yy}" width="${ww}" height="${h}" fill="${c}" stroke="#3a3028" stroke-width="2"/><rect x="${x-ww/2-4}" y="${yy-3*s}" width="${ww+8}" height="${4*s}" fill="#6a5a48"/>`}o+=`<path d="M${x},${yy-3*s} v-${14*s}" stroke="#6a5a48" stroke-width="${4*s}"/><circle cx="${x}" cy="${yy-18*s}" r="${4*s}" fill="#6a5a48"/>`;return o};
+function tuView(){note('tu');save();modal('塔林圖',`<div class="paper">${P('塔林之塔，歷朝皆有。')}${P('取<b>本朝以前</b>之<b>四朝</b>，<b>由古至今</b>，依次置其塔於石案。')}<p class="small" style="text-align:right;margin:0">——陸行舟</p></div><p class="small">菱兒：「陸行舟是明朝人，他說的『本朝』，就是明朝。」</p><p class="small" style="color:#9a8a7a">註：塔林裡真的有唐、宋、金、元、明各朝的墓塔；遊戲裡各塔的層數是為了解謎設計的。</p>`)}
+function altarView(){note('altar');save();
+ modal('塔林前的石案',`<p class="small" style="margin:0">塔林入口的石案上，擺著五座小石塔模型，層數各不相同；案面上有四個淺淺的凹槽。依次拿起石塔放進凹槽，放完了，再推推石案。</p>${pickGrid(5,S.s4,'t4',5,k=>`<svg viewBox="0 0 60 80" style="width:40px;height:54px">${stupa(MODEL[k],30,72,.7,'#c8b8a0')}</svg><span>${MODEL[k]} 層</span>`)}<p class="small" style="text-align:center;margin:2px 0">已放：${S.s4.length?S.s4.length+' 座':'還沒放'}</p><div class="row c"><button data-act="clr4" class="${stepTip==='clr4'?'tip':''}">全部拿下來</button><button data-act="press4" class="main ${stepTip==='press4'?'tip':''}">推動石案</button><button data-act="h4">📻 菱兒一步一步教</button></div>`)}
+// Final
+function wallView(){note('wall');save();modal('洞壁上的刻字',`<div class="paper">${P('一花開五葉，結果自然成。')}${P('自祖師以下，<b>傳衣缽者五人</b>，<b>依次</b>按之。')}<p class="small" style="text-align:right;margin:0">——陸行舟</p></div><p class="small">洞壁上有幾行很淺的刻字，要湊近才看得清楚。</p>`)}
+function namesView(){note('names');save();
+ modal('石縫裡的九塊石子',`<p class="small" style="margin:0">挪開的石頭後面，岩縫裡嵌著九塊圓圓的小石子，每一塊刻著一個名字，都可以按下去。</p>${pickGrid(9,S.s5,'n5',3,k=>`<b style="font:700 18px 'Noto Serif TC',serif">${NAMES[k]}</b>`)}<p class="small" style="text-align:center;margin:2px 0">已按：${S.s5.length?S.s5.length+' 塊':'還沒按'}</p><div class="row c"><button data-act="clr5" class="${stepTip==='clr5'?'tip':''}">全部彈起來</button><button data-act="press5" class="main ${stepTip==='press5'?'tip':''}">推推岩縫</button><button data-act="h5">📻 菱兒一步一步教</button></div>`)}
+function finishLevel(){if(S.f['done'+S.lv])return levelDone();S.f['done'+S.lv]=1;sfx.pick();setTimeout(chime,150);render();levelDone()}
+const tiles=(x,y,w,c='#4a4a48')=>`<path d="M${x},${y} L${x+24},${y-34} H${x+w-24} L${x+w},${y}Z" fill="${c}" stroke="#2a2a28" stroke-width="2"/>${Array.from({length:Math.floor((w-48)/16)},(_,k)=>`<path d="M${x+28+k*16},${y-32} v30" stroke="#3a3a38" stroke-width="2"/>`).join('')}<path d="M${x-6},${y} h${w+12}" stroke="#2a2a28" stroke-width="6"/>`;
+const pine=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})" pointer-events="none"><path d="M0,0 q-6,-60 4,-120" stroke="#4a3220" stroke-width="12" fill="none"/>${[[-26,-90],[22,-110],[-14,-140],[10,-160]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="36" ry="14" fill="#2e5034"/>`).join('')}</g>`;
+const monk=(x,y,s=1,staff=0)=>`<g transform="translate(${x},${y}) scale(${s})" pointer-events="none"><path d="M-14,0 l4,-56 q10,-8 20,0 l4,56Z" fill="#d88a2a" stroke="#6a3a10" stroke-width="2"/><path d="M-12,-30 h24" stroke="#3a2a1a" stroke-width="4"/><circle cx="0" cy="-66" r="11" fill="#e0b080"/>${staff?'<path d="M-40,-60 L44,-34" stroke="#8a5a2a" stroke-width="5"/>':''}</g>`;
+const LV=[
+// ===== Level 1: the mountain gate and the stele corridor =====
+{name:'山門・碑廊',
+ intro:['少室禪蹤','<p class="small" style="margin-top:0">難易度 <span style="color:#e0b04f;letter-spacing:1px">★★★★</span><span style="color:#5a4a40;letter-spacing:1px">★</span>（滿分五顆星）</p><p>你是<b>棟哥</b>，岳來岳愛你尋寶隊的老尋寶人。</p><p>嵩山<b>少林寺</b>整理藏經閣的古籍時，在一本經書的夾層裡發現了一封信，署名<b>陸行舟</b>。信上說，他跟著鄭和的船隊到過南印度，帶回一只相傳是<b>達摩祖師</b>的鐵缽，送回了「祖師面壁之所」。</p><p>寺裡的延法師請你來找。清晨，你站在少林寺的山門前。菱兒守在研究室，透過無線電跟你保持聯絡。</p><p class="small">操作：點擊畫面調查東西；點擊下方道具來選取，再點擊場景或另一個道具來使用它。信和書隨時可以點開來看。卡關時可以按「呼叫菱兒」。建議戴耳機遊玩，可以用「🔊 音效」按鈕開關聲音；關掉聲音也能過關。</p>','走進山門'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="url(#gSky)"/><path d="M0,230 q150,-90 300,-40 q140,-110 320,-30 q170,-80 380,10 V300 H0Z" fill="#8a9a8a" opacity=".7"/>
+  <g class="hot" data-id="gate" tabindex="0" aria-label="少林寺山門"><rect x="80" y="110" width="360" height="300" fill="transparent"/>${tiles(80,190,360)}<rect x="110" y="190" width="300" height="220" fill="#a8301e" stroke="#4a0e08" stroke-width="3"/><rect x="190" y="200" width="140" height="44" fill="#1a1a28" stroke="#e8c050" stroke-width="3"/>${T(260,232,'少林寺',24,'#e8c050',8)}<rect x="220" y="270" width="80" height="140" fill="#5a1810" stroke="#2a0804" stroke-width="3"/><path d="M260,270 v140" stroke="#2a0804" stroke-width="2"/></g>
+  <g class="hot" data-id="lion" tabindex="0" aria-label="山門前的石獅子"><rect x="40" y="340" width="70" height="90" fill="transparent"/><rect x="44" y="404" width="62" height="22" fill="#8a8478"/><path d="M52,404 v-40 q22,-30 44,0 v40Z" fill="#a8a294" stroke="#4a4438" stroke-width="2"/><circle cx="74" cy="366" r="16" fill="#9a9488" stroke="#4a4438" stroke-width="2"/></g>
+  <rect y="410" width="1000" height="150" fill="#b8ac98"/>
+  <g pointer-events="none">${[480,560,640,720,800].map(x=>`<rect x="${x}" y="300" width="50" height="120" fill="#5a5a58" stroke="#2a2a28" stroke-width="2"/><path d="M${x-4},300 h58 l-6,-14 h-46Z" fill="#3a3a38"/>`).join('')}<path d="M460,260 h420" stroke="#3a3a38" stroke-width="8"/><path d="M466,262 v160 M874,262 v160" stroke="#6a2418" stroke-width="10"/></g>
+  <g class="hot" data-id="stele" tabindex="0" aria-label="碑廊裡最大的唐碑"><rect x="620" y="250" width="110" height="180" fill="transparent"/><rect x="630" y="270" width="80" height="150" fill="#3a3a3a" stroke="#1a1a1a" stroke-width="3"/><path d="M624,270 h92 q-46,-34 -92,0Z" fill="#2a2a2a"/>${VT(670,300,'皇唐',18,'#d8d0c0')}<rect x="624" y="420" width="92" height="14" fill="#2a2a2a"/></g>
+  <g class="hot" data-id="chest" tabindex="0" aria-label="牆腳下的青石匣"><rect x="790" y="390" width="100" height="70" fill="transparent"/><rect x="800" y="400" width="80" height="50" fill="${F.c1?'#3a4a4a':'#6a7a78'}" stroke="#2a3434" stroke-width="3"/>${F.c1?'<rect x="806" y="406" width="68" height="22" fill="#1a2222"/>':[0,1,2,3].map(k=>`<circle cx="${814+k*17}" cy="418" r="6" fill="#9aaaa8" stroke="#2a3434" stroke-width="2"/>`).join('')+'<circle cx="840" cy="438" r="5" fill="none" stroke="#c8a040" stroke-width="3"/>'}</g>
+  <g class="hot" data-id="fashi" tabindex="0" aria-label="延法師"><rect x="455" y="340" width="70" height="150" fill="transparent"/><path d="M470,490 l4,-100 q16,-12 32,0 l4,100Z" fill="#8a6a48" stroke="#3a2a18" stroke-width="2"/><path d="M474,400 l32,40" stroke="#c84a2a" stroke-width="8"/><circle cx="490" cy="370" r="16" fill="#e0b080"/></g>
+  <g class="hot" data-id="path" tabindex="0" aria-label="通往練武場的石板路"><rect x="880" y="440" width="120" height="120" fill="transparent"/><path d="M880,560 q50,-60 120,-80" stroke="#d8ccb0" stroke-width="34" fill="none"/>${T(944,535,'練武場',14,'#3a3020',2)}</g>`},
+ on:{
+  gate(){say('紅牆灰瓦的山門上，掛著「少林寺」三個大字的匾額。菱兒：「這塊匾是清朝康熙皇帝題的字。少林寺建於北魏，已經有一千五百多年了。」')},
+  lion(){say('山門前蹲著一對石獅子，被摸得光溜溜的。')},
+  fashi(){say('延法師雙手合十：「施主辛苦了。那封信夾在一部明朝的經書裡，我們讀了才知道，原來六百年前有位陸居士來過。碑廊就在前面，請隨意看。」')},
+  stele(){sfx.stone();steleView()},
+  chest(){if(S.f.c1)return say('石匣已經打開了，裡面空了。');sfx.stone();chestView()},
+  path(){if(S.f.c1)return finishLevel();say('石板路通往練武場。陸行舟留在碑廊的東西還沒找到，先別急著走。')}
+ },
+ use:{},
+ stage:()=>S.f.c1?3:!S.notes.chest?0:!S.notes.stele?1:2,
+ hints:[['石匣',['陸行舟說引子藏在「碑廊石匣」。','點碑廊右邊牆腳下的青石匣來看。']],
+  ['唐碑',['石匣要用「救主之僧數」和「賜田之頃數」打開。碑廊裡最大那塊唐碑記著這件事。','點碑廊中間的〈皇唐嵩岳少林寺碑〉來看。']],
+  ['石輪',['碑上寫了救秦王的僧人有幾位，也寫了賜了多少地。把兩個數字接起來，轉到四個石輪上。武德四年、開元十一年是年份，不是答案。轉好了拉銅環才知道對不對。','十三位僧人、四十頃地，所以是 1、3、4、0。也可以按「菱兒一步一步教」。']],
+  ['練武場',['石匣裡是一冊《景德傳燈錄》抄本。','點右下角的石板路，前往練武場。']]]
+},
+// ===== Level 2: the martial arts training ground =====
+{name:'練武場',
+ intro:['練武場','<p>穿過寺院，你來到一片寬闊的練武場。地上鋪著被踩得發亮的青石，一群武僧正在晨練，喝聲在山谷裡迴盪。</p><p>菱兒：「『天下功夫出少林』，少林寺的武僧，從唐朝就出名了。」</p>','走進練武場'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="url(#gSky)"/><path d="M0,220 q150,-90 300,-40 q140,-110 320,-30 q170,-80 380,10 V300 H0Z" fill="#8a9a8a" opacity=".7"/>${tiles(100,220,800,'#5a5a58')}<rect x="120" y="220" width="760" height="110" fill="#a8301e" stroke="#4a0e08" stroke-width="3"/>${[200,330,460,540,670,800].map(x=>`<rect x="${x}" y="230" width="12" height="100" fill="#6a1a10"/>`).join('')}
+  <rect y="330" width="1000" height="230" fill="#b8ac98"/>${Array.from({length:9},(_,k)=>`<path d="M${k*120},330 l-60,230" stroke="#a89c88" stroke-width="2"/>`).join('')}
+  <g class="hot" data-id="monks" tabindex="0" aria-label="正在練棍的武僧"><rect x="300" y="250" width="320" height="170" fill="transparent"/>${monk(340,410,1,1)}${monk(430,400,.9,1)}${monk(520,410,1,1)}${monk(600,400,.9,1)}</g>
+  <g class="hot" data-id="rack" tabindex="0" aria-label="兵器架"><rect x="20" y="250" width="140" height="210" fill="transparent"/><path d="M30,450 V270 M150,450 V270 M30,290 H150 M30,400 H150" stroke="#6a4428" stroke-width="8"/>${[44,64,84,104,124,138].map((x,k)=>`<path d="M${x},450 L${x+6},${k%2?250:262}" stroke="${k===3?'#9a9aa0':'#8a5a2a'}" stroke-width="5"/>`).join('')}<rect x="44" y="430" width="60" height="18" fill="#e8dcb8" stroke="#5a4520" stroke-width="2"/></g>
+  <g class="hot" data-id="board" tabindex="0" aria-label="牆上的招式圖木牌"><rect x="200" y="250" width="90" height="70" fill="#d8c8a0" stroke="#5a3a20" stroke-width="3"/>${[0,1,2].map(k=>`<circle cx="${220+k*25}" cy="270" r="5" fill="#c86a20"/><path d="M${220+k*25},276 v18" stroke="#c86a20" stroke-width="4"/>`).join('')}</g>
+  <g class="hot" data-id="dummy" tabindex="0" aria-label="四座木人樁"><rect x="660" y="330" width="230" height="160" fill="transparent"/>${[0,1,2,3].map(k=>{const x=690+k*56;return`<path d="M${x},480 v-100" stroke="#6a4428" stroke-width="16"/><circle cx="${x}" cy="370" r="12" fill="#7a5030"/><path d="M${x},400 l-20,${F.c2?-14:8} M${x},400 l20,${F.c2?-14:8} M${x},440 l-14,14" stroke="#7a5030" stroke-width="7"/>`}).join('')}<rect x="680" y="482" width="190" height="10" fill="${F.c2?'#3a2a1a':'#8a6a40'}"/></g>
+  <g class="hot" data-id="kid" tabindex="0" aria-label="在牆邊練功的小沙彌"><rect x="880" y="370" width="80" height="100" fill="transparent"/><circle cx="920" cy="452" r="9" fill="#e0b080"/><path d="M912,442 l2,-40 h12 l2,40Z" fill="#d88a2a" stroke="#6a3a10" stroke-width="1.5"/><path d="M916,402 l-6,-28 M924,402 l6,-28" stroke="#5a3a20" stroke-width="4"/><path d="M914,444 l-8,18 M926,444 l8,18" stroke="#e0b080" stroke-width="3"/></g>
+  <g class="hot" data-id="path" tabindex="0" aria-label="往千佛殿的路"><rect x="0" y="460" width="130" height="100" fill="transparent"/><path d="M0,520 q60,-30 130,-30" stroke="#d8ccb0" stroke-width="34" fill="none"/>${T(56,522,'千佛殿',14,'#3a3020',2)}</g>`},
+ on:{
+  monks(){sfx.staff();say('武僧們一聲大喝，長棍同時掃過，在空中「呼」地響成一片。菱兒：「棍是少林最有名的兵器。十三棍僧救唐王的故事，讓少林棍法傳遍天下。」')},
+  rack(){if(!S.notes.pu){sfx.paper();return puView()}sfx.paper();puView()},
+  board(){sfx.wood();boardView()},
+  dummy(){if(S.f.c2)return say('四座木人都擺好了架式，底下的暗格已經空了。');sfx.wood();dummyView()},
+  kid(){if(!S.egg){S.egg=1;save()}say('一個小沙彌在牆邊練「二指禪」：整個人倒立過來，只用兩根手指撐著地面，臉不紅氣不喘，還對你眨了眨眼。菱兒：「哇，這可是要練好多年的功夫！」（發現隱藏彩蛋！）')},
+  path(){if(S.f.c2)return finishLevel();say('這條路通往千佛殿。陸行舟留在這裡的東西還沒拿到，先別急著走。')}
+ },
+ use:{},
+ stage:()=>S.f.c2?4:!S.notes.dummy?0:!S.notes.pu?1:!S.notes.board?2:3,
+ hints:[['木人',['練武場角落有四座老木人。','點右邊的四座木人樁來看。']],
+  ['拳譜',['木人要擺成某套拳的招式。兵器架底下好像壓著一張紙。','點左邊的兵器架來看。']],
+  ['招式圖',['拳譜只寫了招式的名字，沒畫出樣子。牆上有一塊木牌畫著招式。','點左邊牆上的招式圖木牌來看。']],
+  ['擺木人',['照拳譜的順序，第一座擺第一式，依此類推。每個招式長什麼樣子，對照木牌上的圖。四座都擺好再踩踏板才知道對不對。','第一座：童子拜佛（雙手合掌）；第二座：猛虎出洞（弓步、雙手往前抓）；第三座：白鶴亮翅（雙手往上張開）；第四座：金雞獨立（單腳站）。也可以按「菱兒一步一步教」。']],
+  ['千佛殿',['你拿到了一只竹筒。','點左下角的路，前往千佛殿。']]]
+},
+// ===== Level 3: Thousand Buddha Hall and Standing-in-Snow Pavilion =====
+{name:'千佛殿',
+ intro:['千佛殿','<p>寺院最深處，是少林寺最大的殿——<b>千佛殿</b>。殿前有一座小亭子，叫<b>立雪亭</b>。</p><p>菱兒：「立雪亭就是慧可站在雪裡求法的地方。千佛殿的地上，還有武僧幾百年練功踩出來的坑。」</p>','走進千佛殿'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="#2a1e16"/><rect width="560" height="400" fill="#4a2e1e"/>
+  <g class="hot" data-id="mural" tabindex="0" aria-label="牆上的五百羅漢壁畫"><rect x="20" y="40" width="520" height="220" fill="#8a7050" stroke="#3a2010" stroke-width="4"/>${Array.from({length:18},(_,k)=>{const x=50+(k%9)*56,y=k<9?100:200;return`<circle cx="${x}" cy="${y-30}" r="10" fill="#d8b888"/><path d="M${x-14},${y+20} l4,-40 q10,-6 20,0 l4,40Z" fill="${['#a84a2a','#4a6a8a','#6a8a4a','#c8a050'][k%4]}"/>`}).join('')}</g>
+  <g class="hot" data-id="pits" tabindex="0" aria-label="地上的站樁坑"><rect x="20" y="300" width="520" height="240" fill="transparent"/><path d="M0,280 h560 v280 h-560Z" fill="#6a5a48"/>${Array.from({length:24},(_,k)=>`<ellipse cx="${60+(k%6)*85}" cy="${330+Math.floor(k/6)*55}" rx="22" ry="9" fill="#3a2e22"/>`).join('')}</g>
+  <path d="M560,0 V560" stroke="#1a100a" stroke-width="10"/><rect x="565" width="435" height="560" fill="url(#gSky)"/><rect x="565" y="430" width="435" height="130" fill="#e8e4dc"/>
+  <g class="hot" data-id="ting" tabindex="0" aria-label="立雪亭的匾額"><rect x="620" y="60" width="330" height="110" fill="transparent"/>${tiles(620,140,330)}<rect x="720" y="146" width="130" height="34" fill="#1a1a28" stroke="#e8c050" stroke-width="2"/>${T(785,170,'雪印心珠',16,'#e8c050',4)}</g>
+  <rect x="640" y="180" width="290" height="250" fill="#8a2a1a"/><rect x="700" y="200" width="170" height="230" fill="#2a1410"/><path d="M650,180 v250 M920,180 v250" stroke="#6a1a10" stroke-width="16"/>
+  <g class="hot" data-id="bead" tabindex="0" aria-label="柱子上掛的大念珠"><rect x="880" y="190" width="90" height="230" fill="transparent"/>${Array.from({length:12},(_,k)=>{const a=k/12*Math.PI*2;return`<circle cx="${920+26*Math.sin(a)}" cy="${290-80*Math.cos(a)}" r="9" fill="${F.c3?'#c8963a':'#8a5a2a'}" stroke="#3a2010" stroke-width="2"/>`}).join('')}<path d="M920,370 v30" stroke="#c8302a" stroke-width="4"/></g>
+  <g class="hot" data-id="muyu" tabindex="0" aria-label="木魚"><rect x="730" y="440" width="90" height="70" fill="transparent"/><ellipse cx="775" cy="478" rx="32" ry="24" fill="#a8302a" stroke="#4a0e08" stroke-width="3"/><path d="M750,476 q25,10 50,0" stroke="#3a0804" stroke-width="3" fill="none"/></g>
+  <g class="hot" data-id="snow" tabindex="0" aria-label="亭前的石階"><rect x="580" y="500" width="130" height="60" fill="transparent"/>${[0,1,2].map(k=>`<rect x="${600+k*0}" y="${510+k*14}" width="${100}" height="12" fill="#c8c4b8" stroke="#8a8478"/>`).join('')}</g>
+  <g class="hot" data-id="path" tabindex="0" aria-label="往塔林的小路"><rect x="880" y="470" width="120" height="90" fill="transparent"/><path d="M880,560 q50,-50 120,-70" stroke="#c8bca0" stroke-width="30" fill="none"/>${T(944,540,'塔林',14,'#3a3020',2)}</g>`},
+ on:{
+  mural(){say('牆上畫著一整面五百羅漢，每一位的表情都不一樣，有的在笑，有的在沉思。菱兒：「這面壁畫是明朝畫的，有三百多平方公尺大。」')},
+  pits(){sfx.stone();say('地上有一排排深深的坑，每個坑都像一個腳印。菱兒：「這是武僧練『站樁』，一代一代踩在同樣的地方，幾百年下來，把石頭地磚踩出了坑。」')},
+  ting(){say('立雪亭的匾上寫著「雪印心珠」。菱兒：「這是清朝乾隆皇帝寫的。意思是慧可站在雪裡，一顆求法的心，像珍珠一樣印在雪上。」')},
+  snow(){say('亭前的石階磨得很平滑。一千五百年前的那個雪夜，慧可就站在這裡，雪一直積到了膝蓋。')},
+  bead(){if(S.f.c3)return say('念珠已經撥好了。');sfx.bead();beadView()},
+  muyu(){sfx.muyu();if(S.f.c3)return say('「叩、叩」，木魚的聲音在殿前迴盪。');if(S.notes.bead)return beadView();say('「叩、叩」，木魚的聲音在殿前迴盪，什麼也沒發生。')},
+  path(){if(S.f.c3)return finishLevel();say('小路通往塔林。陸行舟留在這裡的東西還沒拿到，先別急著走。')}
+ },
+ use:{},
+ stage:()=>S.f.c3?3:!S.notes.tong?0:!S.notes.lu?1:2,
+ hints:[['竹筒',['你在練武場拿到了一只竹筒。','點背包裡的竹筒來看。']],
+  ['傳燈錄',['紙條問的是慧可回答達摩的話。你在碑廊拿到的書裡有記載。','點背包裡的《景德傳燈錄》抄本來看。']],
+  ['念珠',['達摩說「將心來，與汝安」，慧可想了很久才回答。照他回答的那句話，一個字一個字撥念珠。撥完敲木魚才知道對不對。','慧可答的是「覓心了不可得」，依序撥覓、心、了、不、可、得。「我心未寧」是他一開始問的話，不是回答。也可以按「菱兒一步一步教」。']],
+  ['塔林',['念珠底下掉出了一張塔林圖。','點右下角的小路，前往塔林。']]]
+},
+// ===== Level 4: the Pagoda Forest =====
+{name:'塔林',
+ intro:['塔林','<p>出了寺院往西走，眼前出現一大片石塔，高高低低，像一座石頭森林——這就是少林寺的<b>塔林</b>，兩百多座歷代高僧的墓塔。</p><p>菱兒：「這裡是高僧安息的地方，我們只看塔上的字，不要碰塔喔。」</p>','走進塔林'],
+ draw(){const F=S.f;const xs=[150,300,450,610,770];
+  return`<rect width="1000" height="560" fill="url(#gSky)"/><path d="M0,240 q200,-100 400,-30 q200,-80 600,0 V330 H0Z" fill="#7a8a7a"/>${[60,240,520,700,900].map(x=>pine(x,330,.8)).join('')}<rect y="330" width="1000" height="230" fill="#a89c80"/>
+  ${TOWER.map((w,k)=>`<g class="hot" data-id="tw${k}" tabindex="0" aria-label="一座${w.t}層的石塔"><rect x="${xs[k]-60}" y="80" width="120" height="330" fill="transparent"/>${stupa(w.t,xs[k],400,1.6)}<rect x="${xs[k]-12}" y="${370}" width="24" height="22" fill="#5a5048" stroke="#2a2420"/></g>`).join('')}
+  <g class="hot" data-id="altar" tabindex="0" aria-label="塔林入口的石案"><rect x="330" y="440" width="300" height="100" fill="transparent"/><rect x="350" y="470" width="260" height="20" fill="#8a8274" stroke="#3a3428" stroke-width="3"/><path d="M370,490 v50 M590,490 v50" stroke="#6a6458" stroke-width="14"/>${F.c4?'':[0,1,2,3,4].map(k=>`<path d="M${380+k*50},470 v-${10+MODEL[k]*3} l4,-6 l4,6 v${10+MODEL[k]*3}Z" fill="#c8b8a0" stroke="#5a5048"/>`).join('')}</g>
+  <g class="hot" data-id="path" tabindex="0" aria-label="往五乳峰的山路"><rect x="880" y="440" width="120" height="120" fill="transparent"/><path d="M880,560 q40,-70 120,-110" stroke="#c8bca0" stroke-width="30" fill="none"/>${T(944,535,'五乳峰',14,'#3a3020',2)}</g>`},
+ on:{
+  tw0(){twSay(0)},tw1(){twSay(1)},tw2(){twSay(2)},tw3(){twSay(3)},tw4(){twSay(4)},
+  altar(){if(S.f.c4)return say('石案上的四座小石塔都擺好了。');sfx.stone();altarView()},
+  path(){if(S.f.c4)return finishLevel();say('山路通往五乳峰，達摩洞就在山上。陸行舟留在這裡的東西還沒拿到，先別急著走。')}
+ },
+ use:{},
+ stage:()=>S.f.c4?4:!S.notes.tu?0:!S.notes.altar?1:!S.notes.tw?2:3,
+ hints:[['塔林圖',['你在立雪亭拿到了一張塔林圖。','點背包裡的塔林圖來看。']],
+  ['石案',['塔林圖說要把石塔放到石案上。','點下方的石案來看。']],
+  ['塔銘',['石案上的小石塔只看得出層數。哪一層數是哪個朝代的塔，要看塔上的塔銘。','點每一座石塔，讀讀塔上的字。']],
+  ['四朝',['陸行舟是明朝人，「本朝以前的四朝」就是明朝以前。照朝代先後，把那一朝的塔放上去。全部放好推石案才知道對不對。','唐、宋、金、元。唐塔一層、宋塔三層、金塔七層、元塔五層；明塔兩層不用放。也可以按「菱兒一步一步教」。']],
+  ['五乳峰',['石案底下彈出了一根鐵鉤。','點右下角的山路，前往五乳峰的達摩洞。']]]
+},
+// ===== Final: Bodhidharma's Cave =====
+{name:'達摩面壁洞',final:1,
+ intro:['達摩面壁洞','<p>你沿著山路往上爬，石階又陡又窄，一路松濤陣陣。爬到五乳峰的半山腰，岩壁上出現一個小小的天然石洞。</p><p>相傳一千五百年前，達摩祖師就在這個洞裡，面對石壁坐了九年。</p>','走進洞裡'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="#2e2620"/><path d="M380,520 Q360,300 430,170 Q520,60 640,120 Q740,190 720,360 Q712,460 700,520Z" fill="url(#gSky)"/><path d="M380,400 Q480,330 560,380 Q640,320 720,380 V520 H380Z" fill="#8a9aa0" opacity=".8"/>${pine(470,400,.9)}${pine(660,420,.7)}<path d="M400,360 l60,0" stroke="#fff" stroke-opacity="0"/>
+  <path d="M0,0 H1000 V560 H700 Q712,460 720,360 Q740,190 640,120 Q520,60 430,170 Q360,300 380,520 V560 H0Z" fill="#6a5a48"/>${[[80,80,180,60],[60,260,140,70],[760,90,170,80],[800,300,150,60],[200,160,120,50],[840,200,120,40]].map(([x,y,w,h])=>`<path d="M${x},${y} q${w/2},-${h/2} ${w},0 q-${w/3},${h} -${w},${h/3}Z" fill="#7a6a56" opacity=".7"/>`).join('')}
+  <path d="M380,520 Q520,440 700,520 L1000,560 H0Z" fill="#7a6a54"/>${Array.from({length:14},(_,k)=>`<ellipse cx="${100+k*60}" cy="${530+(k%3)*8}" rx="${6+k%3*3}" ry="4" fill="#5a4a38"/>`).join('')}
+  <g class="hot" data-id="mouth" tabindex="0" aria-label="洞口外的山景"><rect x="420" y="140" width="280" height="220" fill="transparent"/></g>
+  <g class="hot" data-id="wall" tabindex="0" aria-label="洞壁上的淺刻字"><rect x="780" y="230" width="160" height="150" fill="transparent"/><path d="M790,240 q70,-20 140,10 q10,60 -10,120 q-60,16 -120,-10 q-14,-60 -10,-120Z" fill="#8a7a64"/>${[0,1,2].map(k=>`<path d="M${900-k*30},262 v90" stroke="#5a4a38" stroke-width="2" stroke-dasharray="6 5"/>`).join('')}</g>
+  <g class="hot" data-id="crack" tabindex="0" aria-label="岩壁上的石縫"><rect x="90" y="290" width="190" height="200" fill="transparent"/><path d="M130,470 q-20,-90 20,-160 q40,-20 70,10 q30,70 10,150Z" fill="#2a2018"/>${F.open?'<path d="M210,490 q30,-40 70,-10 q10,30 -20,40 q-40,6 -50,-30Z" fill="#8a7a64" stroke="#4a3a2a" stroke-width="2"/>'+Array.from({length:9},(_,k)=>`<circle cx="${150+(k%3)*24}" cy="${360+Math.floor(k/3)*30}" r="9" fill="${F.won?'#4a3a2a':'#a89880'}"/>`).join(''):'<path d="M140,460 q-14,-80 20,-130 q40,-14 60,14 q20,60 6,116Z" fill="#8a7a64" stroke="#4a3a2a" stroke-width="3"/><path d="M180,350 q8,30 -4,60" stroke="#4a3a2a" stroke-width="2" fill="none"/>'}</g>`},
+ on:{
+  mouth(){say('從洞口望出去，嵩山的群峰一層一層，山谷裡飄著薄霧，少林寺的屋頂小得像積木。菱兒：「達摩祖師在這裡面壁九年，相傳他的影子都印進了石頭裡，叫『達摩影石』，後來搬到寺裡去了。」')},
+  wall(){sfx.stone();wallView()},
+  crack(){if(S.f.won)return say('岩縫裡已經空了。');if(S.f.open){sfx.stone();return namesView()}say('岩壁上有一道天然的石縫，被一塊石頭卡得緊緊的，用手怎麼也挖不出來。石頭邊上好像有個小凹口。')}
+ },
+ use:{crack(sel){if(sel!=='gou')return;if(S.f.open)return 1;S.f.open=1;take('gou');sfx.stone();say('你把鐵鉤伸進石頭邊的凹口，用力一扳，「喀啦」一聲，石頭鬆了。你把它挪到一旁，後面的岩縫裡嵌著一排小石子。');setTimeout(()=>{if(!$('#modal').classList.contains('on'))namesView()},900);return 1}},
+ stage:()=>S.f.won?3:!S.f.open?0:!S.notes.wall?1:2,
+ hints:[['石縫',['岩壁上的石縫被一塊石頭卡住了，石頭邊有個小凹口。','選取鐵鉤，點左邊岩壁上的石縫。']],
+  ['刻字',['洞壁上有幾行很淺的刻字。','點右邊洞壁上的刻字來看。']],
+  ['傳衣缽',['刻字說要依次按「傳衣缽者五人」。《景德傳燈錄》裡寫著達摩把衣缽傳給誰，又一代一代傳下去。按完五塊推岩縫才知道對不對。','慧可、僧璨、道信、弘忍、慧能。神秀不在傳衣缽的這一條線上；曇宗、志操是唐碑上的武僧；道宣是寫《續高僧傳》的人。也可以按「菱兒一步一步教」。']],
+  ['寶藏',['寶藏到手了！','']]]
+}];
+function twSay(k){const w=TOWER[k];S.notes.tw=1;sfx.stone();say(`一座${w.t}層的石塔，塔身嵌著一塊塔銘：「${w.dy}・${w.n}」。`)}
+// ---------- step-helper tips ----------
+function seqTip(arr,ok,pre,done,clr,map=x=>x){if(arr.some((v,k)=>v!==ok[k]))return clr;return arr.length>=ok.length?done:pre+map(ok[arr.length])}
+const t1Tip=()=>{const q=S.d1.findIndex((v,k)=>v!==D1_OK[k]);return q<0?'press1':'d'+q};
+const t2Tip=()=>{const q=S.p2.findIndex((v,k)=>v!==POSE_OK[k]);return q<0?'press2':'m'+q};
+const t3Tip=()=>seqTip(S.s3,S3_OK,'p','press3','clr3');
+const t4Tip=()=>seqTip(S.s4,S4_OK,'p','press4','clr4');
+const t5Tip=()=>seqTip(S.s5,S5_OK,'p','press5','clr5');
+const need=(list,view)=>{for(const[n,t]of list)if(!S.notes[n]){stepTip=null;save();say('菱兒：「'+t+'」');view();return 1}return 0};
+
+// ---------- modal actions ----------
+$('#mbody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const i=+b.dataset.i,a=b.dataset.act;
+  // L1 stone chest dials
+  if(a==='u1'||a==='d1'){S.d1[i]=(S.d1[i]+(a==='d1'?1:9))%10;sfx.stone();if(stepTip)stepTip=t1Tip();save();return chestView()}
+  if(a==='press1'){
+   if(D1_OK.every((v,k)=>S.d1[k]===v)){S.f.c1=1;give('lu');stepTip=null;save();closeM();sfx.stone();setTimeout(sfx.unlock,500);setTimeout(sfx.pick,1000);say('你拉了拉銅環，石匣「喀」的一聲彈開了。裡面用黃布包著一冊線裝書——陸行舟親手抄的《景德傳燈錄》。延法師念了一聲佛號：「阿彌陀佛，原來它一直在這裡。」');return}
+   stepTip=null;save();closeM();sfx.stone();say('你拉了拉銅環，石匣紋絲不動。');return}
+  if(a==='h1'){S.hints['1-step']=1;sfx.radio();
+   if(need([['stele','『救主之僧數』和『賜田之頃數』，碑廊裡那塊最大的唐碑上有寫。']],chestView))return;
+   stepTip=t1Tip();save();
+   say(stepTip==='press1'?'菱兒：「四個石輪都轉好了，拉拉銅環。」':['菱兒：「救秦王的僧人有十三位，先轉 1，按亮起來的箭頭。」','菱兒：「十三的 3。」','菱兒：「賜地四十頃，接著是 4。」','菱兒：「最後是 0。武德四年、開元十一年是年份，別被騙了。」'][+stepTip.slice(1)]);return chestView()}
+  // L2 wooden dummies
+  if(a==='m2'){S.p2[i]=(S.p2[i]+1)%6;sfx.wood();if(stepTip)stepTip=t2Tip();save();return dummyView()}
+  if(a==='press2'){
+   if(POSE_OK.every((v,k)=>S.p2[k]===v)){S.f.c2=1;give('tong');stepTip=null;save();closeM();sfx.wood();setTimeout(sfx.unlock,600);setTimeout(sfx.pick,1100);say('你踩下踏板，四座木人「喀喀喀喀」一起動了起來，打完一套拳又停住。最後一座木人的底座彈開一個小暗格，裡面躺著一只封了蠟的竹筒。旁邊的武僧都看呆了。');return}
+   stepTip=null;save();closeM();sfx.wood();say('你踩下踏板，木人晃了一下，又停住了，什麼也沒發生。');return}
+  if(a==='h2'){S.hints['2-step']=1;sfx.radio();
+   if(need([['pu','木人要擺成一套拳的招式。兵器架底下壓著一張紙。'],['board','拳譜只有招式的名字。牆上的木牌畫了每一招的樣子。']],dummyView))return;
+   stepTip=t2Tip();save();
+   say(stepTip==='press2'?'菱兒：「四座都擺好了，踩踩踏板。」':['菱兒：「第一座是童子拜佛：雙手合掌。點亮起來的木人換姿勢。」','菱兒：「第二座是猛虎出洞：弓步、雙手往前抓。」','菱兒：「第三座是白鶴亮翅：雙手往上張開。」','菱兒：「第四座是金雞獨立：單腳站。」'][+stepTip.slice(1)]);return dummyView()}
+  // L3 rosary beads
+  if(a==='b3'){if(S.s3.includes(i)){say('這顆已經撥過了。');return beadView()}if(S.s3.length>=6){say('已經撥了六顆了。敲木魚，或是全部撥回來。');return beadView()}S.s3.push(i);sfx.bead();if(stepTip)stepTip=t3Tip();save();return beadView()}
+  if(a==='clr3'){S.s3=[];sfx.bead();if(stepTip)stepTip=t3Tip();save();return beadView()}
+  if(a==='press3'){if(S.s3.length<6){say('紙條上的那句話還沒撥完。');return beadView()}
+   if(S3_OK.every((v,k)=>S.s3[k]===v)){S.f.c3=1;give('tu');stepTip=null;save();closeM();sfx.muyu();setTimeout(sfx.muyu,500);setTimeout(sfx.unlock,1100);setTimeout(sfx.pick,1500);say('「叩、叩」，木魚響了兩聲，念珠的珠串裡「啪」地掉出一個小紙卷。你攤開一看，是一張畫著塔林的舊圖。');return}
+   S.s3=[];stepTip=null;save();closeM();sfx.muyu();say('「叩」，木魚響了一聲，什麼也沒發生。念珠一顆顆滑了回來。');return}
+  if(a==='h3'){S.hints['3-step']=1;sfx.radio();
+   if(need([['tong','先看看竹筒裡的紙條。'],['lu','慧可回答了什麼，《景德傳燈錄》抄本裡有寫。']],beadView))return;
+   stepTip=t3Tip();save();
+   say(stepTip==='clr3'?'菱兒：「撥錯了，全部撥回來。」':stepTip==='press3'?'菱兒：「六顆都撥好了，敲木魚。」':['菱兒：「慧可答的是『覓心了不可得』，第一個字是『覓』。」','菱兒：「接著是『心』。」','菱兒：「『了』。」','菱兒：「『不』。」','菱兒：「『可』。」','菱兒：「最後是『得』。『我心未寧』是他一開始說的話，不是回答。」'][S.s3.length]);return beadView()}
+  // L4 stupa models
+  if(a==='t4'){if(S.s4.includes(i)){say('這座已經放上去了。');return altarView()}if(S.s4.length>=4){say('四個凹槽都放滿了。推推石案，或是全部拿下來。');return altarView()}S.s4.push(i);sfx.stone();if(stepTip)stepTip=t4Tip();save();return altarView()}
+  if(a==='clr4'){S.s4=[];sfx.stone();if(stepTip)stepTip=t4Tip();save();return altarView()}
+  if(a==='press4'){if(S.s4.length<4){say('四個凹槽還沒放滿。');return altarView()}
+   if(S4_OK.every((v,k)=>S.s4[k]===v)){S.f.c4=1;give('gou');stepTip=null;save();closeM();sfx.stone();setTimeout(sfx.unlock,600);setTimeout(sfx.pick,1100);say('你推了推石案，石案「轟」地往後退了一點，底下露出一個淺淺的石槽，裡面放著一根老鐵鉤。');return}
+   S.s4=[];stepTip=null;save();closeM();sfx.stone();say('你推了推石案，石案一動也不動。你把小石塔全部拿了下來。');return}
+  if(a==='h4'){S.hints['4-step']=1;sfx.radio();
+   if(need([['tu','先看看塔林圖上寫的字。'],['tw','石案上的小石塔只看得出層數。點每一座大石塔，看看塔銘上寫的朝代。']],altarView))return;
+   stepTip=t4Tip();save();
+   say(stepTip==='clr4'?'菱兒：「放錯了，全部拿下來。」':stepTip==='press4'?'菱兒：「四座都放好了，推推石案。」':['菱兒：「明朝以前的四朝，最早是唐。唐塔是一層的。」','菱兒：「接著是宋，宋塔三層。」','菱兒：「然後是金，金塔七層。」','菱兒：「最後是元，元塔五層。兩層的是明朝的塔，不用放。」'][S.s4.length]);return altarView()}
+  // Final name stones
+  if(a==='n5'){if(S.s5.includes(i)){say('這塊已經按過了。');return namesView()}if(S.s5.length>=5){say('已經按了五塊了。推推岩縫，或是全部彈起來。');return namesView()}S.s5.push(i);sfx.stone();if(stepTip)stepTip=t5Tip();save();return namesView()}
+  if(a==='clr5'){S.s5=[];sfx.stone();if(stepTip)stepTip=t5Tip();save();return namesView()}
+  if(a==='press5'){if(S.s5.length<5){say('還沒按完五塊。');return namesView()}
+   if(S5_OK.every((v,k)=>S.s5[k]===v)){S.f.won=1;stepTip=null;save();closeM();sfx.stone();setTimeout(sfx.unlock,500);setTimeout(sfx.win,1300);setTimeout(ending,1700);say('五塊石子一塊接一塊沉下去，岩縫深處「喀」的一聲，一片薄石板鬆開了……');return}
+   S.s5=[];stepTip=null;save();closeM();sfx.stone();say('你推了推岩縫，什麼也沒發生。石子一塊塊彈了回來。');return}
+  if(a==='h5'){S.hints['5-step']=1;sfx.radio();
+   if(need([['wall','洞壁上有幾行很淺的刻字，先看看。'],['lu','誰傳了達摩的衣缽，《景德傳燈錄》抄本的最後一段有寫。']],namesView))return;
+   stepTip=t5Tip();save();
+   say(stepTip==='clr5'?'菱兒：「按錯了，全部彈起來。」':stepTip==='press5'?'菱兒：「五代都按好了，推推岩縫！」':['菱兒：「達摩把衣缽傳給二祖慧可。」','菱兒：「慧可傳給三祖僧璨。」','菱兒：「僧璨傳給四祖道信。」','菱兒：「道信傳給五祖弘忍。」','菱兒：「最後是六祖慧能。神秀雖然也是弘忍的弟子，但衣缽傳給的是慧能。」'][S.s5.length]);return namesView()}
+  // common
+  if(a==='next'){S.lv++;S.sel=null;if(S.lv===3)take('tong');if(S.lv===4)take('tu');stepTip=null;sfx.steps();closeM();say('點擊畫面中的東西來調查。');intro()}
+  if(a==='hint'){S.hints[b.dataset.k]=1;save();sfx.radio();showHint()}
+  if(a==='reset'){S=fresh();stepTip=null;closeM();say('一切回到原點。點擊畫面中的東西來調查。');intro()}
+  if(a==='start'){S.f['intro'+S.lv]=1;closeM()}
+});
+$('#mclose').addEventListener('click',()=>{stepTip=null});
+// ---------- scene ----------
+const svg=$('#scene');
+function act(id){
+  const L=LV[S.lv],sel=S.sel;
+  if(sel){if(!L.use[id]?.(sel)){sfx.nope();say(`把${ITEMS[sel].n}用在這裡，好像沒有用。`)}S.sel=null}
+  else L.on[id]?.();
+  render();
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.hot');if(!g||!S.f['intro'+S.lv])return;act(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.hot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(g.dataset.id)}});
+
+const READ={rec:recView,lu:luView,tong:tongView,tu:tuView};
+$('#inv').addEventListener('click',e=>{
+  const b=e.target.closest('[data-item]');if(!b)return;const id=b.dataset.item;
+  if(!S.sel&&READ[id]){sfx.paper();READ[id]();render();return}
+  if(S.sel&&S.sel!==id){
+   const pr=[S.sel,id].sort().join('+');
+   if(READ[id]){S.sel=null;sfx.paper();READ[id]();render();return}
+   sfx.nope();say('這兩樣東西沒辦法組合。');S.sel=null}
+  else if(S.sel===id){S.sel=null;say('放下了'+ITEMS[id].n+'。')}
+  else{S.sel=id;sfx.click();say(`${ITEMS[id].n}：${ITEMS[id].d}（點擊場景中的東西或另一個道具來使用它。）`)}
+  render();
+});
+
+function render(){
+  const L=LV[S.lv];
+  $('#world').innerHTML=L.draw();
+  {const nx=LV[S.lv+1],bn=$('#bNext');bn.hidden=!(S.f['done'+S.lv]&&nx&&!S.f.won);if(nx)bn.textContent='▶ 前往'+(nx.final?'終章':'下一關')}
+  $('#sub').textContent=L.final?'終章 · '+L.name:`第${CN[S.lv]}關 · ${L.name}`;
+  $('#frags').innerHTML='進度 '+[0,1,2,3].map(q=>`<b class="${S.f['done'+q]?'on':''}">${PG[q]}</b>`).join('');
+  $('#inv').innerHTML=S.inv.map(id=>`<button class="slot${S.sel===id?' sel':''}" data-item="${id}" aria-label="${ITEMS[id].n}" title="${ITEMS[id].n}"><svg viewBox="0 0 60 60">${ITEMS[id].i}</svg></button>`).join('')+Array.from({length:Math.max(0,5-S.inv.length)},()=>'<span class="slot"></span>').join('');
+  save();
+}
+
+// ---------- notebook ----------
+function notebook(){
+  const N=S.notes,sec=[];
+  const add=(lv,list)=>{const l=list.filter(x=>x[0]);if(l.length)sec.push(`<div class="lvh">${lv}</div>`+l.map(([,t,b])=>`<div class="note"><h3>${t}</h3>${b}</div>`).join(''))};
+  add('山門・碑廊',[[N.rec,'陸行舟的信','<p>永樂中隨鄭公使西洋，至南天竺古里，得達摩祖師鐵缽；問禪師「此心何所寄」，師曰「將心來」。其引藏碑廊石匣，以救主之僧數、賜田之頃數啟之。</p>'],[N.stele,'〈皇唐嵩岳少林寺碑〉','<p>武德四年，志操、惠瑒、曇宗等十三僧助秦王；太宗賜地四十頃、水碾一具；開元十一年立碑。</p>'],[N.chest,'碑廊的石匣','<p>四個石輪，每個 0 到 9。</p>']]);
+  add('練武場',[[N.pu,'拳譜殘頁','<p>小洪拳起手四式：童子拜佛、猛虎出洞、白鶴亮翅、金雞獨立。依次擺定木人。</p>'],[N.board,'招式圖','<p>六個招式的樣子：'+POSE.join('、')+'。</p>'],[N.dummy,'四座木人樁','<p>點木人換姿勢，擺好再踩踏板。</p>']]);
+  add('千佛殿',[[N.tong,'竹筒裡的紙條','<p>祖師曰「將心來，與汝安」，慧可答曰何語？依其所答，撥立雪亭之念珠。</p>'],[N.lu,'《景德傳燈錄》','<p>達摩為南天竺香至王第三子；面壁少林；神光立雪，易名慧可；「我心未寧」—「將心來，與汝安」—「覓心了不可得」；偈「一花開五葉」；衣缽傳慧可、僧璨、道信、弘忍、慧能，另有神秀行化北方。</p>']]);
+  add('塔林',[[N.tu,'塔林圖','<p>取本朝（明）以前之四朝，由古至今，依次置其塔於石案。</p>'],[N.tw,'塔銘','<p>'+TOWER.map(w=>w.dy+' '+w.t+'層').join('、')+'</p>'],[N.altar,'石案','<p>五座小石塔模型，四個凹槽。</p>']]);
+  add('達摩面壁洞',[[N.wall,'洞壁上的刻字','<p>一花開五葉。自祖師以下，傳衣缽者五人，依次按之。</p>']]);
+  modal('尋寶手記',sec.join('')||'<p>還沒有記下任何線索。</p>');
+}
+$('#bNote').onclick=()=>{sfx.paper();notebook()};
+const bSnd=$('#bSnd');
+const sndUI=()=>{bSnd.textContent=SND.on?'🔊 音效':'🔇 靜音';bSnd.setAttribute('aria-pressed',String(SND.on))};
+bSnd.onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('tomb-sound',SND.on?'1':'0')}catch(e){}if(SND.on){ambStart();sfx.click()}else{ambStop();try{ac&&ac.suspend()}catch(e){}}sndUI()};
+sndUI();
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(SND.on&&!amb)ambStart()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!ac)return;try{document.hidden?ac.suspend():SND.on&&ac.resume()}catch(e){}});
+
+// ---------- hints ----------
+function showHint(){
+  const L=LV[S.lv],st=L.stage(),[name,hs]=L.hints[st],k=`${S.lv}-${st}-`;
+  const body=hs.filter(Boolean).map((t,i)=>{const key=k+i;if(S.hints[key])return`<div class="hint"><b>提示${i?'二':'一'}</b>　${t}</div>`;if(i===0||S.hints[k+(i-1)])return`<div class="row"><button data-act="hint" data-k="${key}">翻開提示${i?'二':'一'}</button></div>`;return''}).join('');
+  modal('📻 菱兒的提示',`<div class="ling"><img src="img/ling-radio.jpg" alt="深夜的博物館研究室，菱兒坐在檯燈下，拿著無線電說話，桌上攤著地圖、放大鏡和古籍"><div class="say"><div class="onair"><i></i>研究室連線中</div><div>「棟哥，聽得到嗎？我是菱兒。你現在卡在<b>${name}</b>這裡吧？別急，我一點一點告訴你。」</div></div></div>${body}<p class="small">提示不扣分，但通關時會顯示用了幾次。</p>`);
+}
+$('#bHint').onclick=()=>{if(S.f.won)return say('你已經找到寶藏了。');sfx.radio();showHint()};
+$('#bNext').onclick=()=>levelDone();
+$('#bReset').onclick=()=>modal('重新開始？','<p>所有關卡的進度、道具和筆記都會清除。</p><div class="row"><button class="main" data-act="reset">確定重新開始</button></div>');
+
+// ---------- flow ----------
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+setInterval(()=>{if(S.f['intro'+S.lv]&&!S.f.won&&!document.hidden){S.t++;if(S.t%5===0)save()}$('#clock').textContent=fmt(S.t)},1000);
+const rank=()=>{const n=Object.keys(S.hints).length;return n===0?'傳奇尋寶人':n<=3?'老練的尋寶人':n<=8?'默契十足的搭檔':'還好有菱兒'};
+function levelDone(){
+  const n=S.lv,nx=LV[n+1];
+  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['碑廊的石匣開了','木人樁的暗格開了','念珠裡掉出了紙卷','石案退開了'][n]}</p></div><p>${['唐碑記著十三位僧人救秦王、賜地四十頃，石輪轉成 1340。石匣裡是一冊《景德傳燈錄》抄本。','照小洪拳的起手四式擺木人：童子拜佛、猛虎出洞、白鶴亮翅、金雞獨立。木人底座裡是一只竹筒。','慧可回答達摩：「覓心了不可得。」念珠裡掉出一張塔林圖。','明朝以前的四朝，由古至今：唐一層、宋三層、金七層、元五層。石案底下是一根鐵鉤。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
+}
+function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let cv=document.getElementById('fx');if(!cv){cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv)}
+ const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,g=cv.getContext('2d'),d=devicePixelRatio,cols=['#ffd77a','#d8452c','#f0b632','#3fa66a','#3a78c8'];
+ const P=Array.from({length:160},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14*d,vy:(-10-Math.random()*12)*d,r:(3+Math.random()*5)*d,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[i%cols.length],coin:i%3===0}));
+ let t=0;(function f(){t++;g.clearRect(0,0,W,H);for(const p of P){p.vy+=.35*d;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=Math.max(0,1-t/260);g.fillStyle=p.coin?'#f0c050':p.c;
+  if(p.coin){g.scale(Math.abs(Math.cos(p.a*2))+.15,1);g.beginPath();g.arc(0,0,p.r*1.3,0,7);g.fill();g.strokeStyle='#8a5a14';g.lineWidth=d;g.stroke()}else g.fillRect(-p.r,-p.r/3,p.r*2,p.r/1.5);g.restore()}
+  if(t<260)requestAnimationFrame(f);else cv.remove()})();
+ setTimeout(()=>{if(S.f.won&&document.getElementById('modal').classList.contains('on'))sfx.cheer()},500)}
+function ending(){
+  modal('🎉 恭喜破關！',`<div class="victory"><img src="img/ending.jpg" alt="傍晚的達摩洞裡，陽光從天然的岩石洞口照進來，洞外是松樹和山谷的薄霧，棟哥戴著毛帽單膝跪在岩縫旁，雙手捧著一只深色的古老鐵缽"><div class="vt">寶藏到手！<small>第十五集・少室禪蹤・破關</small></div></div>
+  <p>薄石板後面，是一個小小的石龕。裡面墊著一塊褪色的袈裟布，放著一只<b>鐵缽</b>。</p><p>缽不大，剛好捧在掌心。黑褐色的老鐵上，缽口刻著一圈古印度文字，摸起來已經被磨得很平滑。缽裡空空的，什麼也沒有。</p><p>缽底下壓著一張發黃的紙條：</p><p class="hint">「此心何所寄？缽空心自安。」——陸行舟</p><p>紙條旁邊，是一塊白玉牌，刻著一個「何」字。無線電裡，菱兒輕輕地說：「第十五塊了。『此心何所寄』的『何』。陸行舟找了半輩子的答案，原來就像慧可說的——心找不到，所以也不用安了。」</p>
+  ${YLY.endBlock(15)}
+  <div class="stat"><div><b>${fmt(S.t)}</b>通關時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div><div><b><span class="medal">🏅 ${rank()}</span></b>評價</div></div>
+  <p class="small">隱藏彩蛋：${S.egg?'已發現 ✓':'未發現（它藏在某一關的某個角落）'}</p><div class="row"><button data-act="reset">重新挑戰</button></div>`);
+  celebrate();
+}
+function intro(){const L=LV[S.lv];if(S.f['intro'+S.lv])return;const[t,b,btn]=L.intro;modal(t,`${b}<div class="row"><button class="main" data-act="start">${btn}</button></div>`)}
+
+function start(data){
+  S=data&&data.v===1&&data.inv?data:load();
+  const d=fresh();for(const k in d)if(S[k]==null)S[k]=d[k];
+  window.claude?.hot?.snapshot?.(()=>S);
+  render();
+  if(S.f.won)ending();else if(S.f['done'+S.lv])levelDone();else intro();
+  $('#clock').textContent=fmt(S.t);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+
+}
+</script>
+</body>
+</html>

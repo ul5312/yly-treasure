@@ -17,9 +17,10 @@ const EPS={
   11:{name:'千年長安',ch:'長',key:'changan-v1'},
   12:{name:'雲海奇松',ch:'山',key:'pine-v1'},
   13:{name:'日光聖城',ch:'故',key:'lhasa-v1'},
-  14:{name:'錦官城外',ch:'策',key:'jinguan-v1'}
+  14:{name:'錦官城外',ch:'策',key:'jinguan-v1'},
+  15:{name:'少室禪蹤',ch:'何',key:'shaolin-v1'}
 };
-const LAST=14; // 已開放的最後一集
+const LAST=15; // 已開放的最後一集
 function get(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}}
 function put(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function tablet(ch,size){
