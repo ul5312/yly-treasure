@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>完結篇・岳來岳愛你尋寶隊</title>
+<script src="../series.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1020;--ink:#efe8d8;--mute:#a8b2c4;--amber:#e3a83c;--line:#2c3a54}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100svh;background:radial-gradient(90% 60% at 72% 8%,#2a3e66 0%,#121c34 45%,var(--bg) 100%) fixed;color:var(--ink);font:18px/1.9 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 18px 60px}
+h1,h2{font-family:"Noto Serif TC",serif;font-weight:900;line-height:1.3;margin:18px 0 10px;text-align:center;text-wrap:balance}
+h1{font-size:30px}h2{font-size:25px}p{margin:0 0 .9em}.c{text-align:center}.mute{color:var(--mute);font-size:15px}
+button,.b{font:700 17px "Noto Sans TC",system-ui,sans-serif;min-height:48px;padding:8px 20px;border-radius:10px;border:1px solid #4a5c80;background:#1a2742;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--amber);border-color:var(--amber);color:#1a1206}
+button:focus-visible,.b:focus-visible,input:focus-visible{outline:3px solid #fff0b0;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.home{min-height:40px;border-radius:999px;border-color:var(--amber);color:#f3c45e;background:none;font-size:15px}
+.poem{display:grid;gap:10px;margin:18px auto;max-width:400px}.poem div{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.t{aspect-ratio:5/7;border-radius:8px;display:grid;place-items:center;font:900 clamp(24px,8vw,38px) "Noto Serif TC",serif;border:1px dashed #40506e;color:#40506e;background:#0e1628;transition:background .8s,color .8s,box-shadow .8s;text-decoration:none}
+.t.on{border:1px solid #9aa58c;color:#46563c;background:linear-gradient(135deg,#fbf8ee,#e4e6d3 55%,#bfc8b0);box-shadow:0 0 22px rgba(226,236,200,.4)}
+.paper{background:#e9ddba;color:#33240f;border-radius:6px;padding:20px 20px 12px;font-family:"Noto Serif TC",serif;font-weight:600;font-size:19px;line-height:2;box-shadow:0 8px 30px #0008}
+.slide img,.moon img{display:block;width:100%;border-radius:12px}.slide{position:relative}
+.cap{padding:10px 4px 0;text-align:center;min-height:128px}.cap b{display:block;font:900 23px/1.5 "Noto Serif TC",serif;color:#f3cf7e}
+.bar{height:5px;border-radius:9px;background:#22304c;overflow:hidden}.bar i{display:block;height:100%;background:var(--amber)}
+input{font:18px "Noto Sans TC",sans-serif;width:100%;max-width:320px;min-height:48px;padding:6px 12px;border-radius:8px;border:1px solid #4a5c80;background:#0e1628;color:var(--ink);text-align:center}
+#cert{display:block;width:100%;max-width:460px;margin:14px auto;border-radius:8px}
+.fin{font:900 34px "Noto Serif TC",serif;letter-spacing:.2em;text-align:center;margin:18px 0 4px;color:#f8efcf}
+.miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.miss .b{font-size:15px;padding:6px}
+@media(prefers-reduced-motion:reduce){.t{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="b home" href="../index.html">← 回尋寶隊首頁</a>
+<div id="app" aria-live="polite"></div>
+</main>
+<script>
+{
+const D=[[1, "中國・青銅時代古墓", "周教授：「我找了一輩子，才找到第一塊。你們做到了。」"], [2, "南洋・鬼哭礁古商船", "菱兒：「那只羅盤，一直指著回家的方向。」"], [3, "西域・沙月國神廟", "菱兒：「燈還亮著，沙月國就還在。」"], [4, "雪嶺・雪聲寺", "棟哥：「雪山上那一聲磬，我到現在還聽得見。」"], [5, "江南・蘇州半舫園", "棟哥：「那幅山水，看一眼，心就靜了。」"], [6, "南京・龍江寶船廠", "菱兒：「海再大，船總要回家。」"], [7, "雲南・沙溪古鎮", "棟哥：「老馬認得路，我認得茶香。」"], [8, "山西・平遙古城", "棟哥：「那麼大一錠金子，我可是一塊都沒拿！」"], [9, "福建・永定土樓", "菱兒：「住久了，他鄉也是故鄉。」"], [10, "江西・景德鎮御窯廠", "菱兒：「那種藍，是從海的另一頭來的。」"], [11, "陝西・西安", "棟哥：「鐘聲一響，整座長安都醒了。」"], [12, "安徽・徽州宏村、黃山", "棟哥：「雲海上的日出，拍照拍不出來。」"], [13, "西藏・拉薩", "阿旺師傅：「扎西德勒！有空再來喝酥油茶。」"], [14, "四川・成都", "菱兒：「木牛走了六百年，還是走回丞相身邊。」"], [15, "河南・嵩山少林寺", "延法師：「缽是空的，心也就輕了。」"], [16, "甘肅・嘉峪關", "小魏：「等的人回來了，杯子也成雙了。」"], [17, "山東・曲阜", "小顏：「檔案上寫好了：此書，已還。」"], [18, "福建・泉州", "小渡：「塔上的燈，我們家會一直點下去。」"], [19, "湖北・武當山", "阿岩：「我把阿石的名字，教給了我的徒弟。」"], [20, "北京・紫禁城", "小梁：「梁師傅的名字，以後每個人都會知道。」"]];
+const Y=window.YLY,app=document.getElementById('app'),$=s=>app.querySelector(s);
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+// 舊進度：已破關但還沒記到收藏冊的，補記一次
+for(const n in Y.EPS){const s=rd(Y.EPS[n].key);if(!Y.got()[n]&&s&&s.f&&s.f.won)Y.collect(+n)}
+const got=Y.got(),miss=D.filter(d=>!got[d[0]]).map(d=>d[0]);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const poem=on=>{const has={};for(const n in Y.EPS)if(got[n])has[Y.EPS[n].ch]=1;let h='<div class="poem">';for(let l=0;l<4;l++){h+='<div>';for(let i=0;i<5;i++){const c=Y.POEM[l*5+i];h+=`<span class="t${on&&has[c]?' on':''}">${has[c]?c:'？'}</span>`}h+='</div>'}return h+'</div>'};
+let tm=0;const show=h=>{clearTimeout(tm);app.innerHTML=h;scrollTo(0,0)};
+function locked(){show(`<h1>還差 ${miss.length} 塊玉牌</h1><p class="c">集滿二十塊，就能把整首詩拼起來，看到陸行舟的最後一封信。</p>${poem(1)}<h2>還沒找到的玉牌</h2><div class="miss">${miss.map(n=>`<a class="b" href="../ep${n}/index.html">第${Y.NUM[n-1]}集・${Y.EPS[n].name}</a>`).join('')}</div><p class="mute" style="margin-top:16px">進度存在每個瀏覽器裡。如果你是在別的手機或電腦破關的，可以到首頁的「備份／還原進度」把它搬過來。</p>`)}
+function s1(){show(`<h1>二十塊玉牌</h1><p class="c">六百年前，陸行舟把一首詩拆成二十個字，藏在他走過的地方。<br>現在，它們又在一起了。</p>${poem(0)}<div class="row"><button class="pri" id="go">把玉牌放在一起</button></div>`);
+ $('#go').onclick=e=>{e.target.disabled=true;e.target.style.visibility='hidden';const t=[...app.querySelectorAll('.t')];let k=0;const f=()=>{if(!t[0].isConnected)return;if(k<20){t[k++].classList.add('on');tm=setTimeout(f,calm?30:k%5?260:700)}else{const b=e.target;b.textContent='翻到玉牌背面';b.disabled=false;b.style.visibility='';b.onclick=s2;b.focus({preventScroll:true})}};f()}}
+function s2(){show(`<h1>陸行舟的最後一封信</h1><p class="c mute">二十塊玉牌的背面，拼起來是一封信。</p><div class="paper"><p>後來的人：</p><p>你能讀到這封信，就是已經走完我走過的路了。</p><p>我一輩子替朝廷記事。寫了好多船、好多寶物，上官卻要我刪掉那些人的名字。我想了很久：一個人的名字，要放在哪裡，才不會不見？</p><p>光寫在冊子裡，還不夠。冊子沒有人讀，名字還是會睡著。所以我把冊子藏在角樓，把找到它的路，拆成二十個字。每一站，都要有人親自走到，親自聽一個人的故事，才能拿到一個字。</p><p>你記得的那些人，就是我寫不進書裡的人。</p><p>我問了一輩子「此心何所寄」。現在我知道了：寄在你願意記得的人身上。</p><p>月亮還是同一個月亮。謝謝你，走了這麼遠。</p><p style="text-align:right">陸行舟</p></div><div class="row"><button class="pri" id="go">回頭看看走過的路</button></div>`);$('#go').onclick=()=>s3(0)}
+let play=!calm;
+function s3(k){const[n,pl,q]=D[k];show(`<h2>走過的路</h2><div class="slide"><img src="../ep${n}/img/ending.jpg" alt="第${Y.NUM[n-1]}集《${Y.EPS[n].name}》的破關照"></div><div class="cap"><b>第${Y.NUM[n-1]}集・${Y.EPS[n].name}　「${Y.EPS[n].ch}」</b><span class="mute">${pl}</span><br>${q}</div><div class="bar"><i style="width:${(k+1)*5}%"></i></div><div class="row"><button id="pv" ${k?'':'disabled'}>上一張</button><button id="pl">${play?'暫停':'自動播放'}</button><button id="nx" class="pri">${k<19?'下一張':'看最後一張圖'}</button></div>${k<19?'<div class="row"><button id="sk" class="home">跳到最後</button></div>':''}`);
+ const nx=()=>k<19?s3(k+1):s4();if(k<19)new Image().src=`../ep${D[k+1][0]}/img/ending.jpg`;
+ $('#pv').onclick=()=>s3(k-1);$('#nx').onclick=nx;$('#pl').onclick=()=>{play=!play;s3(k)};if($('#sk'))$('#sk').onclick=s4;if(play&&k<19)tm=setTimeout(nx,5000)}
+function s4(){show(`<div class="moon"><img src="img/moon.jpg" alt="上下兩個畫面。上面：棟哥站在紫禁城的城牆上，抬頭看月亮。下面：菱兒站在研究室的窗邊，拿著無線電，看著同一個月亮"></div><p style="margin-top:16px">歡呼聲慢慢安靜下來。棟哥靠在城牆邊，拿起無線電：「菱兒，妳那邊看得到月亮嗎？」</p><p>隔著好遠好遠的路，研究室的窗戶「呀」的一聲推開了。</p><p>「看到了。」菱兒說，「好圓。」</p><p>「我這邊也是。」</p><p>兩個人都沒有再說話。六百年前的那個人，看的也是這一個月亮。</p><p>過了好久，無線電才又響起來：「棟哥，下次，換我跟你一起去。」</p><div class="fin">第一季・完</div><p class="c mute">岳來岳愛你尋寶隊　全二十集</p><div class="row"><button class="pri" id="go">領取完成證書</button></div>`);$('#go').onclick=s5}
+function s5(){let nm='';try{nm=localStorage.getItem('yly-name')||''}catch(e){}
+ show(`<h1>名冊的最後一行</h1><p>陸行舟的名冊，最後一行是空白的，旁邊寫著：<b>「尋得此冊之人」</b>。</p><p class="c"><label for="nm">寫上你的名字</label><br><input id="nm" maxlength="12" autocomplete="off" placeholder="可以不寫"></p><p class="c mute">名字只會存在這台裝置裡，不會傳出去。</p><div class="row"><button class="pri" id="mk">製作證書</button></div><div id="out" hidden><img id="cert" alt="尋寶完成證書"><p class="c">手機：<b>長按圖片</b>，選「儲存影像」。</p><div class="row"><a class="b" id="dl" download="尋寶完成證書.png">下載圖片</a></div></div><div class="row"><button id="ag">重看完結篇</button><a class="b" href="../index.html">回首頁</a></div>`);
+ $('#nm').value=nm;$('#ag').onclick=s1;$('#mk').onclick=async()=>{const v=$('#nm').value.trim();try{localStorage.setItem('yly-name',v)}catch(e){}const u=await cert(v);$('#cert').src=u;$('#cert').alt='尋寶完成證書'+(v?'，'+v:'');$('#dl').href=u;$('#out').hidden=false;$('#out').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}}
+async function cert(v){const W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='"Noto Serif TC","Songti TC",serif';
+ try{await Promise.race([Promise.all([document.fonts.load('900 60px "Noto Serif TC"',Y.POEM+'尋寶完成證書'+v),document.fonts.load('600 40px "Noto Serif TC"','岳來岳愛你隊第一季二十集全部集滿行舟名冊尋得此之人年月日'+v)]),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#f6ecd0');g.addColorStop(1,'#dcc896');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#fffbe8';x.globalAlpha=.75;x.beginPath();x.arc(W-170,176,86,0,7);x.fill();x.globalAlpha=1;
+ x.strokeStyle='#7a4a1c';x.lineWidth=10;x.strokeRect(36,36,W-72,H-72);x.lineWidth=3;x.strokeRect(56,56,W-112,H-112);
+ const T=(s,a,b,z,w,col='#33200c')=>{x.font=w+' '+z+'px '+F;x.fillStyle=col;x.textAlign='center';x.fillText(s,a,b)};
+ T('岳來岳愛你尋寶隊',W/2,150,42,600,'#7a4a1c');T('尋寶完成證書',W/2,250,92,900);
+ for(let l=0;l<4;l++)for(let i=0;i<5;i++){const a=W/2+(1.5-l)*160,b=340+i*132;x.fillStyle='#eef0de';x.strokeStyle='#8a9878';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(a-46,b,92,120,12):x.rect(a-46,b,92,120);x.fill();x.stroke();T(Y.POEM[l*5+i],a,b+81,60,900,'#46563c')}
+ T('尋得此冊之人',W/2,1090,38,600,'#7a4a1c');let z=84;x.font='900 '+z+'px '+F;while(z>36&&x.measureText(v).width>W-240){z-=4;x.font='900 '+z+'px '+F}T(v||' ',W/2,1192,z,900);x.strokeStyle='#7a4a1c';x.lineWidth=3;x.beginPath();x.moveTo(230,1216);x.lineTo(W-230,1216);x.stroke();
+ const d=new Date(Math.max(...Object.values(Y.got()).filter(q=>typeof q==='number'&&q>1e12),0)||Date.now());T('第一季二十集・玉牌全部集滿',W/2,1284,38,600);T(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,W/2,1346,34,600,'#7a4a1c');
+ x.fillStyle='#b02a20';x.fillRect(W-226,1244,110,110);T('行',W-144,1290,42,900,'#fbeed8');T('舟',W-144,1340,42,900,'#fbeed8');T('之',W-198,1290,42,900,'#fbeed8');T('印',W-198,1340,42,900,'#fbeed8');
+ return c.toDataURL('image/png')}
+miss.length?locked():s1();
+}
+</script>
+</body>
+</html>

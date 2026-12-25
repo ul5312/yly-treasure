@@ -22,9 +22,10 @@ const EPS={
   16:{name:'大漠孤煙',ch:'還',key:'gobi-v1'},
   17:{name:'萬仞宮牆',ch:'乘',key:'qufu-v1'},
   18:{name:'刺桐風信',ch:'去',key:'citong-v1'},
-  19:{name:'武當問道',ch:'所',key:'wudang-v1'}
+  19:{name:'武當問道',ch:'所',key:'wudang-v1'},
+  20:{name:'紫禁明月',ch:'此',key:'zijin-v1'}
 };
-const LAST=19; // 已開放的最後一集
+const LAST=20; // 已開放的最後一集
 function get(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}}
 function put(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function tablet(ch,size){
@@ -40,7 +41,7 @@ const YLY={POEM,EPS,LAST,NUM,tablet,
   endBlock(ep){
     YLY.collect(ep);
     const e=EPS[ep],n=POEM.indexOf(e.ch)+1,nx=EPS[ep+1];
-    const next=nx?`<a class="yly-btn pri" href="../ep${ep+1}/index.html">▶ 前往第${NUM[ep]}集・${nx.name}</a>`:`<a class="yly-btn pri" href="../index.html#episodes">▶ 回到首頁（第${NUM[ep]}集籌備中）</a>`;
+    const next=nx?`<a class="yly-btn pri" href="../ep${ep+1}/index.html">▶ 前往第${NUM[ep]}集・${nx.name}</a>`:`<a class="yly-btn pri" href="../finale/index.html">▶ ${YLY.count()>=20?'把二十塊玉牌放在一起':'完結篇：還差 '+(20-YLY.count())+' 塊玉牌'}</a>`;
     return `<div class="yly-tab">${tablet(e.ch,54)}<div><b>得到玉牌「${e.ch}」</b><span>陸行舟的詩，第 ${n} 個字。已收集 ${YLY.count()} / 20 塊。</span></div></div>
     <div class="yly-row">${next}<a class="yly-btn" href="../index.html#book">玉牌收藏冊</a></div>`;
   }
