@@ -20,9 +20,10 @@ const EPS={
   14:{name:'錦官城外',ch:'策',key:'jinguan-v1'},
   15:{name:'少室禪蹤',ch:'何',key:'shaolin-v1'},
   16:{name:'大漠孤煙',ch:'還',key:'gobi-v1'},
-  17:{name:'萬仞宮牆',ch:'乘',key:'qufu-v1'}
+  17:{name:'萬仞宮牆',ch:'乘',key:'qufu-v1'},
+  18:{name:'刺桐風信',ch:'去',key:'citong-v1'}
 };
-const LAST=17; // 已開放的最後一集
+const LAST=18; // 已開放的最後一集
 function get(){try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}}
 function put(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function tablet(ch,size){

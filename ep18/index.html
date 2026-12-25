@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-ep="18">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>刺桐風信</title>
+<script src="../series.js"></script>
+<meta name="claude:search" content="岳來岳愛你尋寶隊第十八集。一款點擊式解謎尋寶遊戲：來到福建泉州，從開元寺東西塔出發，走過清淨寺旁的老街、九日山和洛陽橋，最後來到石湖碼頭的六勝塔，查出陸行舟替守燈人辦了什麼事，找到「去」字玉牌。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1218;--ink:#eaf0f0;--dim:#a4b4bc;--stone:#14242e;--line:#34586a;--carve:#e6c878;--fire:#f08a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;max-width:1100px;margin:0 auto;padding:18px 16px 10px}
+h1{font:900 clamp(28px,5vw,42px)/1.05 "Noto Serif TC",serif;margin:0}
+h1 small{display:block;font:600 16px/1.4 "Noto Serif TC",serif;color:var(--fire);margin-top:6px}
+#prog{color:var(--dim);font-variant-numeric:tabular-nums;display:flex;gap:14px;align-items:center}
+#prog i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--carve);margin-left:3px;vertical-align:-2px;opacity:.35}
+#prog i.on{opacity:1}
+main{max-width:1100px;margin:0 auto;padding:0 16px 28px}
+#wrap{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;touch-action:manipulation}
+#scene{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.hot{cursor:pointer}
+#msg{min-height:3.2em;margin:12px 0 10px;padding:10px 14px;background:var(--stone);border-left:3px solid var(--fire);border-radius:6px}
+#bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#inv{display:flex;flex-wrap:wrap;gap:8px}
+.slot{width:60px;height:60px;border-radius:10px;border:1px solid var(--line);background:#101e28;display:grid;place-items:center;padding:6px;color:var(--carve)}
+button.slot{cursor:pointer}
+.slot.sel{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset;background:#1e4456}
+.slot svg{width:100%;height:100%}
+#tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 16px/1 "Noto Sans TC",sans-serif;color:var(--ink);background:#1e5a72;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:#28708c}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.hot:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+button.main{background:var(--fire);color:#1a1004;border-color:var(--fire);font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(10,5,2,.84);display:none;place-items:center;padding:16px;z-index:9}
+#modal.on{display:grid}
+#mbox{width:min(600px,100%);max-height:92vh;max-height:calc(100dvh - 32px);overflow:auto;background:#12202a;border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;position:relative}
+#mbox h2{font:900 24px/1.2 "Noto Serif TC",serif;margin:0 40px 12px 0}
+#mclose{position:absolute;top:10px;right:10px;width:44px;padding:0}
+.view{background:#1a303c;border-radius:10px;display:block;width:100%;height:auto;color:var(--carve)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row.c{justify-content:center}
+.note{border-top:1px solid var(--line);padding:12px 0}
+.note h3{margin:0 0 6px;font:600 17px/1.3 "Noto Serif TC",serif;color:var(--carve)}
+.note p{margin:4px 0}
+.lvh{font:900 19px/1.3 "Noto Serif TC",serif;color:var(--fire);margin:18px 0 4px}
+.paper{background:#e8d8b0;color:#3a2410;border-radius:6px;padding:14px 16px;font-family:"Noto Serif TC",serif;line-height:1.9}
+.paper h4{margin:0 0 4px;text-align:center;font-size:17px}
+.hint{background:#08121a;border-radius:8px;padding:10px 12px;margin:8px 0}
+.stat{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0}
+.stat b{display:block;font:900 30px/1.1 "Noto Serif TC",serif;color:var(--fire)}
+.small{font-size:14px;color:var(--dim)}
+.hrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;font-size:15px;margin:6px 0}
+.hrs b{font-size:18px}
+.dialbox{display:grid;justify-items:center;gap:10px}
+.dialbox svg{width:min(320px,100%);height:auto}
+.ctl{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.ctl b{font:900 24px/1 "Noto Serif TC",serif;color:var(--carve);min-width:5em;text-align:center}
+.grid svg{width:100%;height:auto;max-width:460px;display:block;margin:auto;background:#1c130c;border-radius:10px}
+.jugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin:10px 0}
+.jugs svg{width:100%;max-width:120px;height:auto}
+.jugs b{display:block;font:900 20px/1.3 "Noto Serif TC",serif;color:var(--carve)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts button{font-size:15px;padding:0 8px;min-height:44px}
+.slide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:min(330px,100%);margin:10px auto;background:#140d08;padding:3px;border-radius:8px}
+.slide button{padding:0;border-radius:2px;min-height:0;aspect-ratio:1;background:#140d08;border:0;overflow:hidden}
+.slide button.blank{background:#0b0704;cursor:default}
+.slide button.tip{outline:4px solid var(--fire);outline-offset:-4px;box-shadow:0 0 18px var(--fire);position:relative;z-index:1}
+.slide svg{width:100%;height:100%;display:block}
+.lampv svg{width:min(300px,100%);height:auto;display:block;margin:auto}
+.gl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.gl button{width:56px;height:56px;padding:6px}
+.gl button.sel{border-color:var(--fire);box-shadow:0 0 0 2px var(--fire) inset}
+.gl svg{width:100%;height:100%}
+.ling{margin:0 0 10px}
+.ling img{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;margin:0 auto;border-radius:10px;border:1px solid var(--line)}
+.ling .say{background:#08121a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative;margin-top:12px}
+.ling .say:before{content:"";position:absolute;left:46%;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--line)}
+.onair{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fire);margin-bottom:4px}
+.onair i{width:8px;height:8px;border-radius:50%;background:var(--fire);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.victory{position:relative;margin:-4px 0 12px;border-radius:12px;overflow:hidden;border:2px solid #e0b04f;box-shadow:0 0 0 4px rgba(224,176,79,.18),0 0 40px rgba(255,190,80,.35)}
+.victory img{display:block;width:100%;height:auto}
+.victory .vt{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 12px;text-align:center;background:linear-gradient(180deg,transparent,rgba(10,6,2,.88));font:900 clamp(26px,6vw,40px)/1.15 "Noto Serif TC",serif;color:#ffd77a;text-shadow:0 2px 0 #6b4210,0 0 18px rgba(255,200,90,.7);letter-spacing:.08em}
+.victory .vt small{display:block;font:700 13px/1.6 "Noto Sans TC",sans-serif;color:#f3e3c0;letter-spacing:.2em;text-shadow:none;margin-top:4px}
+.victory:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.35) 50%,transparent 60%);transform:translateX(-120%);animation:shine 2.6s .6s ease-out 2}
+@keyframes shine{to{transform:translateX(120%)}}
+.medal{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:linear-gradient(#f6d27a,#c8902c);color:#2a1804;font:900 18px/1.3 "Noto Serif TC",serif;box-shadow:0 2px 0 #7a5010}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+.beam{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.7}}
+#frags b{display:inline-block;min-width:22px;text-align:center;font:700 18px/1 "Noto Serif TC",serif;color:var(--carve);opacity:.3}
+#frags b.on{opacity:1}
+button.tip{background:var(--fire);color:#1a1004;box-shadow:0 0 16px var(--fire)}
+ul.rules{margin:6px 0;padding-left:20px;line-height:1.6}
+.pick{display:grid;gap:6px;margin:6px auto;max-width:360px}
+.pick button{min-height:54px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.2;position:relative}
+.pick button.on{background:#a87a28;color:#1a1004}
+.pick button.tip{background:var(--fire)}
+.pick svg{width:36px;height:36px}
+.pick .sw{display:block;width:24px;height:24px;border-radius:12px;border:2px solid #2a1810}
+.pick .bo{font-family:"Noto Serif Tibetan",Kailasa,"Microsoft Himalaya",serif;font-size:24px;line-height:1.4}
+.pick i{position:absolute;right:3px;top:1px;font-style:normal;font-size:12px;font-weight:700;color:#fff6d0}
+.weave{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:250px;margin:8px auto}
+.weave button{aspect-ratio:1;min-height:44px;padding:0;background:#a82a22;border:2px solid #4a0e08}
+.weave button.on{background:#e8b830}
+.weave button.tip{box-shadow:0 0 0 4px var(--fire),0 0 16px var(--fire)}
+.wheels{display:flex;justify-content:center;gap:14px;margin:10px 0}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wheel b{display:block;width:64px;height:64px;line-height:64px;text-align:center;font:700 36px/64px "Noto Serif TC",serif;background:#c8b870;color:#2a2008;border:3px solid #5a6a2a;border-radius:10px}
+.wheel button{min-width:64px;min-height:44px}
+.pick.slots button{min-height:66px}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:340px;margin:8px auto}
+.twin>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#6a4420;border-radius:10px;padding:8px}
+.twin b{grid-column:1/-1;text-align:center;color:#ffe8b0}
+.twin span,.twin button{display:block;padding:2px;min-width:0;min-height:44px;height:44px;background:none;border:2px solid transparent;border-radius:6px}
+.twin svg{width:100%;height:100%;display:block}.twin button{background:#8a5c30}.twin button.tip{border-color:#fff0b0;background:var(--fire)}
+.tag2{font:700 20px "Noto Serif TC",serif;color:var(--carve)}
+.wheel b.tag2{width:auto;height:auto;line-height:1.3;background:none;border:0;font:700 20px "Noto Serif TC",serif;color:var(--carve)}
+.chips{display:grid;grid-template-columns:repeat(3,16px);grid-auto-rows:16px;gap:3px;height:56px;width:72px;align-content:end;justify-content:center;background:#a8782c;border-radius:0 0 36px 36px;padding:4px 0 8px;box-sizing:border-box}
+.chips i{background:#f0dcb0;border:1px solid #4a2c0c;border-radius:3px}
+.pm{display:flex;gap:4px}.pm button{min-width:44px;min-height:44px;padding:0;font-size:20px}
+.stele{display:flex;flex-direction:column;align-items:center;background:#c8c0ac;color:#2a241a;border-radius:20px 20px 4px 4px;padding:12px 6px 8px;font:16px "Noto Serif TC",serif;width:56px}
+.stele .small{color:#5a5040;margin:0}.stele b{writing-mode:vertical-rl;font-size:22px;letter-spacing:2px;height:78px;display:flex;align-items:center}
+.flags{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.flags button{display:flex;flex-direction:column;align-items:center;padding:4px 0;min-width:0;font-size:14px}.flags svg{width:100%;max-width:70px}
+.flags button.tip{background:var(--fire);color:#1a1004}
+.wheel b.dial{width:auto;min-width:72px;height:52px;line-height:46px;font:700 22px/46px "Noto Serif TC",serif;padding:0 4px}
+.hold{display:grid;grid-template-columns:repeat(5,48px);grid-auto-rows:48px;gap:2px;justify-content:center;margin:8px auto;background:#5a3a1c;padding:8px;border-radius:4px 4px 40px 40px;width:max-content}
+.hold button{min-width:0;min-height:0;padding:0;border-radius:4px;border:1px solid #2e1c0c;background:#2a1c10;font:700 18px "Noto Serif TC",serif;color:#fff}
+.hold button.tip{background:var(--fire)!important}
+.cargo{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.cargo button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:3px 0;font-size:14px}
+.cargo svg{width:46px;height:46px}.cargo button.cur{outline:3px solid #fff0b0;outline-offset:-3px}.cargo button.tip{background:var(--fire);color:#1a1004}.cargo button:disabled{opacity:.3}
+.pick button.cur{outline:3px solid #f0e0b0;outline-offset:-3px}
+.pick.doors{gap:4px;max-width:420px}
+.pick.doors button{min-height:46px;font:700 18px "Noto Serif TC",serif}
+.pick.doors button.used{opacity:.45}
+.pz{display:flex;flex-direction:column;align-items:center;font-size:13px;background:#3a2a1e;border-radius:8px;padding:4px}
+.wheel button.dm{min-width:64px;min-height:70px;padding:2px;background:#d8c8a0}
+.wheel button.dm.tip{background:var(--fire)}
+.wheel button.dm svg{width:58px!important;height:58px!important}
+.wheel .small{margin:0}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:340px;margin:8px auto}
+.twin>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#6a4420;border-radius:10px;padding:8px}
+.twin b{grid-column:1/-1;text-align:center;color:#ffe8b0}
+.twin span,.twin button{display:block;padding:2px;min-width:0;min-height:44px;height:44px;background:none;border:2px solid transparent;border-radius:6px}
+.twin svg{width:100%;height:100%;display:block}.twin button{background:#8a5c30}.twin button.tip{border-color:#fff0b0;background:var(--fire)}
+.tag2{font:700 20px "Noto Serif TC",serif;color:var(--carve)}
+.wheel b.tag2{width:auto;height:auto;line-height:1.3;background:none;border:0;font:700 20px "Noto Serif TC",serif;color:var(--carve)}
+.chips{display:grid;grid-template-columns:repeat(3,16px);grid-auto-rows:16px;gap:3px;height:56px;width:72px;align-content:end;justify-content:center;background:#a8782c;border-radius:0 0 36px 36px;padding:4px 0 8px;box-sizing:border-box}
+.chips i{background:#f0dcb0;border:1px solid #4a2c0c;border-radius:3px}
+.pm{display:flex;gap:4px}.pm button{min-width:44px;min-height:44px;padding:0;font-size:20px}
+.stele{display:flex;flex-direction:column;align-items:center;background:#c8c0ac;color:#2a241a;border-radius:20px 20px 4px 4px;padding:12px 6px 8px;font:16px "Noto Serif TC",serif;width:56px}
+.stele .small{color:#5a5040;margin:0}.stele b{writing-mode:vertical-rl;font-size:22px;letter-spacing:2px;height:78px;display:flex;align-items:center}
+.flags{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.flags button{display:flex;flex-direction:column;align-items:center;padding:4px 0;min-width:0;font-size:14px}.flags svg{width:100%;max-width:70px}
+.flags button.tip{background:var(--fire);color:#1a1004}
+.wheel b.dial{width:auto;min-width:72px;height:52px;line-height:46px;font:700 22px/46px "Noto Serif TC",serif;padding:0 4px}
+.hold{display:grid;grid-template-columns:repeat(5,48px);grid-auto-rows:48px;gap:2px;justify-content:center;margin:8px auto;background:#5a3a1c;padding:8px;border-radius:4px 4px 40px 40px;width:max-content}
+.hold button{min-width:0;min-height:0;padding:0;border-radius:4px;border:1px solid #2e1c0c;background:#2a1c10;font:700 18px "Noto Serif TC",serif;color:#fff}
+.hold button.tip{background:var(--fire)!important}
+.cargo{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.cargo button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:3px 0;font-size:14px}
+.cargo svg{width:46px;height:46px}.cargo button.cur{outline:3px solid #fff0b0;outline-offset:-3px}.cargo button.tip{background:var(--fire);color:#1a1004}.cargo button:disabled{opacity:.3}
+.pick button.cur{outline:3px solid #fff0b0;outline-offset:-3px}
+.pick button:disabled{opacity:.4}
+.lad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.lad>div{display:flex;flex-direction:column;gap:5px;background:#1a303c;border-radius:10px;padding:8px;text-align:center}
+.lad span{font-size:14px}.lad button{min-height:42px;padding:4px 6px}.lad button:disabled{opacity:.35}
+.cw{display:grid;grid-template-columns:repeat(5,42px);grid-auto-rows:42px;gap:2px;justify-content:center;margin:8px auto}
+.cw span,.cw button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;width:42px;height:42px;padding:0;font:700 23px "Noto Serif TC",serif;border-radius:5px}
+.cw span{background:#b8b09c;color:#2a241a}.cw button{background:#33291c;color:#ffe6a0;border:2px dashed #c8a860}
+.cw button.cur{border:3px solid #fff0b0}.cw button.tip{background:var(--fire);color:#1a1004}
+.shift{display:grid;grid-template-columns:repeat(5,52px);grid-auto-rows:52px;gap:4px;justify-content:center;margin:8px auto}
+.shift span{display:flex;align-items:center;justify-content:center;font:700 28px "Noto Serif TC",serif;background:#c8bca0;color:#2a241a;border:2px solid #4a4230;border-radius:5px}
+.shift .seal{background:#b83224;color:#fff0dc}
+.shift button{min-width:0;min-height:0;padding:0;font-size:18px}
+.pipes{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:min(272px,100%);margin:0 auto;border:4px solid #3a2c1a}
+.pipes button{padding:0;min-height:0;aspect-ratio:1;border:0;border-radius:0;background:#a89070;position:relative}
+.pipes button svg{display:block;width:100%;height:100%}
+.pipes button.tip{box-shadow:inset 0 0 0 5px #ff8a10;z-index:1}.pipes button.tip svg{opacity:.75}
+.pcap{display:grid;grid-template-columns:repeat(4,1fr);width:min(272px,100%);margin:3px auto;text-align:center;font-size:14px;font-weight:700;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.onair i,.beam{animation:none}.victory:after{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>刺桐風信<small id="sub">第一關 · 開元寺東西塔</small></h1>
+  <span id="prog"><span id="frags"></span><span id="clock">00:00</span></span>
+</header>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs id="gdefs">
+    <linearGradient id="gBr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6bf74"/><stop offset="1" stop-color="#8a5f28"/></linearGradient>
+  </defs>
+</svg>
+
+<div id="wrap">
+<svg id="scene" viewBox="0 0 1000 560" role="img" aria-label="刺桐風信場景">
+  <defs>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a9ad0"/><stop offset=".5" stop-color="#bcd6e4"/><stop offset="1" stop-color="#f0dcb4"/></linearGradient><linearGradient id="gDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a52"/><stop offset=".45" stop-color="#e08a5a"/><stop offset="1" stop-color="#5a7a8a"/></linearGradient>
+    <radialGradient id="gGlow"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffd080" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g id="world"></g>
+</svg>
+</div>
+
+<div id="msg" aria-live="polite">點擊畫面中的東西來調查。</div>
+<div id="bar">
+  <div id="inv" aria-label="背包"></div>
+  <div id="tools">
+    <button id="bNote">尋寶手記</button>
+    <button id="bHint">📻 呼叫菱兒</button>
+    <button id="bNext" class="main" hidden>▶ 下一關</button>
+    <button id="bReset">重新開始</button>
+    <button id="bSnd" aria-pressed="true">🔊 音效</button>
+  </div>
+</div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true"><div id="mbox"><button id="mclose" aria-label="關閉">✕</button><div id="mbody"></div></div></div>
+
+<script>
+{
+const KEY='citong-v1';
+const $=s=>document.querySelector(s);
+const CN='一二三四五六七八九十';
+const PG='壹貳參肆';
+// L1: lamp stand with two little pagodas; 5 storeys x 3 windows. The west one mirrors and inverts the east one
+const EAST=[1,0,0, 1,1,0, 0,1,0, 0,1,1, 1,0,1];
+const S1_OK=EAST.map((_,k)=>1-EAST[(k/3|0)*3+2-k%3]);
+// L2: customs duty, tokens in three trays
+const GOODS=['乳香','沉香','胡椒'];
+const S2_OK=[4,3,2];
+// L3: five wind flags; the tail points away from the wind
+const DIR=['東北','東南','西南','西北'];
+const STONE=['十一月','四月','十二月','十月','五月'];
+const S3_OK=[2,0,2,2,0];
+// L4: tides on the eleventh day: day-time high, day-time low, pier
+const SHI='子丑寅卯辰巳午未申酉戌亥';
+const S4_OK=[4,7,5]; // 辰, 未, sixth pier
+// final: load the hold, 5 columns x 4 rows. ballast, porcelain, frankincense, agarwood, pepper
+const PCS=[{n:'壓艙石',s:[[0,0],[0,1],[0,2],[0,3]],c:'#8a8a84'},{n:'瓷器',s:[[0,0],[1,0],[2,0],[2,1]],c:'#4a8ab8'},{n:'乳香',s:[[0,1],[1,1],[2,0],[2,1]],c:'#e8c860'},{n:'沉香',s:[[0,0],[0,1],[1,1],[1,2]],c:'#8a5a34'},{n:'胡椒',s:[[0,0],[0,1],[1,0],[1,1]],c:'#5a9a50'}];
+const srt=a=>a.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+const turn=(s,n)=>{let r=s.map(x=>x.slice());while(n--){r=r.map(([a,b])=>[b,-a]);const m=Math.min(...r.map(x=>x[1]));r=r.map(([a,b])=>[a,b-m])}return srt(r)};
+const cells=(p,t,r,c)=>turn(PCS[p].s,t).map(([a,b])=>[r+a,c+b]);
+const inside=cs=>cs.every(([a,b])=>a>=0&&a<4&&b>=0&&b<5);
+const ruleOK=(p,cs)=>p===0?cs.every(x=>x[0]===3):p===1?cs.some(x=>x[0]===3):cs.every(x=>x[0]<3);
+// placements: h[p]=[turns,row,col] or null
+const gridOf=h=>{const g=Array(20).fill(-1);h.forEach((x,p)=>x&&cells(p,...x).forEach(([a,b])=>g[a*5+b]=p));return g};
+const solveHold=h=>{const g=gridOf(h);for(let p=0;p<5;p++)if(h[p]&&!ruleOK(p,cells(p,...h[p])))return null;const r=h.slice();
+  const go=p=>{if(p===5)return true;if(h[p])return go(p+1);for(let t=0;t<4;t++)for(let a=0;a<4;a++)for(let b=0;b<5;b++){const cs=cells(p,t,a,b);if(!inside(cs)||!ruleOK(p,cs)||cs.some(([y,x])=>g[y*5+x]>=0))continue;cs.forEach(([y,x])=>g[y*5+x]=p);r[p]=[t,a,b];if(go(p+1))return true;cs.forEach(([y,x])=>g[y*5+x]=-1);r[p]=null}return false};
+  return go(0)?r:null};
+const fresh=()=>({v:1,lv:0,inv:['rec'],sel:null,f:{},notes:{},hints:{},t:0,s1:Array(15).fill(0),s2:[0,0,0],s3:[1,1,1,1,1],s4:[0,0,0],h:[null,null,null,null,null],pt:[1,0,0,0,0],p:0,egg:0});
+let S,stepTip=null;
+
+// ---------- items ----------
+const pap=(x='')=>`<rect x="12" y="8" width="36" height="46" rx="2" fill="#e8dcb8" stroke="#5a4520" stroke-width="2"/><path d="M40,14 v34 M32,14 v34 M24,14 v28" stroke="#5a4520" stroke-width="2"/>${x}`;
+const ITEMS={
+  rec:{n:'風信箋',d:'小渡家裡傳下來的信，是陸行舟寫的。點擊可以看。',i:pap('<rect x="16" y="40" width="8" height="8" fill="#c8302a"/>')},
+  fan:{n:'《諸蕃志》抄頁',d:'陸行舟抄的幾行《諸蕃志》。點擊可以看。',i:'<rect x="12" y="8" width="36" height="46" rx="2" fill="#2e5a6a" stroke="#122832" stroke-width="2"/><rect x="30" y="14" width="10" height="30" fill="#f0e6cc"/><path d="M12,16 h-3 M12,28 h-3 M12,40 h-3" stroke="#e8e0c0" stroke-width="2"/>'},
+  pai:{n:'三塊船牌',d:'三塊小木牌，寫著三艘外國船載來的貨。點擊可以看。',i:[8,24,40].map(x=>`<rect x="${x}" y="16" width="13" height="36" rx="2" fill="#c89a54" stroke="#4a2c10" stroke-width="2"/><path d="M${x+6},22 v22" stroke="#4a2c10" stroke-width="3" stroke-dasharray="6 3"/>`).join('')},
+  qi:{n:'五面小旗',d:'五面紅色的小旗子，尾巴長長的，一有風就飄起來。',i:[8,18,28,38,48].map(x=>`<path d="M${x},54 V12" stroke="#4a2c10" stroke-width="2.5"/><path d="M${x},12 l9,4 -9,5Z" fill="#d83a2a"/>`).join('')},
+  tie:{n:'祈風帖',d:'跟小旗放在一起的舊帖子。點擊可以看。',i:pap()},
+  chao:{n:'潮信歌',d:'一張抄著歌訣的舊紙，說的是漲潮和退潮。點擊可以看。',i:pap('<path d="M14,48 q6,-7 12,0 q6,7 12,0 q5,-5 8,-2" stroke="#2a7a9a" stroke-width="4" fill="none"/>')},
+  key:{n:'銅鑰匙',d:'一把長長的舊銅鑰匙，匙柄刻著一座小塔。',i:'<circle cx="18" cy="18" r="10" fill="none" stroke="#b87a34" stroke-width="6"/><path d="M25,25 L50,50 M42,42 l7,-7 M47,47 l6,-6" stroke="#b87a34" stroke-width="6" stroke-linecap="round"/>'},
+  gui:{n:'裝船規矩',d:'一張舊紙，寫著船艙裡的貨要怎麼放。點擊可以看。',i:pap()}
+};
+// ---------- state ----------
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const say=t=>{$('#msg').textContent=t};
+const give=id=>{if(!S.inv.includes(id))S.inv.push(id)};
+const take=id=>{S.inv=S.inv.filter(x=>x!==id);if(S.sel===id)S.sel=null};
+const has=id=>S.inv.includes(id);
+const note=id=>{S.notes[id]=1};
+const reveal=(id,ms)=>setTimeout(()=>{if(!$('#modal').classList.contains('on')){LV[S.lv].on[id]?.();render()}},ms);
+
+// ---------- sound ----------
+const SND={on:(()=>{try{return localStorage.getItem('tomb-sound')!=='0'}catch(e){return true}})()};
+let ac,master,nbuf,amb=null;
+function actx(){if(!SND.on)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);const n=ac.sampleRate*2;nbuf=ac.createBuffer(1,n,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function env(g,t,a,d,v){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f=660,d=.18,type='triangle',v=.12,when=0,slide=0){const c=actx();if(!c)return;try{const t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);env(g,t,.005,d,v);o.connect(g).connect(master);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function noise(d=.2,{type='bandpass',f=1000,f2=0,q=1,v=.1,a=.005,when=0}={}){const c=actx();if(!c)return;try{const t=c.currentTime+when,s=c.createBufferSource(),bq=c.createBiquadFilter(),g=c.createGain();s.buffer=nbuf;s.loop=true;bq.type=type;bq.frequency.setValueAtTime(f,t);if(f2)bq.frequency.exponentialRampToValueAtTime(f2,t+a+d);bq.Q.value=q;env(g,t,a,d,v);s.connect(bq).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+a+d+.05)}catch(e){}}
+const sfx={
+  click:()=>tone(900,.04,'square',.025),
+  pick:()=>{noise(.12,{f:2500,q:.8,v:.06});tone(520,.09,'triangle',.08,.02);tone(780,.14,'triangle',.08,.1)},
+  paper:()=>{for(let i=0;i<3;i++)noise(.08,{f:2600+i*800,q:.7,v:.08,when:i*.07})},
+  creak:()=>{tone(180,.6,'sawtooth',.03,0,120);noise(.6,{f:400,q:6,v:.06,a:.1})},
+  stone:()=>{noise(.5,{type:'lowpass',f:500,f2:200,q:2,v:.35,a:.03});tone(80,.4,'sine',.15)},
+  wood:()=>{noise(.12,{type:'lowpass',f:900,q:4,v:.35});tone(210,.12,'triangle',.12)},
+  turn:()=>{noise(.12,{type:'lowpass',f:1200,q:3,v:.2});tone(260,.06,'triangle',.06)},
+  bead:()=>{noise(.03,{type:'highpass',f:3000,v:.25});tone(1500,.04,'triangle',.05)},
+  hang:()=>{noise(.1,{type:'lowpass',f:900,q:4,v:.3});tone(320,.1,'triangle',.1)},
+  bell:()=>{tone(110,3.2,'sine',.22);tone(220.5,2.6,'sine',.09);tone(331,2,'sine',.05);tone(523,1.2,'sine',.03);noise(.08,{type:'lowpass',f:400,v:.2})},
+  drum:()=>{tone(70,.5,'sine',.35,0,45);noise(.25,{type:'lowpass',f:220,q:1,v:.45})},
+  clap:()=>[0,.18].forEach(w=>{noise(.05,{type:'bandpass',f:1400,q:3,v:.35,when:w});tone(900,.06,'triangle',.08,w)}),
+  rub:()=>{for(let i=0;i<4;i++)noise(.09,{type:'lowpass',f:700,q:1,v:.18,when:i*.11})},
+  clink:()=>{tone(2400,.18,'sine',.05);tone(3600,.12,'sine',.03,.02);noise(.03,{type:'highpass',f:5000,v:.12})},
+  pour:()=>{noise(.7,{f:900,q:1.5,v:.12,a:.08,f2:500})},
+  crackle:()=>{noise(.5,{type:'lowpass',f:700,q:1,v:.25,a:.05});for(let i=0;i<7;i++)noise(.02,{type:'highpass',f:2500,v:.3,when:Math.random()*.5})},
+  splash:()=>{noise(.5,{type:'lowpass',f:1600,q:.8,v:.18,a:.03});for(let i=0;i<5;i++)tone(900+Math.random()*900,.06,'sine',.02,.05+i*.07)},
+  hook:()=>{tone(1800,.08,'triangle',.05);noise(.25,{type:'lowpass',f:600,q:2,v:.25,when:.06})},
+  spin:()=>{noise(.6,{type:'bandpass',f:700,q:2,v:.12,a:.08});tone(1760,1.1,'sine',.035,.35);tone(2640,.7,'sine',.015,.35)},
+  flutter:()=>{for(let i=0;i<6;i++)noise(.07,{f:1600+i*120,q:1,v:.09,when:i*.08})},
+  staff:()=>{noise(.25,{type:'bandpass',f:500,q:1,v:.25,a:.05,f2:1400})},
+  camel:()=>{tone(150,.5,'sawtooth',.05,0,95);noise(.4,{type:'lowpass',f:500,q:2,v:.12,a:.08})},
+  thunder:()=>{noise(.12,{type:'highpass',f:1800,v:.2});noise(2.4,{type:'lowpass',f:180,q:1,v:.5,a:.1,when:.15});tone(46,2,'sine',.2,.15)},
+  muyu:()=>{noise(.04,{type:'bandpass',f:700,q:4,v:.3});tone(420,.08,'triangle',.12)},
+    loom:()=>{noise(.08,{type:'lowpass',f:900,q:3,v:.3});tone(200,.08,'triangle',.08);noise(.06,{type:'lowpass',f:700,q:3,v:.25,when:.2});tone(170,.06,'triangle',.06,.2)},
+  tea:()=>{noise(1,{f:1200,q:1.2,v:.1,a:.1,f2:700});tone(2400,.12,'sine',.02,1.05)},
+  gong:()=>{tone(220,1.6,'sine',.12);tone(330,1.2,'sine',.05);noise(.1,{type:'bandpass',f:1500,q:2,v:.2})},
+    flame:()=>{noise(.4,{type:'lowpass',f:500,q:1,v:.2,a:.05});tone(320,.2,'sine',.03,.05,520)},
+  chirp:()=>[0,.09,.18,.6,.69,.78].forEach(w=>tone(4200,.05,'square',.012,w)),
+  tweet:()=>[0,.12,.24,.5,.62].forEach(w=>tone(3200+Math.random()*900,.07,'sine',.03,w,2400)),
+  coin:()=>[2600,3300,2900].forEach((f,i)=>tone(f,.25,'sine',.04,i*.08)),
+  knock:()=>{[0,.22].forEach(w=>{noise(.06,{type:'lowpass',f:700,v:.4,when:w});tone(160,.08,'sine',.12,w)})},
+  rumble:(d=1.6)=>{noise(d,{type:'lowpass',f:160,q:1,v:.5,a:.15});tone(48,d,'sine',.25)},
+  unlock:()=>{noise(.04,{type:'highpass',f:2500,v:.3});tone(700,.08,'square',.04,.05);tone(1050,.18,'triangle',.08,.14)},
+  nope:()=>{tone(220,.12,'triangle',.06);tone(165,.18,'triangle',.06,.1)},
+  radio:()=>{noise(.45,{f:1600,q:.6,v:.12,a:.01});for(let i=0;i<6;i++)noise(.02,{type:'highpass',f:4000,v:.15,when:Math.random()*.4});tone(1000,.06,'sine',.05,.47)},
+  steps:()=>{for(let i=0;i<3;i++)noise(.1,{type:'lowpass',f:1200,v:.2,when:i*.3})},
+  glint:()=>[1568,2093,2637].forEach((f,i)=>tone(f,.35,'sine',.05,i*.06)),
+  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>{tone(f,.9,'triangle',.09,i*.14);tone(f*2,.5,'sine',.02,i*.14)});[2093,2637,3136].forEach((f,i)=>tone(f,.6,'sine',.03,.8+i*.1))},
+  cheer:()=>{[[392,0],[392,.16],[392,.32],[523,.5],[659,.9],[784,1.1],[1047,1.4]].forEach(([f,w],i)=>{tone(f,i>5?1.6:.3,'square',.035,w);tone(f/2,i>5?1.6:.3,'triangle',.06,w)});[1047,1319,1568].forEach(f=>tone(f,1.8,'sine',.03,1.4));for(let i=0;i<14;i++)tone(2200+Math.random()*2200,.08,'sine',.02,1.5+Math.random()*1.4)}
+};
+const chime=()=>{tone(523,.3);tone(784,.45,'triangle',.12,.14)};
+// ambience: soft wind and birds; waves by the sea
+function ambStart(){const c=actx();if(!c||amb)return;try{const g=c.createGain();g.gain.value=.0001;g.connect(master);const s=c.createBufferSource();s.buffer=nbuf;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=300;bp.Q.value=.6;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.04;lg.gain.value=120;lfo.connect(lg).connect(bp.frequency);s.connect(bp).connect(g);s.start();lfo.start();g.gain.exponentialRampToValueAtTime(.018,c.currentTime+2);amb={g,s,lfo,next:c.currentTime+4,clap:c.currentTime+14,timer:setInterval(ambTick,150)}}catch(e){}}
+function ambTick(){if(!amb||!ac||ac.state!=='running'||!S)return;const t=ac.currentTime;
+  if(S.lv>=3){if(t>amb.next){amb.next=t+(S.lv===3&&!S.f.c4?4:7);noise(3,{type:'lowpass',f:S.lv===3&&!S.f.c4?700:420,q:.7,v:S.lv===3&&!S.f.c4?.09:.04,a:1.2})}return}
+  if(t>amb.next){amb.next=t+5+Math.random()*8;const f=2700+Math.random()*900;[0,.13,.26].forEach(w=>tone(f+Math.random()*300,.06,'sine',.008,w))}}
+function ambStop(){if(!amb)return;clearInterval(amb.timer);try{amb.s.stop();amb.lfo.stop();amb.g.disconnect()}catch(e){}amb=null}
+
+// ---------- modal ----------
+function modal(title,html){$('#mbody').innerHTML=`<h2>${title}</h2>${html}`;$('#modal').classList.add('on');$('#mclose').focus()}
+function closeM(){$('#modal').classList.remove('on');render()}
+$('#mclose').onclick=closeM;
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on'))closeM()});
+const curM=()=>$('#modal').classList.contains('on')?$('#mbody h2').textContent:'';
+
+// ---------- scenery helpers ----------
+const T=(x,y,t,fs=16,col='#e8d090',ls=4)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Noto Serif TC,serif" font-size="${fs}" fill="${col}" letter-spacing="${ls}">${t}</text>`;
+const lantern=(x,y,r=80)=>`<g pointer-events="none"><path d="M${x},${y-30} v12" stroke="#2a1810" stroke-width="3"/><rect x="${x-13}" y="${y-18}" width="26" height="32" rx="10" fill="#d8402a" stroke="#5a1008" stroke-width="2"/><path d="M${x-13},${y-8} h26 M${x-13},${y+4} h26" stroke="#8a2010" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gGlow)"/></g>`;
+const paperLines=(x,y,w,n,c='#5a4520')=>Array.from({length:n},(_,j)=>`<path d="M${x+w-8-j*9},${y+6} v${26+j%2*6}" stroke="${c}" stroke-width="2" opacity=".7"/>`).join('');
+const lampC=(x,y,c,glow=0)=>`<g pointer-events="none"><path d="M${x},${y-30} v12" stroke="#2a1810" stroke-width="3"/><rect x="${x-15}" y="${y-18}" width="30" height="36" rx="12" fill="${c}" stroke="#3a2010" stroke-width="2"/><path d="M${x-15},${y-7} h30 M${x-15},${y+7} h30" stroke="#3a2010" stroke-width="1.2" opacity=".5"/><rect x="${x-6}" y="${y+18}" width="12" height="6" fill="#3a2010"/><path d="M${x-2},${y+24} v10 M${x+2},${y+24} v10" stroke="#c03020" stroke-width="2"/>${glow?`<circle cx="${x}" cy="${y}" r="70" fill="url(#gGlow)"/>`:''}</g>`;
+const VT=(x,y,s,fs=22,col='#e8c070',gap=1.15)=>[...s].map((c,k)=>`<text x="${x}" y="${y+k*fs*gap}" text-anchor="middle" font-family="Noto Serif TC,serif" font-size="${fs}" fill="${col}">${c}</text>`).join('');
+// ---------- scenery: granite pagodas, red-brick houses, sea ----------
+const roof=(x,y,w,c='#b8542e')=>`<g pointer-events="none"><path d="M${x-30},${y-8} q34,2 46,-34 h${w-32} q12,36 46,34 l-8,10 h${-w-44}Z" fill="${c}" stroke="#4a1c0c" stroke-width="3"/>${Array.from({length:Math.floor((w-30)/16)},(_,k)=>`<path d="M${x+20+k*16},${y-40} v36" stroke="#7a3016" stroke-width="2"/>`).join('')}</g>`;
+const pagoda=(x,y,s,c='#b8a88c')=>`<g transform="translate(${x},${y}) scale(${s})" pointer-events="none">${[0,1,2,3,4].map(k=>{const w=74-k*8,t=-46-k*46;return`<rect x="${-w/2}" y="${t}" width="${w}" height="46" fill="${c}" stroke="#4a4030" stroke-width="2"/><path d="M${-w/2-16},${t+4} q10,-2 16,-12 h${w} q6,10 16,12Z" fill="#8a7a60" stroke="#4a4030" stroke-width="2"/><path d="M-6,${t+42} v-20 q6,-9 12,0 v20Z" fill="#2e261a"/>`}).join('')}<path d="M0,-240 V-286 M-7,-250 h14 M-5,-262 h10" stroke="#4a4030" stroke-width="4"/></g>`;
+const sea=(y,h,c='#3a86a8')=>`<rect y="${y}" width="1000" height="${h}" fill="${c}" pointer-events="none"/><g pointer-events="none" stroke="#a8dcec" stroke-width="2.5" opacity=".6" fill="none">${Array.from({length:16},(_,k)=>`<path d="M${(k*173)%960},${y+10+(k*37)%Math.max(12,h-14)} q12,-6 24,0 q12,6 24,0"/>`).join('')}</g>`;
+const pave=(y,c,d)=>`<rect y="${y}" width="1000" height="${560-y}" fill="${c}"/><g pointer-events="none">${[.18,.42,.72].map(q=>`<path d="M0,${y+(560-y)*q} h1000" stroke="${d}" stroke-width="2"/>`).join('')}${Array.from({length:11},(_,k)=>`<path d="M${200+k*60},${y} L${-250+k*150},560" stroke="${d}" stroke-width="2"/>`).join('')}</g>`;
+// a young woman of Xunpu with a ring of flowers in her hair
+const girl=(x,y)=>`<g transform="translate(${x},${y})" pointer-events="none"><path d="M-15,0 l3,-50 h24 l3,50Z" fill="#2e3a5a"/><path d="M-22,-46 l5,-62 q17,-12 34,0 l5,62Z" fill="#3a8a8a" stroke="#1a3a3a" stroke-width="2"/><circle cx="0" cy="-126" r="17" fill="#e8bc90"/><circle cx="-6" cy="-124" r="2" fill="#241814"/><circle cx="6" cy="-124" r="2" fill="#241814"/><path d="M-5,-117 q5,4 10,0" stroke="#a83a2a" stroke-width="2" fill="none"/><path d="M-18,-122 q-2,-28 18,-26 q20,-2 18,26 q-6,-14 -18,-14 q-12,0 -18,14Z" fill="#241814"/>${Array.from({length:9},(_,k)=>`<circle cx="${Math.cos(Math.PI+k*Math.PI/8)*19}" cy="${-140+Math.sin(Math.PI+k*Math.PI/8)*12}" r="6" fill="${['#f04a5a','#fff0f0','#f8c030'][k%3]}"/>`).join('')}</g>`;
+const tung=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})" pointer-events="none"><path d="M-9,0 q6,-70 -2,-120 h14 q-4,60 6,120Z" fill="#6a5a44"/><path d="M0,-80 l-36,-44 M2,-90 l36,-42" stroke="#6a5a44" stroke-width="9"/>${[[-40,-130],[38,-138],[0,-156],[-18,-116],[20,-112]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="32" ry="20" fill="#4a7a3a"/>`).join('')}${[[-52,-146],[-20,-168],[12,-176],[44,-160],[58,-138],[-34,-120],[24,-126]].map(([a,b])=>`<path d="M${a},${b} l-5,-15 5,4 5,-4Z" fill="#e02a24" stroke="#e02a24" stroke-width="4"/>`).join('')}</g>`;
+// ---------- level views ----------
+const P=t=>`<p style="font-size:19px;line-height:1.9;margin:4px 0">${t}</p>`;
+const NOTE=t=>`<p class="small" style="color:#a0b0b8">註：${t}</p>`;
+const LU='<p class="small" style="text-align:right;margin:0;color:#6a5030">——陸行舟</p>';
+const BG=t=>`<b style="font:700 24px 'Noto Serif TC',serif">${t}</b>`;
+const row=(n,clr,clrT,ok,okT)=>`<div class="row c">${clr?`<button data-act="${clr}" class="${stepTip===clr?'tip':''}">${clrT}</button>`:''}<button data-act="${ok}" class="main ${stepTip===ok?'tip':''}">${okT}</button><button data-act="h${n}">📻 菱兒一步一步教</button></div>`;
+function recView(){note('rec');save();modal('風信箋',`<div class="paper" style="font-size:16px">${P('永樂十五年，余隨船西去，泊於<b>刺桐</b>。')}${P('守塔林翁託余一事。<b>去時受託，歸時復命</b>，今事已畢，物藏塔下。')}${P('欲尋之，先至開元寺，點廊下<b>雙塔燈架</b>：')}${P('<b>東塔亮處，西塔須暗；東塔暗處，西塔須亮。</b>')}${LU}</div><p class="small">菱兒：「刺桐就是泉州的古名，因為古時候城裡種滿了刺桐樹。風信，就是等風來的消息。」</p>${NOTE('鄭和在永樂十五年到過泉州，靈山聖墓有一塊石碑可以證明；陸行舟、林翁和這封信都是虛構的。')}`)}
+// L1
+function poolView(){note('pool');save();modal('水池邊的石刻',`<div class="paper">${P('兩塔相對，如人<b>照鏡</b>。')}${P('<b>東塔之左，乃西塔之右。</b>')}</div><p class="small">水池裡，兩座石塔的倒影輕輕晃動。</p>`)}
+const lamp=(v)=>`<svg viewBox="0 0 40 40"><path d="M8,38 V16 q12,-18 24,0 V38Z" fill="${v?'#ffd860':'#1c2428'}" stroke="${v?'#a86a10':'#5a6a70'}" stroke-width="3"/>${v?'<circle cx="20" cy="26" r="6" fill="#fff6d0"/>':''}</svg>`;
+function lampView(){note('lamp');save();
+ modal('廊下的雙塔燈架',`<p class="small" style="margin:0">木頭做的兩座小塔，各有五層，每層三扇小窗。東塔的燈是固定的；西塔的小窗，點一下會亮，再點一下會暗。排好了，再拉一拉燈架下的繩子。</p><div class="twin"><div><b>東塔</b>${EAST.map(v=>`<span>${lamp(v)}</span>`).join('')}</div><div><b>西塔</b>${S.s1.map((v,k)=>`<button data-act="k1" data-i="${k}" class="${stepTip==='k'+k?'tip':''}" aria-label="西塔第${CN[k/3|0]}排第${k%3+1}扇窗，${v?'亮':'暗'}">${lamp(v)}</button>`).join('')}</div></div>${row(1,'clr1','全部熄掉','press1','拉繩子')}`)}
+// L2
+function fanView(){note('fan');save();modal('《諸蕃志》抄頁',`<div class="paper" style="font-size:16px">${P('<b>乳香</b>，出<b>大食</b>。樹脂凝結如淚滴，色白。')}${P('<b>沉香</b>，以<b>真臘</b>所產為上。木入水而沉。')}${P('<b>胡椒</b>，出<b>闍婆</b>。採而曬乾，黑而多皺。')}${P('<b>珊瑚樹</b>，亦出大食。生於深海，初色白，出水見風，漸變為紅。')}</div><p class="small">菱兒：「大食是阿拉伯一帶，真臘在今天的柬埔寨，闍婆在印尼的爪哇。這本書是南宋的趙汝适在泉州管理海外貿易時寫的。」</p>${NOTE('根據《諸蕃志》卷下改寫，字句有簡化。')}`)}
+function paiView(){note('pai');save();modal('三塊船牌',`<div class="paper">${P('<b>大食船</b>，載香料四十箱。')}${P('<b>真臘船</b>，載香木三十箱。')}${P('<b>闍婆船</b>，載香料三十箱。')}</div><p class="small">木牌背面刻著一行小字：「照規矩，把該抽的稅放上秤盤。」</p>`)}
+function ruleView(){note('rule');save();modal('牆上的抽稅規矩',`<div class="paper">${P('番船到港，官府先抽其貨為稅。')}${P('<b>乳香、沉香為細貨，十箱抽一。</b>')}${P('<b>胡椒為粗貨，十五箱抽一。</b>')}</div><p class="small">小渡：「這是我阿公照老規矩抄的。」</p>${NOTE('元朝對進口貨抽稅，有「細貨十取一、粗貨十五取一」的做法；三種貨怎麼分類，是為了解謎簡化的。')}`)}
+function trayView(){note('tray');save();
+ modal('櫃台上的三個秤盤',`<p class="small" style="margin:0">三個小銅盤，前面各貼著一種貨名。每一個木籌代表一箱貨。按「＋」放一個，按「－」拿掉一個。放好了，再敲一下算盤。</p><div class="wheels" style="gap:8px">${S.s2.map((v,q)=>`<div class="wheel"><b class="tag2">${GOODS[q]}</b><div class="chips">${Array.from({length:v},()=>'<i></i>').join('')}</div><span class="small">${v} 籌</span><div class="pm"><button data-act="m2" data-i="${q}" class="${stepTip==='m'+q?'tip':''}" aria-label="${GOODS[q]}拿掉一籌">－</button><button data-act="a2" data-i="${q}" class="${stepTip==='a'+q?'tip':''}" aria-label="${GOODS[q]}放一籌">＋</button></div></div>`).join('')}</div>${row(2,'clr2','全部拿掉','press2','敲算盤')}`)}
+// L3
+function tieView(){note('tie');save();modal('祈風帖',`<div class="paper">${P('西山有五石，各刻祈風之月。')}${P('依石之序，立旗五面。')}${P('<b>風自何方來，旗尾便指向另一頭。</b>')}${P('旗旗皆順，石縫自開。')}${LU}</div>`)}
+function windView(){note('wind');save();modal('山腳下的說明牌',`<div class="paper" style="font-size:16px">${P('古時的帆船，要靠季風才能遠行。')}${P('<b>十月到十二月，吹東北風</b>，船往南洋去。')}${P('<b>四月到六月，吹西南風</b>，船從南洋回。')}</div><p class="small">菱兒：「宋朝的官員每年都到九日山祈求順風，再把日期刻在山壁上。留到今天的有十方，是非常珍貴的航海紀錄。」</p>`)}
+function shiView(){note('shi');save();modal('五塊小石碑',`<div class="wheels">${STONE.map((t,k)=>`<div class="stele"><span class="small">${CN[k]}</span><b>${t}</b><span>祈風</span></div>`).join('')}</div><p class="small">五塊小石碑立在山腳的草地上，從左到右排成一排，每塊前面都有一個旗座。</p>${NOTE('真正的祈風石刻在山壁上，請不要觸摸。這五塊小石碑是為了解謎設計的。')}`)}
+const flag=d=>{const a=[-45,45,135,-135][d];return`<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#dce8ec" stroke="#4a6a78" stroke-width="3"/><g transform="rotate(${a} 40 40)"><path d="M38,30 L74,40 L38,50 L46,40Z" fill="#d83a2a" stroke="#6a120a" stroke-width="2"/></g><circle cx="40" cy="40" r="6" fill="#4a2c10"/></svg>`};
+function flagView(){note('flag');save();
+ modal('山腳下的五個旗座',`<p class="small" style="margin:0">從上往下看：上面是北，下面是南，左邊是西，右邊是東。點一下旗子，會轉一個方向；紅色尖端是旗尾。都轉好了，再搖一搖風鈴。</p><div class="flags">${S.s3.map((v,q)=>`<button data-act="t3" data-i="${q}" class="${stepTip==='t'+q?'tip':''}" aria-label="第${q+1}面旗，旗尾指向${DIR[v]}"><span>第${CN[q]}面</span>${flag(v)}<span>${DIR[v]}</span></button>`).join('')}</div>${row(3,'','','press3','搖風鈴')}`)}
+// L4
+function chaoView(){note('chao');save();modal('潮信歌',`<div class="paper">${P('初一十五，<b>午時潮滿</b>。')}${P('<b>每過五日，遲兩個時辰。</b>')}${P('滿後<b>三個時辰</b>，潮水退乾。')}${P('小塔對處，橋墩有匣。<b>自石將軍起數之。</b>')}${LU}</div><p class="small">菱兒：「時辰的順序是：子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥。」</p>`)}
+function tideView(){note('tide');save();modal('橋頭的潮汐牌',`<div class="paper" style="font-size:16px">${P('海水<b>一天滿潮兩次，退乾兩次</b>。')}${P('兩次滿潮，相隔六個時辰；兩次乾潮，也相隔六個時辰。')}${P('卯時到申時為<b>白天</b>；酉時到寅時為夜裡。')}</div><p class="small">一位挖牡蠣的阿姨笑著說：「我們討海人，不看時鐘，看潮水。」</p>`)}
+function dayView(){note('day');save();modal('石將軍腳下的刻字',`<div class="paper">${P('本月<b>十一日</b>，工人趁<b>白天</b>乾潮，')}${P('下橋養蠔，以固橋墩。')}${P('開匣者，亦照此日。')}</div><p class="small">菱兒：「在橋墩上養牡蠣，讓牡蠣殼把石頭一塊一塊黏牢，這是洛陽橋最有名的發明，已經快一千年了！」</p>`)}
+function dialView(){note('dial');save();
+ modal('橋欄下的石轉盤',`<p class="small" style="margin:0">三個石轉盤，旁邊各刻著一行字。按上下箭頭轉動。轉好了，再推一下石栓。</p><div class="wheels">${[['白天滿潮',SHI[S.s4[0]]+'時'],['白天乾潮',SHI[S.s4[1]]+'時'],['小塔對著','第'+CN[S.s4[2]]+'墩']].map(([t,v],q)=>`<div class="wheel"><span class="small">${t}</span><button data-act="u4" data-i="${q}" class="${stepTip==='u'+q?'tip':''}" aria-label="${t}，往上轉">▲</button><b class="dial">${v}</b><button data-act="n4" data-i="${q}" class="${stepTip==='n'+q?'tip':''}" aria-label="${t}，往下轉">▼</button></div>`).join('')}</div>${row(4,'clr4','回到原位','press4','推石栓')}`)}
+// final
+function guiView(){note('gui');save();modal('裝船規矩',`<div class="paper">${P('<b>壓艙石</b>最重，平放在最底一層。')}${P('<b>瓷器</b>不怕水，也要碰到最底一層。')}${P('<b>乳香、沉香、胡椒</b>怕潮，不可碰到最底一層。')}${P('貨要裝滿，<b>不留一格空隙</b>，船才走得穩。')}${LU}</div><p class="small">菱兒：「泉州的海船會用壓艙的重物讓船更穩，再把船艙隔成一間一間，一間進水，別間還是乾的。」</p>`)}
+function planView(){note('plan');save();modal('石匣前的刻字',`<div class="paper">${P('此匣如船。')}${P('<b>五貨滿艙，順風自來。</b>')}</div><p class="small">字的旁邊，刻著一艘張滿帆的大海船。</p>`)}
+const pic=(p,t)=>{const s=turn(PCS[p].s,t);return`<svg viewBox="0 0 64 64">${s.map(([a,b])=>`<rect x="${2+b*15}" y="${2+a*15}" width="14" height="14" fill="${PCS[p].c}" stroke="#1a1410" stroke-width="1.5"/>`).join('')}</svg>`};
+function holdView(){note('hold');save();const g=gridOf(S.h);
+ modal('石匣裡的船艙',`<p class="small" style="margin:0">先點下面的貨，再點船艙的格子放進去。放進去的貨，點一下可以拿出來。裝好了，再拉一下船錨。</p><div class="hold">${g.map((p,k)=>`<button data-act="c5" data-i="${k}" style="${p<0?'':`background:${PCS[p].c}`}" class="${stepTip==='c'+k?'tip':''}" aria-label="第${(k/5|0)+1}層第${k%5+1}格${p<0?'，空的':'，'+PCS[p].n}">${p<0?'':PCS[p].n[0]}</button>`).join('')}</div><div class="cargo">${PCS.map((c,p)=>`<button data-act="p5" data-i="${p}" class="${S.p===p&&!S.h[p]?'cur':''}${stepTip==='p'+p?' tip':''}" ${S.h[p]?'disabled':''}>${pic(p,S.pt[p])}<span>${c.n}</span></button>`).join('')}</div><div class="row c"><button data-act="r5" class="${stepTip==='r5'?'tip':''}">↻ 轉一轉</button><button data-act="clr5" class="${stepTip==='clr5'?'tip':''}">全部拿出來</button><button data-act="press5" class="main ${stepTip==='press5'?'tip':''}">拉船錨</button><button data-act="h5">📻 菱兒一步一步教</button></div>`)}
+function finishLevel(){if(S.f['done'+S.lv])return levelDone();S.f['done'+S.lv]=1;sfx.pick();setTimeout(chime,150);render();levelDone()}
+const LV=[
+{name:'開元寺東西塔',
+ intro:['開元寺東西塔','<p class="small" style="margin-top:0">難易度 <span style="color:#e0b04f;letter-spacing:1px">★★★★</span><span style="color:#5a4a40;letter-spacing:1px">★</span>（滿分五顆星）</p><p>你是<b>棟哥</b>，岳來岳愛你尋寶隊的老尋寶人。</p><p>福建<b>泉州</b>，古時候叫做「刺桐城」，是全世界最熱鬧的大海港之一。開香料行的<b>小渡</b>，家裡世世代代替海邊的石塔點燈。祖先留下一封信，署名<b>陸行舟</b>，信上說：「今事已畢，物藏塔下。」他到底替小渡的祖先辦了什麼事？</p><p>你站在開元寺裡，兩座大石塔一東一西，立了七百多年。菱兒守在研究室，透過無線電跟你保持聯絡。</p><p class="small">操作：點擊畫面調查東西；點擊下方道具來選取，再點擊場景來使用它。信和紙條隨時可以點開來看。卡關時可以按「呼叫菱兒」。可以用「🔊 音效」按鈕開關聲音；關掉聲音也能過關。</p>','走進開元寺'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="url(#gSky)"/>
+  <g class="hot" data-id="west" tabindex="0" aria-label="西塔"><rect x="70" y="60" width="190" height="300" fill="transparent"/>${pagoda(165,352,1.02)}</g>
+  <g class="hot" data-id="east" tabindex="0" aria-label="東塔"><rect x="740" y="50" width="200" height="310" fill="transparent"/>${pagoda(840,352,1.08)}</g>
+  <g pointer-events="none">${roof(330,170,340)}<rect x="340" y="170" width="320" height="180" fill="#b84a34" stroke="#4a1008" stroke-width="3"/><rect x="450" y="200" width="100" height="150" fill="#4a1a10"/>${[360,420,565,625].map(x=>`<rect x="${x}" y="170" width="14" height="180" fill="#d8d0bc" stroke="#6a6250" stroke-width="2"/>`).join('')}</g>
+  ${pave(350,'#c0b49c','#a49880')}${tung(330,410,.95)}${tung(690,400,.85)}
+  <g class="hot" data-id="pool" tabindex="0" aria-label="水池和池邊的石刻"><rect x="80" y="400" width="250" height="140" fill="transparent"/><ellipse cx="200" cy="464" rx="112" ry="40" fill="#4a94ac" stroke="#7a7260" stroke-width="7"/><path d="M160,450 l8,44 h-16Z M236,450 l8,44 h-16Z" fill="#8a9a94" opacity=".7"/><path d="M262,490 h58 l5,40 h-68Z" fill="#d0c8b4" stroke="#4a4434" stroke-width="3"/><path d="M272,502 h38 M271,514 h42" stroke="#4a4434" stroke-width="3" stroke-dasharray="8 4"/></g>
+  <g class="hot" data-id="lamp" tabindex="0" aria-label="廊下的雙塔燈架"><rect x="430" y="370" width="150" height="160" fill="transparent"/><path d="M440,506 h130 v16 h-130Z" fill="#8a5a2c" stroke="#3a200c" stroke-width="3"/>${[468,542].map((x,q)=>`<path d="M${x-22},506 V396 l22,-20 22,20 V506Z" fill="#a8703a" stroke="#3a200c" stroke-width="3"/>${Array.from({length:15},(_,k)=>`<rect x="${x-17+(k%3)*12}" y="${402+(k/3|0)*20}" width="9" height="13" rx="3" fill="${(q?EAST:F.c1?S1_OK:S.s1)[k]?'#ffd860':'#241810'}"/>`).join('')}`).join('')}${T(469,519,'西',12,'#ffe8b0',0)}${T(543,519,'東',12,'#ffe8b0',0)}${F.c1?'<path d="M490,520 h32 v16 h-32Z" fill="#3a200c"/>':''}</g>
+  <g class="hot" data-id="du" tabindex="0" aria-label="委託人小渡"><rect x="640" y="360" width="90" height="180" fill="transparent"/>${girl(685,528)}</g>
+  <g class="hot" data-id="path" tabindex="0" aria-label="往老街的路"><rect x="790" y="440" width="200" height="110" fill="transparent"/><path d="M800,540 q90,-50 200,-52" stroke="#e4dcc0" stroke-width="38" fill="none"/>${T(902,522,'老街',18,'#2e2a18',4)}</g>`},
+ on:{
+  east(){say('東塔，又叫鎮國塔，將近五十公尺高，全部用石頭砌成。菱兒：「兩座石塔都是南宋蓋的，陸行舟來的時候，它們就已經站在這裡了。」')},
+  west(){sfx.glint();if(!S.egg){S.egg=1;save()}say('西塔，又叫仁壽塔。塔身上有一尊拿著大刀的猴子浮雕！菱兒：「那是『猴行者』，比《西遊記》這本書還要早三百年呢！」（發現隱藏彩蛋！）')},
+  du(){say('小渡頭上戴著一圈鮮花：「這叫簪花圍，是我們蟳埔阿嬤教我戴的。棟哥，我家替石塔點燈點了好多代，祖先到底託了陸行舟什麼事，我真的很想知道。」')},
+  pool(){sfx.splash();poolView()},
+  lamp(){if(S.f.c1)return say('兩座小塔的燈，一亮一暗，剛好配成一對。');sfx.wood();lampView()},
+  path(){if(S.f.c1)return finishLevel();say('這條路通往清淨寺旁邊的老街。陸行舟留在這裡的東西還沒找到，先別急著走。')}
+ },
+ use:{},
+ stage:()=>S.f.c1?3:!S.notes.rec?0:!S.notes.pool?1:2,
+ hints:[['風信箋',['小渡家傳的信，在你的背包裡。','點下方道具欄的第一個道具來看。']],
+  ['水池',['信上只說亮暗要相反。左右要怎麼對，院子裡還有線索。','點左下方的水池，看池邊的石刻。']],
+  ['雙塔燈架',['先把東塔的燈左右對調，像照鏡子一樣；再把亮的變暗，暗的變亮。','從最上面一層開始，一層一層做。第一層東塔是「亮暗暗」，照鏡子變成「暗暗亮」，再相反就是「亮亮暗」。也可以按「菱兒一步一步教」。']],
+  ['老街',['小抽屜裡有《諸蕃志》的抄頁和三塊船牌。','點右下方的路，前往老街。']]]
+},
+{name:'清淨寺和老街',
+ intro:['清淨寺和老街','<p>小渡帶你走進老街。紅磚牆、燕尾脊，空氣裡都是香料的味道。</p><p>街角立著一座高高的石門，那是<b>清淨寺</b>。一千多年前，阿拉伯商人來泉州做生意，就在這裡蓋了寺院。菱兒：「那是別人祈禱的地方，我們在外面看看就好，不要打擾。」</p><p>小渡家的香料行，就在石門的斜對面。</p>','走進香料行'],
+ draw(){const F=S.f;const jar=(x,c,t)=>`<path d="M${x-26},270 v-44 q0,-14 12,-16 h28 q12,2 12,16 v44Z" fill="#e8e4d4" stroke="#4a4030" stroke-width="3"/><path d="M${x-22},266 v-28 h44 v28Z" fill="${c}"/><rect x="${x-16}" y="202" width="32" height="10" fill="#8a5a2c" stroke="#3a200c" stroke-width="2"/>${T(x,292,t,15,'#fff0c8',1)}`;
+  return`<rect width="1000" height="560" fill="#b85a3e"/><g pointer-events="none">${Array.from({length:14},(_,j)=>`<path d="M0,${20+j*26} h1000" stroke="#9a4630" stroke-width="2"/>${Array.from({length:17},(_,k)=>`<path d="M${k*62+(j%2)*31},${20+j*26} v26" stroke="#9a4630" stroke-width="2"/>`).join('')}`).join('')}</g>
+  <g class="hot" data-id="mosque" tabindex="0" aria-label="窗外的清淨寺石門"><rect x="40" y="70" width="220" height="280" fill="#bcd6e4" stroke="#4a2414" stroke-width="10"/><rect x="45" y="300" width="210" height="45" fill="#c8bca0"/><path d="M80,330 V130 h140 V330Z" fill="#7a9a90" stroke="#2e443e" stroke-width="4"/><path d="M104,330 V214 q4,-46 46,-66 q42,20 46,66 V330Z" fill="#4e6a62" stroke="#2e443e" stroke-width="4"/><path d="M122,330 V226 q4,-30 28,-46 q24,16 28,46 V330Z" fill="#2a3a36"/>${Array.from({length:6},(_,k)=>`<rect x="${82+k*24}" y="116" width="14" height="16" fill="#7a9a90" stroke="#2e443e" stroke-width="2"/>`).join('')}</g>
+  <g class="hot" data-id="rule" tabindex="0" aria-label="牆上貼的規矩"><rect x="300" y="90" width="130" height="180" fill="transparent"/><rect x="312" y="102" width="106" height="156" fill="#ecdcae" stroke="#5a3a1c" stroke-width="5"/>${T(367,130,'抽稅規矩',17,'#8a1e14',2)}${[0,1,2,3].map(k=>`<path d="M${396-k*20},146 v96" stroke="#4a3418" stroke-width="4" stroke-dasharray="10 4"/>`).join('')}</g>
+  <g class="hot" data-id="shelf" tabindex="0" aria-label="架上的香料罐"><rect x="480" y="180" width="280" height="124" fill="transparent"/><path d="M476,274 h288" stroke="#5a3418" stroke-width="12"/>${jar(530,'#f4ecd0','乳香')}${jar(620,'#7a4a28','沉香')}${jar(710,'#2a2420','胡椒')}</g>
+  <g class="hot" data-id="boat" tabindex="0" aria-label="架上的木船模型"><rect x="520" y="70" width="210" height="96" fill="transparent"/><path d="M500,160 h250" stroke="#5a3418" stroke-width="10"/><path d="M540,132 h166 l-20,24 h-128Z" fill="#8a5a2c" stroke="#3a200c" stroke-width="3"/><path d="M590,132 V84 M650,132 V78" stroke="#3a200c" stroke-width="4"/><path d="M592,88 l34,8 v28 h-34Z M652,82 l36,10 v32 h-36Z" fill="#d8a860" stroke="#5a3a14" stroke-width="2"/></g>
+  <g class="hot" data-id="path" tabindex="0" aria-label="往九日山的門"><rect x="820" y="110" width="150" height="290" fill="transparent"/><path d="M832,396 V130 h126 V396Z" fill="#e4dcc0" stroke="#4a2414" stroke-width="10"/><path d="M838,392 V250 l40,-44 34,30 40,-40 V392Z" fill="#7a9a6a"/>${T(897,340,'九日山',18,'#1e2a18',3)}</g>
+  ${pave(396,'#a87a58','#8a6042')}
+  <g class="hot" data-id="tray" tabindex="0" aria-label="櫃台上的三個秤盤"><rect x="290" y="340" width="450" height="180" fill="transparent"/><path d="M300,404 h430 v110 h-430Z" fill="#7a4420" stroke="#2e1606" stroke-width="5"/><path d="M290,396 h450 v16 h-450Z" fill="#a8683a" stroke="#2e1606" stroke-width="4"/>${[390,500,610].map((x,k)=>`<path d="M${x-36},372 q36,34 72,0Z" fill="#c89848" stroke="#4a2c0c" stroke-width="3"/><path d="M${x},388 v10" stroke="#4a2c0c" stroke-width="6"/>${Array.from({length:Math.min(9,F.c2?S2_OK[k]:S.s2[k])},(_,j)=>`<rect x="${x-24+(j%5)*10}" y="${364-(j/5|0)*9}" width="8" height="8" fill="#e8d0a0" stroke="#4a2c0c"/>`).join('')}`).join('')}${F.c2?'<rect x="640" y="430" width="70" height="60" fill="#1e0e04"/>':'<rect x="640" y="430" width="70" height="60" fill="#8a5028" stroke="#2e1606" stroke-width="3"/>'}</g>
+  <g class="hot" data-id="du" tabindex="0" aria-label="小渡"><rect x="190" y="370" width="90" height="180" fill="transparent"/>${girl(235,538)}</g>`},
+ on:{
+  mosque(){say('窗外是清淨寺的石門，青綠色的石頭，尖尖的拱頂。菱兒：「這座寺北宋就有了，是中國現存最古老的清真寺之一。古時候的泉州，各國商人住在一起，各拜各的神，大家相安無事。」')},
+  shelf(){sfx.wood();say('三個白瓷罐：乳香像一顆顆白色的淚滴，沉香是深褐色的木片，胡椒又黑又皺。你湊近聞了聞，打了一個大噴嚏。')},
+  boat(){say('一艘帆船模型。小渡：「這是福船，船底尖尖的，才不怕大浪。阿公說，以前的泉州人，一輩子有半輩子在船上。」')},
+  du(){say('小渡：「聽說很久以前，有一位外國商人叫<b>哈桑</b>，跟我祖先是最好的朋友。後來城裡打仗，他急急忙忙坐船走了，就再也沒有回來。」')},
+  rule(){sfx.paper();ruleView()},
+  tray(){if(S.f.c2)return say('櫃台側面的木板打開了，裡面已經空了。');sfx.clink();trayView()},
+  path(){if(S.f.c2)return finishLevel();say('門外的路通往九日山。陸行舟留在這裡的東西還沒找到，先別急著走。')}
+ },
+ use:{},
+ stage:()=>S.f.c2?4:!S.notes.fan?0:!S.notes.pai?1:!S.notes.rule?2:3,
+ hints:[['諸蕃志',['你在燈架的抽屜裡拿到了幾行抄頁。','點背包裡的《諸蕃志》抄頁，看看每種貨是哪裡來的。']],
+  ['船牌',['三塊船牌寫著三艘船各載了多少貨。','點背包裡的三塊船牌來看。']],
+  ['抽稅規矩',['船牌背面說要「抽稅」。店裡牆上貼著規矩。','點窗戶右邊牆上的那張紙。']],
+  ['秤盤',['先查每種貨是哪一國來的，再找那一國的船載了幾箱，最後算要抽幾箱。','乳香四十箱、十箱抽一；沉香三十箱、十箱抽一；胡椒三十箱、十五箱抽一。答案是四、三、二。也可以按「菱兒一步一步教」。']],
+  ['九日山',['櫃台裡藏著五面小旗和一張祈風帖。','點右邊的門，前往九日山。']]]
+},
+{name:'九日山',
+ intro:['九日山','<p>九日山在城的西邊，山腳下就是晉江。古時候，每到船隊要出海、要回航的季節，地方官就帶著大家上山，祈求順風。</p><p>山風呼呼地吹，滿山的樹葉都在響。山壁上，刻著一行一行八百多年前的大字。</p>','走到山腳下'],
+ draw(){const F=S.f;
+  return`<rect width="1000" height="560" fill="url(#gSky)"/>
+  <path d="M-10,400 q120,-250 300,-280 q90,-60 220,20 q160,-60 270,60 q140,20 230,200Z" fill="#6a8a5a" stroke="#3a4e30" stroke-width="3"/><path d="M700,380 q60,-60 300,-60 v80 h-300Z" fill="#8ab07a"/>${sea(384,44,'#5a9ab0')}
+  <g class="hot" data-id="cliff" tabindex="0" aria-label="山壁上的祈風石刻"><rect x="300" y="110" width="330" height="190" fill="transparent"/><path d="M310,290 q-14,-90 40,-130 q80,-60 180,-26 q100,30 90,156Z" fill="#b0a48c" stroke="#5a5040" stroke-width="4"/>${[0,1,2,3,4,5,6].map(k=>`<path d="M${578-k*36},176 v90" stroke="#8a2a1c" stroke-width="7" stroke-dasharray="13 7"/>`).join('')}</g>
+  <g pointer-events="none"><path d="M700,420 l14,-22 h50 l-10,22Z" fill="#7a4a24" stroke="#2e1a0a" stroke-width="2"/><path d="M736,398 v-54 l30,12 v32Z" fill="#e8c080" stroke="#5a3a14" stroke-width="2"/></g>
+  ${pave(428,'#8aa060','#76904e')}
+  <g class="hot" data-id="wind" tabindex="0" aria-label="山腳下的說明牌"><rect x="50" y="330" width="150" height="150" fill="transparent"/><path d="M80,470 V350 M170,470 V350" stroke="#5a3a1c" stroke-width="9"/><rect x="62" y="342" width="126" height="78" fill="#e8dcb4" stroke="#5a3a1c" stroke-width="5"/>${T(127,372,'季風',22,'#1e5a7a',4)}<path d="M78,394 q12,-10 24,0 q12,10 24,0 q12,-10 24,0 q10,8 20,2" stroke="#1e7a9a" stroke-width="4" fill="none"/></g>
+  <g class="hot" data-id="shi" tabindex="0" aria-label="五塊小石碑"><rect x="250" y="410" width="480" height="66" fill="transparent"/>${[0,1,2,3,4].map(k=>`<path d="M${276+k*96},474 v-42 q22,-18 44,0 v42Z" fill="#c8c0ac" stroke="#4a4434" stroke-width="3"/><path d="M${298+k*96},438 v26" stroke="#4a4434" stroke-width="4" stroke-dasharray="7 4"/>`).join('')}</g>
+  <g class="hot" data-id="flag" tabindex="0" aria-label="五個旗座"><rect x="250" y="480" width="480" height="72" fill="transparent"/>${[0,1,2,3,4].map(k=>`<rect x="${280+k*96}" y="518" width="36" height="20" fill="#8a8474" stroke="#3a3428" stroke-width="3"/>${has('qi')||F.c3?`<path d="M${298+k*96},520 v-36" stroke="#4a2c10" stroke-width="4"/><path d="M${298+k*96},484 l${(F.c3?S3_OK:S.s3)[k]<2?28:-28},8 l${(F.c3?S3_OK:S.s3)[k]<2?-28:28},8Z" fill="#d83a2a" stroke="#6a120a" stroke-width="1.5"/>`:''}`).join('')}</g>
+  <g class="hot" data-id="ding" tabindex="0" aria-label="渡口的石階"><rect x="780" y="380" width="170" height="60" fill="transparent"/>${[0,1,2,3].map(k=>`<rect x="${800+k*10}" y="${388+k*11}" width="${120-k*4}" height="12" fill="#b8b0a0" stroke="#4a4434" stroke-width="2"/>`).join('')}</g>
+  <g class="hot" data-id="path" tabindex="0" aria-label="往洛陽橋的路"><rect x="790" y="450" width="200" height="104" fill="transparent"/><path d="M800,544 q90,-50 200,-52" stroke="#e4dcc0" stroke-width="38" fill="none"/>${T(902,526,'洛陽橋',18,'#2e2a18',3)}</g>`},
+ on:{
+  cliff(){say('山壁上刻著宋朝官員祈風的日期和名字，紅色的大字一筆一畫都很清楚。你只站在步道上看，沒有伸手去摸。')},
+  ding(){sfx.splash();say('江邊有幾階老石階，是古時候的渡口。拜完山神，大家就從這裡坐船回城，再從港口出海。')},
+  wind(){sfx.wood();windView()},
+  shi(){sfx.stone();shiView()},
+  flag(){if(S.f.c3)return say('五面小旗在風裡飄得整整齊齊。');sfx.flutter();if(!has('qi'))return say('五個空的旗座。');flagView()},
+  path(){if(S.f.c3)return finishLevel();say('這條路通往洛陽橋。陸行舟留在這裡的東西還沒找到，先別急著走。')}
+ },
+ use:{},
+ stage:()=>S.f.c3?4:!S.notes.tie?0:!S.notes.shi?1:!S.notes.wind?2:3,
+ hints:[['祈風帖',['跟小旗放在一起的舊帖子，說了旗子要怎麼擺。','點背包裡的祈風帖來看。']],
+  ['小石碑',['帖子說「依石之序」。草地上有五塊小石碑。','點五塊小石碑來看上面的月份。']],
+  ['季風',['每個月吹的風不一樣。','點左邊的說明牌來看。']],
+  ['五面旗',['風從東北來，旗尾就飄向西南；風從西南來，旗尾就飄向東北。','十月到十二月旗尾朝西南，四月到六月旗尾朝東北。五面依序是：西南、東北、西南、西南、東北。也可以按「菱兒一步一步教」。']],
+  ['洛陽橋',['旗座後面的竹筒裡，有一張〈潮信歌〉。','點右下方的路，前往洛陽橋。']]]
+},
+{name:'洛陽橋',
+ intro:['洛陽橋','<p>傍晚，你走上<b>洛陽橋</b>。這是中國最早的跨海大石橋，北宋的時候蓋了六年多才完成。</p><p>忽然，海面上湧起一道大浪，「轟」地一聲撞上橋墩，水花衝得比人還高！你趕緊抱住石欄杆，站穩腳步，等那道浪過去。</p><p>菱兒急著說：「棟哥！現在是大潮，先別靠近橋邊。我們把潮水的時間算清楚，等水退了再下去！」</p>','站穩，看看四周'],
+ draw(){const F=S.f,lo=F.c4,y=lo?450:372;const px=k=>190+k*98;
+  return`<rect width="1000" height="560" fill="url(#${lo?'gSky':'gDusk'})"/><path d="M0,250 q160,-40 320,-14 q200,-40 400,0 q150,-26 280,8 v40 h-1000Z" fill="#4a5a6a"/>${sea(y,560-y,lo?'#4a7a8a':'#2e6480')}${lo?'<path d="M0,452 h1000 v108 h-1000Z" fill="#8a7a60" opacity=".75"/>':''}
+  <g class="hot" data-id="pier" tabindex="0" aria-label="船形的橋墩"><rect x="130" y="336" width="780" height="124" fill="transparent"/>${[0,1,2,3,4,5,6,7].map(k=>`<path d="M${px(k)-26},322 h52 v${lo?134:62} h-52Z" fill="#a89a84" stroke="#3a3226" stroke-width="3"/><path d="M${px(k)-36},${lo?410:356} h72 l-16,${lo?48:30} h-40Z" fill="#8a7e6a" stroke="#3a3226" stroke-width="3"/>${lo?Array.from({length:7},(_,j)=>`<circle cx="${px(k)-20+j*7}" cy="${432+(j%2)*9}" r="4" fill="#e4e0d4" stroke="#6a665a"/>`).join(''):''}`).join('')}</g>
+  <g pointer-events="none"><rect x="80" y="296" width="920" height="30" fill="#c0b49c" stroke="#3a3226" stroke-width="4"/><path d="M80,274 h920" stroke="#c0b49c" stroke-width="7"/>${Array.from({length:19},(_,k)=>`<rect x="${100+k*49}" y="264" width="9" height="34" fill="#d0c4ac" stroke="#3a3226" stroke-width="2"/>`).join('')}</g>
+  <g class="hot" data-id="ta" tabindex="0" aria-label="橋上的小石塔"><rect x="${px(5)-32}" y="150" width="64" height="118" fill="transparent"/><path d="M${px(5)-20},264 v-34 h40 v34Z M${px(5)-14},228 v-28 h28 v28Z M${px(5)-9},198 v-20 h18 v20Z" fill="#d8ccb0" stroke="#3a3226" stroke-width="3"/><path d="M${px(5)},176 v-18" stroke="#3a3226" stroke-width="5"/></g>
+  ${lo?'':`<g pointer-events="none"><path d="M400,384 q30,-150 -14,-236 q60,20 74,96 q26,-60 10,-110 q66,40 62,130 q40,-30 38,-72 q46,70 20,192Z" fill="#dff0f6" opacity=".62"/><path d="M420,384 q24,-90 6,-168 M480,384 q18,-90 12,-190 M545,384 q14,-60 14,-130" stroke="#8ac0d4" stroke-width="6" fill="none"/><path d="M300,392 q60,-34 110,-4 M590,390 q60,-34 120,0" stroke="#fff" stroke-width="9" fill="none" opacity=".85"/>${Array.from({length:14},(_,k)=>`<circle cx="${360+(k*61)%260}" cy="${120+(k*31)%110}" r="${3+k%3}" fill="#fff" opacity=".8"/>`).join('')}</g>`}
+  <path d="M720,560 q40,-86 280,-96 v96Z" fill="#a89c84" stroke="#3a3226" stroke-width="4"/><path d="M0,560 V330 h96 l40,130 q170,10 330,100Z" fill="#a89c84" stroke="#3a3226" stroke-width="4"/>
+  <g class="hot" data-id="day" tabindex="0" aria-label="橋頭的石將軍"><rect x="4" y="180" width="110" height="230" fill="transparent"/><path d="M30,380 v-84 q0,-22 28,-24 q28,2 28,24 v84Z" fill="#b8ac98" stroke="#3a3226" stroke-width="4"/><circle cx="58" cy="250" r="20" fill="#c8bca8" stroke="#3a3226" stroke-width="3"/><path d="M36,248 q0,-30 22,-34 q22,4 22,34Z" fill="#9a8e7a" stroke="#3a3226" stroke-width="3"/><path d="M58,290 v84" stroke="#6a604e" stroke-width="7"/><path d="M18,380 h82 v24 h-82Z" fill="#d0c4ac" stroke="#3a3226" stroke-width="3"/><path d="M28,392 h60" stroke="#3a3226" stroke-width="3" stroke-dasharray="8 4"/></g>
+  <g class="hot" data-id="tide" tabindex="0" aria-label="橋頭的潮汐牌"><rect x="10" y="420" width="130" height="130" fill="transparent"/><path d="M40,546 v-90 M110,546 v-90" stroke="#4a2c10" stroke-width="8"/><rect x="20" y="430" width="110" height="66" fill="#e4d8b0" stroke="#4a2c10" stroke-width="5"/>${T(77,470,'潮汐',24,'#1e5a7a',4)}</g>
+  <g class="hot" data-id="dial" tabindex="0" aria-label="橋欄下的石轉盤"><rect x="200" y="480" width="230" height="76" fill="transparent"/><path d="M206,494 h218 l12,60 h-242Z" fill="#c0b49c" stroke="#3a3226" stroke-width="4"/>${[256,316,376].map(x=>`<circle cx="${x}" cy="522" r="20" fill="#8a7e6a" stroke="#3a3226" stroke-width="3"/><path d="M${x},522 v-14" stroke="#ffe0a0" stroke-width="4"/>`).join('')}</g>
+  <g class="hot" data-id="path" tabindex="0" aria-label="往石湖的路"><rect x="790" y="474" width="200" height="80" fill="transparent"/><path d="M800,520 h190" stroke="#e4dcc0" stroke-width="40"/>${T(897,527,'石湖',18,'#2e2a18',4)}</g>`},
+ on:{
+  pier(){if(S.f.c4)return say('潮水退了，船形的橋墩一個個露出來，黏滿了牡蠣殼。尖尖的那一頭，可以把海浪往兩邊分開。');sfx.splash();say('大浪一波一波撞在橋墩上。橋墩兩頭尖尖的，像一艘艘小船。現在水太高，看不清楚，也下不去。')},
+  ta(){say('橋上立著一座小石塔，守了這座橋好幾百年。它正好對著底下的一個橋墩。')},
+  day(){sfx.stone();dayView()},
+  tide(){sfx.wood();tideView()},
+  dial(){if(S.f.c4)return say('石栓已經打開了。');sfx.stone();dialView()},
+  path(){if(S.f.c4)return finishLevel();say('這條路通往海邊的石湖。陸行舟留在這裡的東西還沒找到，先別急著走。')}
+ },
+ use:{},
+ stage:()=>S.f.c4?4:!S.notes.chao?0:!S.notes.day?1:!S.notes.tide?2:3,
+ hints:[['潮信歌',['你在九日山拿到了一張歌訣。','點背包裡的〈潮信歌〉來看。']],
+  ['哪一天',['歌訣說，每天潮水的時間都不一樣。要先知道算哪一天。','點左邊的石將軍，看它腳下的刻字。']],
+  ['一天幾次',['滿潮不只一次。','點左下方的潮汐牌來看。']],
+  ['石轉盤',['從初一的午時開始，每過五天晚兩個時辰，算到十一日。算出來如果是夜裡，再差六個時辰就是白天那一次。橋墩要從石將軍那一頭數。','十一日滿潮在戌時和辰時，白天是辰時；再過三個時辰，未時退乾。小石塔對著第六墩。也可以按「菱兒一步一步教」。']],
+  ['石湖',['橋墩的石縫裡，有一把銅鑰匙和一張〈裝船規矩〉。','點右下方的路，前往石湖。']]]
+},
+{name:'石湖碼頭・六勝塔',final:1,
+ intro:['石湖碼頭・六勝塔','<p>隔天清晨，風平浪靜。你跟小渡來到海邊的<b>石湖</b>。長長的古碼頭伸進海裡，小山上立著一座五層的石塔——<b>六勝塔</b>。</p><p>六百多年來，晚歸的船只要看見塔上的燈，就知道快到家了。小渡家的祖先，就是在這裡替大家點燈的。</p>','走到塔下'],
+ draw(){const F=S.f,g=gridOf(S.h);
+  return`<rect width="1000" height="560" fill="url(#gSky)"/><circle cx="820" cy="150" r="34" fill="#fff0b8"/>${sea(300,130)}
+  <path d="M-10,430 q60,-110 230,-116 q170,-4 260,116Z" fill="#8a9a6a" stroke="#4a5a34" stroke-width="3"/>
+  <g class="hot" data-id="ta" tabindex="0" aria-label="六勝塔"><rect x="130" y="30" width="190" height="300" fill="transparent"/>${pagoda(225,326,1.02,'#c8b490')}</g>
+  <g class="hot" data-id="ma" tabindex="0" aria-label="伸進海裡的古碼頭"><rect x="560" y="330" width="420" height="80" fill="transparent"/><path d="M560,406 L960,340 h40 v36 L700,430Z" fill="#c0b49c" stroke="#4a4434" stroke-width="4"/>${[0,1,2,3,4].map(k=>`<path d="M${640+k*70},${394-k*12} l30,24" stroke="#8a806a" stroke-width="3"/>`).join('')}</g>
+  <g class="hot" data-id="chuan" tabindex="0" aria-label="海上的帆船"><rect x="620" y="210" width="130" height="110" fill="transparent"/><path d="M640,296 h92 l-12,20 h-68Z" fill="#7a4a24" stroke="#2e1a0a" stroke-width="3"/><path d="M672,296 V226 M706,296 V236" stroke="#2e1a0a" stroke-width="4"/><path d="M674,230 l28,8 v44 h-28Z M708,240 l22,6 v36 h-22Z" fill="#e0a860" stroke="#5a3a14" stroke-width="2"/></g>
+  ${pave(428,'#c0b49c','#a49880')}
+  <g class="hot" data-id="deng" tabindex="0" aria-label="守燈人的小石屋"><rect x="330" y="290" width="180" height="150" fill="transparent"/>${roof(356,340,130)}<rect x="360" y="336" width="122" height="98" fill="#c8bca4" stroke="#4a4434" stroke-width="3"/><path d="M400,434 v-60 h40 v60Z" fill="#4a2c14" stroke="#2e1a0a" stroke-width="3"/></g>
+  <g class="hot" data-id="box" tabindex="0" aria-label="石屋前的大石匣"><rect x="380" y="436" width="230" height="84" fill="transparent"/><path d="M392,446 h206 l-22,66 h-162Z" fill="#8a8474" stroke="#2e2a1e" stroke-width="5"/>${F.open?g.map((p,k)=>`<rect x="${443+(k%5)*21}" y="${452+(k/5|0)*13}" width="20" height="12" fill="${F.won?'#1e1a12':p<0?'#3a342a':PCS[p].c}" stroke="#1e1a12"/>`).join(''):'<circle cx="495" cy="474" r="9" fill="#1e1a12"/><path d="M495,474 l-5,22 h10Z" fill="#1e1a12"/>'}</g>
+  <g class="hot" data-id="plan" tabindex="0" aria-label="石匣前的刻字"><rect x="620" y="486" width="170" height="62" fill="transparent"/><path d="M634,496 h140 l10,42 h-160Z" fill="#d0c8b4" stroke="#4a4434" stroke-width="3"/><path d="M660,526 h50 l-8,8 h-34Z M682,524 v-20 l18,6 v12Z" fill="#6a5a3c"/><path d="M724,510 h36 M722,522 h42" stroke="#4a4434" stroke-width="3" stroke-dasharray="8 4"/></g>
+  <g class="hot" data-id="du" tabindex="0" aria-label="小渡"><rect x="850" y="400" width="90" height="150" fill="transparent"/>${girl(895,546)}</g>`},
+ on:{
+  ta(){say('六勝塔有五層，全用花崗石砌成。菱兒：「它北宋就有了，現在這座是元朝重建的。它是泉州灣的航標，也就是古代的燈塔。」')},
+  ma(){sfx.splash();say('古碼頭的大石板，被海水和腳步磨得又圓又亮。不知道有多少人，在這裡送家人出海，又在這裡等他們回來。')},
+  chuan(){say('遠遠的海面上，一艘老帆船正慢慢往外開。風很順。')},
+  deng(){say('守燈人住的小石屋。小渡：「阿公說，不管颱風還是過年，塔上的燈從來沒有熄過。因為祖先答應過一個人。」')},
+  du(){say('小渡望著海：「哈桑走的那天，跟我祖先說：等順風的時候，我就回來。」')},
+  plan(){sfx.stone();planView()},
+  box(){if(S.f.won)return say('石匣已經打開了。');if(S.f.open){sfx.stone();return holdView()}say('石屋前有一個很重的大石匣，形狀像一艘船。正面有個鑰匙孔，鎖得緊緊的。')}
+ },
+ use:{box(s){if(s!=='key')return;if(S.f.open)return 1;S.f.open=1;take('key');sfx.unlock();holdView();say('銅鑰匙轉了半圈，石板滑開了。裡面像一艘船的船艙，旁邊放著五種貨的小石塊。');return 1}},
+ stage:()=>S.f.won?3:!S.f.open?0:!S.notes.gui?1:2,
+ hints:[['石匣',['石屋前的大石匣有個鑰匙孔。','選取銅鑰匙，點石屋前的石匣。']],
+  ['裝船規矩',['貨不能亂放。橋墩裡拿到的那張紙寫了規矩。','點背包裡的裝船規矩來看。']],
+  ['裝船',['壓艙石平放在最底層，剛好剩下一格，那一格一定是瓷器。先把這兩樣放好，上面再放香料。','壓艙石放好以後，照「菱兒一步一步教」亮起來的格子放。放錯了可以點一下拿出來。']],
+  ['寶藏',['寶藏到手了！','']]]
+}];
+// ---------- step-helper tips ----------
+const t1Tip=()=>{const q=S1_OK.findIndex((v,k)=>S.s1[k]!==v);return q<0?'press1':'k'+q};
+const t2Tip=()=>{const q=S2_OK.findIndex((v,k)=>S.s2[k]!==v);return q<0?'press2':(S.s2[q]<S2_OK[q]?'a':'m')+q};
+const t3Tip=()=>{const q=S3_OK.findIndex((v,k)=>S.s3[k]!==v);return q<0?'press3':'t'+q};
+const M4=[12,12,7];
+const t4Tip=()=>{const q=S4_OK.findIndex((v,k)=>S.s4[k]!==v);if(q<0)return'press4';const d=(S4_OK[q]-S.s4[q]+M4[q])%M4[q];return(d<=M4[q]/2?'u':'n')+q};
+const t5Tip=()=>{if(S.h.every(Boolean)&&S.h.every((x,p)=>ruleOK(p,cells(p,...x))))return'press5';const r=solveHold(S.h);if(!r)return'clr5';const p=S.h.indexOf(null);if(S.p!==p)return'p'+p;const w=''+turn(PCS[p].s,r[p][0]);if(''+turn(PCS[p].s,S.pt[p])!==w)return'r5';const c=cells(p,...r[p])[0];return'c'+(c[0]*5+c[1])};
+const need=(list,view)=>{for(const[n,t]of list)if(!S.notes[n]){stepTip=null;save();view();say('菱兒：「'+t+'」');return 1}return 0};
+const win=(f,items,snd,msg)=>{S.f[f]=1;items.forEach(give);stepTip=null;save();closeM();snd();setTimeout(sfx.unlock,600);setTimeout(sfx.pick,1100);say(msg)};
+const miss=(snd,msg)=>{stepTip=null;save();closeM();snd();say(msg)};
+
+// ---------- modal actions ----------
+$('#mbody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const i=+b.dataset.i,a=b.dataset.act;
+  // L1 lamps
+  if(a==='k1'){S.s1[i]^=1;sfx.click();if(stepTip)stepTip=t1Tip();save();return lampView()}
+  if(a==='clr1'){S.s1=Array(15).fill(0);sfx.click();if(stepTip)stepTip=t1Tip();save();return lampView()}
+  if(a==='press1'){if(!S.s1.some(Boolean))return say('西塔的燈還沒點。');
+   if(S1_OK.every((v,k)=>S.s1[k]===v))return win('c1',['fan','pai'],sfx.bell,'繩子一拉，小塔頂的銅鈴「叮」的一聲，燈架底座彈出一個小抽屜。裡面有幾行《諸蕃志》的抄頁，還有三塊船牌。小渡張大了嘴：「我從小在這裡玩，都不知道它會開！」');
+   S.s1=Array(15).fill(0);return miss(sfx.wood,'你拉了拉繩子，西塔的燈全部熄了，什麼也沒發生。')}
+  if(a==='h1'){S.hints['1-step']=1;sfx.radio();
+   if(need([['pool','只知道亮暗相反還不夠。左右要怎麼對？水池邊好像有刻字。']],lampView))return;
+   stepTip=t1Tip();save();lampView();
+   return say(stepTip==='press1'?'菱兒：「都排好了，拉繩子吧。」':'菱兒：「先把東塔左右對調，再把亮的變暗、暗的變亮。照著閃光的窗子點。」')}
+  // L2 duty
+  if(a==='a2'){if(S.s2[i]>=9)return say('秤盤放不下了。');S.s2[i]++;sfx.bead();if(stepTip)stepTip=t2Tip();save();return trayView()}
+  if(a==='m2'){if(!S.s2[i])return;S.s2[i]--;sfx.bead();if(stepTip)stepTip=t2Tip();save();return trayView()}
+  if(a==='clr2'){S.s2=[0,0,0];sfx.bead();if(stepTip)stepTip=t2Tip();save();return trayView()}
+  if(a==='press2'){if(S.s2.some(v=>!v))return say('還有秤盤是空的。');
+   if(S2_OK.every((v,k)=>S.s2[k]===v))return win('c2',['qi','tie'],sfx.coin,'算盤珠子「嗒」的一聲，三個秤盤一起往下沉。櫃台側面的木板鬆開了，裡面藏著五面小旗和一張舊帖子。小渡：「難怪阿公說，這張櫃台再舊也不能丟！」');
+   S.s2=[0,0,0];return miss(sfx.wood,'秤盤晃了幾下，木籌全部滑了出來。數目好像不對。')}
+  if(a==='h2'){S.hints['2-step']=1;sfx.radio();
+   if(need([['fan','每一種貨是從哪裡來的？背包裡的《諸蕃志》抄頁有寫。'],['pai','三艘船各載了幾箱？看看背包裡的船牌。'],['rule','要抽多少稅？店裡牆上貼著規矩。']],trayView))return;
+   stepTip=t2Tip();save();trayView();
+   return say(stepTip==='press2'?'菱兒：「三個秤盤都對了，敲一下算盤。」':'菱兒：「'+['乳香出大食，大食船四十箱，十箱抽一，就是四籌。','沉香出真臘，真臘船三十箱，十箱抽一，就是三籌。','胡椒出闍婆，闍婆船三十箱，十五箱抽一，就是兩籌。'][+stepTip[1]]+'」')}
+  // L3 flags
+  if(a==='t3'){S.s3[i]=(S.s3[i]+1)%4;sfx.flutter();if(stepTip)stepTip=t3Tip();save();return flagView()}
+  if(a==='press3'){if(S3_OK.every((v,k)=>S.s3[k]===v))return win('c3',['chao'],sfx.glint,'風鈴一響，一陣山風吹來，五面小旗飄得整整齊齊。旗座後面的石縫裡，滑出一個小竹筒，裡面捲著一張〈潮信歌〉。');
+   S.s3=[1,1,1,1,1];return miss(sfx.flutter,'風鈴響了，一陣亂風吹來，五面旗子全部轉回了原來的方向。')}
+  if(a==='h3'){S.hints['3-step']=1;sfx.radio();
+   if(need([['tie','旗子要怎麼擺？先看看背包裡的祈風帖。'],['shi','五塊石碑上各刻了哪個月？'],['wind','哪個月吹什麼風？山腳下有一塊說明牌。']],flagView))return;
+   stepTip=t3Tip();save();flagView();
+   if(stepTip==='press3')return say('菱兒：「五面都對了，搖一搖風鈴。」');
+   const q=+stepTip[1];return say(`菱兒：「第${CN[q]}塊是${STONE[q]}，吹${S3_OK[q]===2?'東北風，旗尾要飄向西南':'西南風，旗尾要飄向東北'}。」`)}
+  // L4 tide dials
+  if(a==='u4'||a==='n4'){S.s4[i]=(S.s4[i]+(a==='u4'?1:M4[i]-1))%M4[i];sfx.stone();if(stepTip)stepTip=t4Tip();save();return dialView()}
+  if(a==='clr4'){S.s4=[0,0,0];sfx.stone();if(stepTip)stepTip=t4Tip();save();return dialView()}
+  if(a==='press4'){if(S4_OK.every((v,k)=>S.s4[k]===v))return win('c4',['key','gui'],sfx.stone,'石栓「喀」的一聲鬆開了。你等到第二天下午的未時，潮水退乾了，船形的橋墩一個個露出來，上面長滿了牡蠣。小塔對著的那個橋墩上，石縫裡有一個小銅匣，裡面是一把銅鑰匙和一張〈裝船規矩〉。');
+   S.s4=[0,0,0];return miss(sfx.splash,'石栓推不動。一個大浪打上來，濺了你一身水，轉盤也轉回了原位。')}
+  if(a==='h4'){S.hints['4-step']=1;sfx.radio();
+   if(need([['chao','先看看背包裡的〈潮信歌〉，裡面有潮水的規律。'],['day','要算哪一天的潮水？看看石將軍腳下。'],['tide','一天有幾次滿潮？橋頭的潮汐牌有寫。']],dialView))return;
+   stepTip=t4Tip();save();dialView();
+   return say(stepTip==='press4'?'菱兒：「三個轉盤都對了，推一下石栓。」':'菱兒：「'+['初一到十一過了十天，要晚四個時辰。午時加四是戌時，那是夜裡；再差六個時辰，白天的滿潮就是辰時。','辰時滿潮，過三個時辰退乾：巳、午、未，就是未時。','從石將軍那一頭數過去，小石塔對著的是第六個橋墩。'][+stepTip[1]]+'」')}
+  // Final: load the hold
+  if(a==='p5'){S.p=i;sfx.click();if(stepTip)stepTip=t5Tip();save();return holdView()}
+  if(a==='r5'){if(S.h[S.p])return say('先點一種還沒放進去的貨。');S.pt[S.p]=(S.pt[S.p]+1)%4;sfx.turn();if(stepTip)stepTip=t5Tip();save();return holdView()}
+  if(a==='c5'){const g=gridOf(S.h),r=i/5|0,c=i%5;
+   if(g[i]>=0){const p=g[i];S.h[p]=null;S.p=p;sfx.wood();if(stepTip)stepTip=t5Tip();save();return holdView()}
+   if(S.h[S.p])return say('先點下面一種還沒放進去的貨。');
+   const sh=turn(PCS[S.p].s,S.pt[S.p]);
+   // the tapped cell is the first square of the piece, or any square of it if that does not fit
+   for(const[y,x]of sh){const cs=sh.map(([p,q])=>[r-y+p,c-x+q]);if(inside(cs)&&cs.every(([p,q])=>g[p*5+q]<0)){S.h[S.p]=[S.pt[S.p],r-y,c-x];const n=S.h.indexOf(null);if(n>=0)S.p=n;sfx.wood();if(stepTip)stepTip=t5Tip();save();return holdView()}}
+   sfx.nope();return say('這裡放不下。換一格，或把貨轉一轉。')}
+  if(a==='clr5'){S.h=[null,null,null,null,null];S.p=0;sfx.wood();if(stepTip)stepTip=t5Tip();save();return holdView()}
+  if(a==='press5'){if(S.h.includes(null))return say('船艙還沒裝滿。');
+   if(S.h.every((x,p)=>ruleOK(p,cells(p,...x)))){S.f.won=1;stepTip=null;save();closeM();sfx.stone();setTimeout(sfx.unlock,500);setTimeout(sfx.win,1300);setTimeout(ending,1700);say('五種貨裝得滿滿的，一格空隙也沒有。石匣輕輕一震，底下傳來齒輪轉動的聲音，內層的蓋子慢慢打開了……');return}
+   S.h=[null,null,null,null,null];S.p=0;return miss(sfx.wood,'船錨拉不動。船艙一歪，貨全部倒了出來。')}
+  if(a==='h5'){S.hints['5-step']=1;sfx.radio();
+   if(need([['gui','哪些貨放下面，哪些放上面？背包裡的裝船規矩有寫。']],holdView))return;
+   stepTip=t5Tip();save();holdView();
+   return say(stepTip==='press5'?'菱兒：「裝得剛剛好，拉一下船錨。」':stepTip==='clr5'?'菱兒：「這樣放不下全部的貨，拿出來重新裝。」':stepTip==='r5'?`菱兒：「把${PCS[S.p].n}轉一轉。」`:stepTip[0]==='p'?`菱兒：「接下來放${PCS[+stepTip[1]].n}。」`:`菱兒：「把${PCS[S.p].n}放在亮起來的那一格。」`)}
+  // common
+  if(a==='next'){S.lv++;S.sel=null;if(S.lv===2)take('pai');if(S.lv===3)['qi','tie'].forEach(take);if(S.lv===4)take('chao');stepTip=null;sfx.steps();closeM();say('點擊畫面中的東西來調查。');intro()}
+  if(a==='hint'){S.hints[b.dataset.k]=1;save();sfx.radio();showHint()}
+  if(a==='reset'){S=fresh();stepTip=null;closeM();say('一切回到原點。點擊畫面中的東西來調查。');intro()}
+  if(a==='start'){S.f['intro'+S.lv]=1;closeM()}
+});
+$('#mclose').addEventListener('click',()=>{stepTip=null});
+// ---------- scene ----------
+const svg=$('#scene');
+function act(id){
+  const L=LV[S.lv],sel=S.sel;
+  if(sel){if(!L.use[id]?.(sel)){sfx.nope();say(`把${ITEMS[sel].n}用在這裡，好像沒有用。`)}S.sel=null}
+  else L.on[id]?.();
+  render();
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.hot');if(!g||!S.f['intro'+S.lv])return;act(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.hot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(g.dataset.id)}});
+
+const READ={rec:recView,fan:fanView,pai:paiView,tie:tieView,chao:chaoView,gui:guiView};
+$('#inv').addEventListener('click',e=>{
+  const b=e.target.closest('[data-item]');if(!b)return;const id=b.dataset.item;
+  if(!S.sel&&READ[id]){sfx.paper();READ[id]();render();return}
+  if(S.sel&&S.sel!==id){
+   const pr=[S.sel,id].sort().join('+');
+   if(READ[id]){S.sel=null;sfx.paper();READ[id]();render();return}
+   sfx.nope();say('這兩樣東西沒辦法組合。');S.sel=null}
+  else if(S.sel===id){S.sel=null;say('放下了'+ITEMS[id].n+'。')}
+  else{S.sel=id;sfx.click();say(`${ITEMS[id].n}：${ITEMS[id].d}（點擊場景中的東西或另一個道具來使用它。）`)}
+  render();
+});
+
+function render(){
+  const L=LV[S.lv];
+  $('#world').innerHTML=L.draw();
+  {const nx=LV[S.lv+1],bn=$('#bNext');bn.hidden=!(S.f['done'+S.lv]&&nx&&!S.f.won);if(nx)bn.textContent='▶ 前往'+(nx.final?'終章':'下一關')}
+  $('#sub').textContent=L.final?'終章 · '+L.name:`第${CN[S.lv]}關 · ${L.name}`;
+  $('#frags').innerHTML='進度 '+[0,1,2,3].map(q=>`<b class="${S.f['done'+q]?'on':''}">${PG[q]}</b>`).join('');
+  $('#inv').innerHTML=S.inv.map(id=>`<button class="slot${S.sel===id?' sel':''}" data-item="${id}" aria-label="${ITEMS[id].n}" title="${ITEMS[id].n}"><svg viewBox="0 0 60 60">${ITEMS[id].i}</svg></button>`).join('')+Array.from({length:Math.max(0,5-S.inv.length)},()=>'<span class="slot"></span>').join('');
+  save();
+}
+
+// ---------- notebook ----------
+function notebook(){
+  const N=S.notes,sec=[];
+  const add=(lv,list)=>{const l=list.filter(x=>x[0]);if(l.length)sec.push(`<div class="lvh">${lv}</div>`+l.map(([,t,b])=>`<div class="note"><h3>${t}</h3>${b}</div>`).join(''))};
+  add('開元寺東西塔',[[N.rec,'風信箋','<p>雙塔燈架：東塔亮處，西塔須暗；東塔暗處，西塔須亮。</p>'],[N.pool,'水池邊的石刻','<p>兩塔相對，如人照鏡。東塔之左，乃西塔之右。</p>']]);
+  add('清淨寺和老街',[[N.fan,'《諸蕃志》抄頁','<p>乳香出大食，沉香以真臘為上，胡椒出闍婆。珊瑚樹亦出大食。</p>'],[N.pai,'三塊船牌','<p>大食船四十箱，真臘船三十箱，闍婆船三十箱。</p>'],[N.rule,'抽稅規矩','<p>乳香、沉香十箱抽一；胡椒十五箱抽一。</p>']]);
+  add('九日山',[[N.tie,'祈風帖','<p>依石之序，立旗五面。風自何方來，旗尾便指向另一頭。</p>'],[N.shi,'五塊小石碑','<p>十一月、四月、十二月、十月、五月。</p>'],[N.wind,'季風','<p>十月到十二月吹東北風，四月到六月吹西南風。</p>']]);
+  add('洛陽橋',[[N.chao,'潮信歌','<p>初一十五，午時潮滿。每過五日，遲兩個時辰。滿後三個時辰，潮水退乾。小塔對處，橋墩有匣，自石將軍起數之。</p>'],[N.day,'石將軍腳下','<p>本月十一日，白天乾潮。</p>'],[N.tide,'潮汐牌','<p>一天滿潮兩次、乾潮兩次，各相隔六個時辰。卯時到申時為白天。</p>']]);
+  add('石湖碼頭・六勝塔',[[N.gui,'裝船規矩','<p>壓艙石平放最底層。瓷器要碰到最底層。乳香、沉香、胡椒不可碰到最底層。不留空隙。</p>'],[N.plan,'石匣刻字','<p>五貨滿艙，順風自來。</p>']]);
+  modal('尋寶手記',sec.join('')||'<p>還沒有記下任何線索。</p>');
+}
+$('#bNote').onclick=()=>{sfx.paper();notebook()};
+const bSnd=$('#bSnd');
+const sndUI=()=>{bSnd.textContent=SND.on?'🔊 音效':'🔇 靜音';bSnd.setAttribute('aria-pressed',String(SND.on))};
+bSnd.onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('tomb-sound',SND.on?'1':'0')}catch(e){}if(SND.on){ambStart();sfx.click()}else{ambStop();try{ac&&ac.suspend()}catch(e){}}sndUI()};
+sndUI();
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(SND.on&&!amb)ambStart()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!ac)return;try{document.hidden?ac.suspend():SND.on&&ac.resume()}catch(e){}});
+
+// ---------- hints ----------
+function showHint(){
+  const L=LV[S.lv],st=L.stage(),[name,hs]=L.hints[st],k=`${S.lv}-${st}-`;
+  const body=hs.filter(Boolean).map((t,i)=>{const key=k+i;if(S.hints[key])return`<div class="hint"><b>提示${i?'二':'一'}</b>　${t}</div>`;if(i===0||S.hints[k+(i-1)])return`<div class="row"><button data-act="hint" data-k="${key}">翻開提示${i?'二':'一'}</button></div>`;return''}).join('');
+  modal('📻 菱兒的提示',`<div class="ling"><img src="img/ling-radio.jpg" alt="深夜的博物館研究室，菱兒坐在檯燈下，拿著無線電說話，桌上攤著地圖、放大鏡和古籍"><div class="say"><div class="onair"><i></i>研究室連線中</div><div>「棟哥，聽得到嗎？我是菱兒。你現在卡在<b>${name}</b>這裡吧？別急，我一點一點告訴你。」</div></div></div>${body}<p class="small">提示不扣分，但通關時會顯示用了幾次。</p>`);
+}
+$('#bHint').onclick=()=>{if(S.f.won)return say('你已經找到寶藏了。');sfx.radio();showHint()};
+$('#bNext').onclick=()=>levelDone();
+$('#bReset').onclick=()=>modal('重新開始？','<p>所有關卡的進度、道具和筆記都會清除。</p><div class="row"><button class="main" data-act="reset">確定重新開始</button></div>');
+
+// ---------- flow ----------
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+setInterval(()=>{if(S.f['intro'+S.lv]&&!S.f.won&&!document.hidden){S.t++;if(S.t%5===0)save()}$('#clock').textContent=fmt(S.t)},1000);
+const rank=()=>{const n=Object.keys(S.hints).length;return n===0?'傳奇尋寶人':n<=3?'老練的尋寶人':n<=8?'默契十足的搭檔':'還好有菱兒'};
+function levelDone(){
+  const n=S.lv,nx=LV[n+1];
+  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['燈架的抽屜開了','櫃台的暗格開了','旗座後的石縫開了','橋墩的石匣開了'][n]}</p></div><p>${['西塔的燈，跟東塔左右相對、亮暗相反。抽屜裡是《諸蕃志》抄頁和三塊船牌。','乳香四籌、沉香三籌、胡椒兩籌。櫃台裡藏著五面小旗和一張祈風帖。','冬天吹東北風，旗尾朝西南；夏天吹西南風，旗尾朝東北。竹筒裡是一張〈潮信歌〉。','十一日，辰時滿潮，未時退乾，小石塔對著第六墩。石縫裡是一把銅鑰匙和一張〈裝船規矩〉。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
+}
+function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let cv=document.getElementById('fx');if(!cv){cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv)}
+ const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,g=cv.getContext('2d'),d=devicePixelRatio,cols=['#ffd77a','#d8452c','#f0b632','#3fa66a','#3a78c8'];
+ const P=Array.from({length:160},(_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*14*d,vy:(-10-Math.random()*12)*d,r:(3+Math.random()*5)*d,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[i%cols.length],coin:i%3===0}));
+ let t=0;(function f(){t++;g.clearRect(0,0,W,H);for(const p of P){p.vy+=.35*d;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=Math.max(0,1-t/260);g.fillStyle=p.coin?'#f0c050':p.c;
+  if(p.coin){g.scale(Math.abs(Math.cos(p.a*2))+.15,1);g.beginPath();g.arc(0,0,p.r*1.3,0,7);g.fill();g.strokeStyle='#8a5a14';g.lineWidth=d;g.stroke()}else g.fillRect(-p.r,-p.r/3,p.r*2,p.r/1.5);g.restore()}
+  if(t<260)requestAnimationFrame(f);else cv.remove()})();
+ setTimeout(()=>{if(S.f.won&&document.getElementById('modal').classList.contains('on'))sfx.cheer()},500)}
+function ending(){
+  modal('🎉 恭喜破關！',`<div class="victory"><img src="img/ending.jpg" alt="風平浪靜的清晨，棟哥戴著毛帽站在海邊的古碼頭，雙手捧著一株立在木座上的紅珊瑚，微笑著低頭看，遠方小山上是一座五層石塔"><div class="vt">寶藏到手！<small>第十八集・刺桐風信・破關</small></div></div>
+  <p>石匣的內層，墊著厚厚的棉布，立著一株<b>紅珊瑚樹</b>。枝枝分岔，紅得像剛開的刺桐花。</p><p>元朝末年，泉州打仗，外國商人哈桑匆忙坐船離開。他把傳家的珊瑚託給守塔的林翁，說：「等順風的時候，我就回來。」林翁怕他找不到路，天天在塔上點燈，一點就是一輩子。</p><p>後來，林翁的兒子老了，把這件事託給要出海的陸行舟。陸行舟在大食的港口，真的找到了哈桑的孫子。那位年輕人說：「祖父臨走前還在念，刺桐的燈好亮。珊瑚不用還了，送給點燈的人。」</p><p>珊瑚底下壓著一張紙條：</p><p class="hint">「風來則去，風回則歸。人雖未歸，信已歸矣。塔燈長明，故人皆見。」——陸行舟</p><p>紙條旁邊，是一塊白玉牌，刻著一個「去」字。小渡抱著珊瑚，看著塔頂，好久沒有說話。無線電裡，菱兒輕輕地說：「第十八塊了，『海闊乘槎去』，第一句詩終於完整了。小渡，你們家的燈，哈桑一直都看得見。」</p><p class="small">註：元朝末年泉州的戰亂是真的；林翁、哈桑和珊瑚的故事是虛構的。</p>
+  ${YLY.endBlock(18)}
+  <div class="stat"><div><b>${fmt(S.t)}</b>通關時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div><div><b><span class="medal">🏅 ${rank()}</span></b>評價</div></div>
+  <p class="small">隱藏彩蛋：${S.egg?'已發現 ✓':'未發現（它藏在某一關的某個角落）'}</p><div class="row"><button data-act="reset">重新挑戰</button></div>`);
+  celebrate();
+}
+function intro(){const L=LV[S.lv];if(S.f['intro'+S.lv])return;const[t,b,btn]=L.intro;modal(t,`${b}<div class="row"><button class="main" data-act="start">${btn}</button></div>`)}
+
+function start(data){
+  S=data&&data.v===1&&data.inv?data:load();
+  const d=fresh();for(const k in d)if(S[k]==null)S[k]=d[k];
+  window.claude?.hot?.snapshot?.(()=>S);
+  render();
+  if(S.f.won)ending();else if(S.f['done'+S.lv])levelDone();else intro();
+  $('#clock').textContent=fmt(S.t);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+
+}
+</script>
+</body>
+</html>
