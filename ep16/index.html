@@ -328,8 +328,11 @@ function slabView(){note('slab');save();modal('臥石上的刻字',`<div class="
 const MP=[[308,140],[248,50],[241,250],[187,142],[146,34],[140,264],[86,138],[66,254],[32,58]];
 const drawNode=(k)=>{const[x,y]=MP[k];return k===0?`<circle cx="${x}" cy="${y}" r="19" fill="#3a90b0" stroke="#2a5a3a" stroke-width="4"/><path d="M${x-10},${y} q5,-5 10,0 t10,0" stroke="#dff4fa" stroke-width="3" fill="none"/>`:k===8?`<path d="M${x-18},${y+18} L${x-11},${y-15} H${x+11} L${x+18},${y+18}Z" fill="#8a6438" stroke="#3a2a14" stroke-width="3"/><path d="M${x-13},${y-15} v-5 h6 v5 h4 v-5 h6 v5 h4 v-5 h6 v5" fill="#8a6438" stroke="#3a2a14" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="17" fill="#9a8460" stroke="#4a3818" stroke-width="3"/><circle cx="${x}" cy="${y}" r="10" fill="#2a6a88" stroke="#3a2a14" stroke-width="2"/>${BAD.includes(k)?Array.from({length:10},(_,q)=>{const a=q*.628;return`<path d="M${(x+16*Math.cos(a)-4).toFixed(1)},${(y+16*Math.sin(a)+3).toFixed(1)} l4,-8 l4,8Z" fill="#fff" stroke="#a8b4bc" stroke-width=".8"/>`}).join(''):[[-14,-4,-20],[-8,-8,-24],[11,-6,-22],[17,-2,-18]].map(([a,b,c])=>`<path d="M${x+a},${y+12} Q${x+a+b/3},${y-6} ${x+a+b/4},${y+c}" stroke="#2f7a2a" stroke-width="3.5" fill="none"/><ellipse cx="${x+a+b/4}" cy="${y+c}" rx="2.6" ry="5.5" fill="#6a4420"/>`).join('')}`};
 const onWay=(a,b)=>{const w=[0,...S.way];return w.some((v,q)=>q&&((v===a&&w[q-1]===b)||(v===b&&w[q-1]===a)))};
+// Linger's words are shown inside the window: the message bar is hidden behind it on a phone
+let wayMsg='';
+const wayTalk=()=>{const k=+stepTip.slice(1),off=S.way.some((v,q)=>v!==WAY[q]);return stepTip==='press4'?'剛好十天，中間也沒有超過四天沒水喝。按「出發」！':off?'這樣走，水會不夠，或是太慢。點橘色圈圈的那一格，先退回來。':(BAD.includes(k)?'這口井結了白霜，不能喝，只是路過。水還夠撐到下一口。':k===8?'水夠了，一口氣走到古烽燧！':'這口井長著蘆葦，可以喝水。')+'點一下橘色圈圈，我再教你下一步。'};
 function wayView(){note('way');save();const last=S.way.length?S.way[S.way.length-1]:0;
- modal('刻著地圖的石案',`<p class="small" style="margin:0">線上的數字，是要走幾天。替魏家祖先排一條路，從右邊的九眼泉走到左上的古烽燧：<b>十天之內到，路上不能沒水喝</b>。點隔壁的井往前走，再點一次就退回來。</p><div class="map"><svg viewBox="0 0 340 292" aria-hidden="true">${RD.map(([a,b])=>`<path d="M${MP[a]} L${MP[b]}" stroke="${onWay(a,b)?'#c03a1a':'#8a6c40'}" stroke-width="${onWay(a,b)?8:4}"/>`).join('')}${MP.map((_,k)=>drawNode(k)).join('')}${RD.map(([a,b,d])=>{const x=(MP[a][0]+MP[b][0])/2,y=(MP[a][1]+MP[b][1])/2;return`<circle cx="${x}" cy="${y}" r="10.5" fill="#f6ecd0" stroke="#5a4520" stroke-width="1.5"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="16" font-weight="700" fill="#2a1c0a">${d}</text>`}).join('')}<text x="313" y="179" text-anchor="middle" font-size="15" font-weight="700" fill="#2a1c0a">九眼泉</text><text x="34" y="27" text-anchor="middle" font-size="15" font-weight="700" fill="#2a1c0a">古烽燧</text></svg>${MP.map(([x,y],k)=>k?`<button data-act="t4" data-i="${k}" style="left:${x/3.4}%;top:${y/2.92}%" class="${last===k?'cur':''}${stepTip==='t'+k?' tip':''}" aria-label="${k===8?'古烽燧':`第${CN[k-1]}口井，${BAD.includes(k)?'井口結著白霜':'旁邊長著蘆葦'}`}"></button>`:'').join('')}</div><p class="small" style="margin:0;text-align:center">已經走了 <b>${wayDays()}</b> 天</p>${row(4,'clr4','從頭排','press4','出發')}`)}
+ modal('刻著地圖的石案',`${wayMsg?`<p style="margin:0;padding:8px 12px;border-left:4px solid var(--fire);background:rgba(255,255,255,.07)">📻 菱兒：「${wayMsg}」</p>`:`<p class="small" style="margin:0">線上的數字，是要走幾天。替魏家祖先排一條路，從右邊的九眼泉走到左上的古烽燧：<b>十天之內到，路上不能沒水喝</b>。點隔壁的井往前走，再點一次就退回來。</p>`}<div class="map"><svg viewBox="0 0 340 292" aria-hidden="true">${RD.map(([a,b])=>`<path d="M${MP[a]} L${MP[b]}" stroke="${onWay(a,b)?'#c03a1a':'#8a6c40'}" stroke-width="${onWay(a,b)?8:4}"/>`).join('')}${MP.map((_,k)=>drawNode(k)).join('')}${RD.map(([a,b,d])=>{const x=(MP[a][0]+MP[b][0])/2,y=(MP[a][1]+MP[b][1])/2;return`<circle cx="${x}" cy="${y}" r="10.5" fill="#f6ecd0" stroke="#5a4520" stroke-width="1.5"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="16" font-weight="700" fill="#2a1c0a">${d}</text>`}).join('')}<text x="313" y="179" text-anchor="middle" font-size="15" font-weight="700" fill="#2a1c0a">九眼泉</text><text x="34" y="27" text-anchor="middle" font-size="15" font-weight="700" fill="#2a1c0a">古烽燧</text></svg>${MP.map(([x,y],k)=>k?`<button data-act="t4" data-i="${k}" style="left:${x/3.4}%;top:${y/2.92}%" class="${last===k?'cur':''}${stepTip==='t'+k?' tip':''}" aria-label="${k===8?'古烽燧':`第${CN[k-1]}口井，${BAD.includes(k)?'井口結著白霜':'旁邊長著蘆葦'}`}"></button>`:'').join('')}</div><p class="small" style="margin:0;text-align:center">已經走了 <b>${wayDays()}</b> 天</p>${row(4,'clr4','從頭排','press4','出發')}`)}
 function yfView(){note('yf');save();modal('右半枚虎符',`<svg viewBox="0 0 60 60" style="display:block;width:120px;margin:auto">${TIG(1,'#6a8a5a')}</svg><p style="margin:4px 0">另外半隻青銅老虎，在西域流落了一千多年。剖面上有五個小銅栓，可以推出來，也可以按進去。</p><p class="small">菱兒：「兩半都到齊了！陸行舟說，兩符相合，乃可啟。去戈壁上的古烽燧吧。」</p>`)}
 // final
 function fitView(){note('fit');save();modal('銅匣上的虎形凹槽',`<p class="small" style="margin:0">匣蓋上有一個老虎形的凹槽。你把左半枚放了進去。右半枚的五個銅栓可以推出（凸）或按進（凹），調好了再合上。</p><p class="small" style="margin:4px 0 0;text-align:center">左半枚</p>${teeth(TEETH,'#5a7a6a',0)}<p class="small" style="margin:0;text-align:center">右半枚</p>${teeth(S.fit,'#6a8a5a',1)}<div class="pick" style="grid-template-columns:repeat(5,1fr);max-width:320px">${S.fit.map((v,k)=>`<button data-act="f5" data-i="${k}" class="${stepTip==='f'+k?'tip':''}" aria-label="第${k+1}個銅栓">${BG(v?'凸':'凹')}</button>`).join('')}</div>${row(5,'','','press5','合上虎符')}`)}
@@ -440,7 +443,7 @@ const LV=[
   tree(){sfx.flutter();say('一棵老柳樹，枝條垂到水面上。在戈壁裡看到柳樹，心情都跟著涼快起來。')},
   camel(){sfx.camel();say(S.f.up?'駱駝喝飽了，心滿意足地嚼著嘴巴，對你噴了一口氣。':'一隻駱駝趴在一塊大石板上，嘴唇乾乾的，怎麼叫都不肯起來。牠好像很渴。')},
   slab(){sfx.stone();slabView()},
-  way(){if(S.f.c4)return say('石案的暗格已經打開了，裡面空空的。');sfx.stone();wayView()},
+  way(){if(S.f.c4)return say('石案的暗格已經打開了，裡面空空的。');sfx.stone();wayMsg='';wayView()},
   path(){if(S.f.c4)return finishLevel();say('這條路走進大漠，通往古烽燧。右半枚虎符還沒找到，先別急著走。')}
  },
  use:{spring(s){if(s!=='nang')return;take('nang');give('shui');sfx.splash();say('你把皮囊按進泉水裡，咕嚕咕嚕，裝得滿滿的。');return 1},
@@ -520,18 +523,18 @@ $('#mbody').addEventListener('click',e=>{
   // L4 desert route
   if(a==='t4'){const last=S.way.length?S.way[S.way.length-1]:0;
    if(i===last)S.way.pop();
-   else if(S.way.includes(i))return say('這口井已經走過了。要改路，就從最後一口開始，一口一口退回來。');
-   else if(!RD.some(([p,q])=>(p===last&&q===i)||(q===last&&p===i)))return say('這兩個地方中間沒有路，要一口井一口井往前走。');
+   else if(S.way.includes(i)){wayMsg='這口井已經走過了。要改路，就從最後一口開始，一口一口退回來。';return wayView()}
+   else if(!RD.some(([p,q])=>(p===last&&q===i)||(q===last&&p===i))){wayMsg='這兩個地方中間沒有路，要一口井一口井往前走。';return wayView()}
    else S.way.push(i);
-   sfx.stone();if(stepTip)stepTip=t4Tip();save();return wayView()}
-  if(a==='clr4'){S.way=[];sfx.stone();if(stepTip)stepTip=t4Tip();save();return wayView()}
-  if(a==='press4'){if(S.way[S.way.length-1]!==8)return say('路還沒有排到古烽燧。');
+   sfx.stone();wayMsg='';if(stepTip){stepTip=t4Tip();wayMsg=wayTalk()}save();return wayView()}
+  if(a==='clr4'){S.way=[];sfx.stone();wayMsg='';if(stepTip){stepTip=t4Tip();wayMsg=wayTalk()}save();return wayView()}
+  if(a==='press4'){if(S.way[S.way.length-1]!==8){wayMsg='路還沒有排到古烽燧，再往前走。';return wayView()}
    if(wayOk())return win('c4',['yf'],sfx.unlock,'你把手按在古烽燧上。石案上的路線一節一節沉了下去，「喀」的一聲，案底的暗格彈開，裡面躺著另外半隻青銅老虎——右半枚虎符！');
    S.way=[];return miss(sfx.stone,'你照著這條路，在心裡走了一遍。不行，這樣到不了，要重新排。')}
   if(a==='h4'){S.hints['4-step']=1;sfx.radio();
-   if(need([['tu','水能撐幾天？先看看背包裡的泉邊圖。'],['slab','魏家祖先牽的是什麼？哪些井水能喝？都刻在泉邊的臥石上。好像被駱駝擋住了。']],wayView))return;
-   const off=S.way.some((v,q)=>v!==WAY[q]);stepTip=t4Tip();save();wayView();
-   return say(stepTip==='press4'?'菱兒：「剛好十天，中間也沒有超過四天沒水喝。出發！」':off?'菱兒：「這樣走，水會不夠，或是太慢。先退回來。」':BAD.includes(+stepTip.slice(1))?'菱兒：「這口井結了白霜，不能喝，只是路過。水還夠撐到下一口。」':stepTip==='t8'?'菱兒：「水夠了，一口氣走到古烽燧！」':'菱兒：「駱駝可以撐四天。先走到亮起來的那口井，長著蘆葦，可以喝水。」')}
+   wayMsg=!S.notes.tu?'水能撐幾天？先關掉視窗，看看背包裡的泉邊圖。':!S.notes.slab?'祖先牽的是什麼？哪些井水能喝？先關掉視窗，去看泉邊的臥石。好像被駱駝擋住了。':'';
+   if(wayMsg)stepTip=null;else{stepTip=t4Tip();wayMsg=wayTalk()}
+   save();return wayView()}
   // Final: tally, then beacon fires
   if(a==='f5'){S.fit[i]=S.fit[i]?0:1;sfx.clink();if(stepTip)stepTip=t5Tip();save();return fitView()}
   if(a==='press5'){if(S.fit.every((v,k)=>v!==TEETH[k])){S.f.fit=1;take('zf');take('yf');stepTip=null;save();render();sfx.clink();setTimeout(sfx.unlock,500);fireView();say('「喀」的一聲，兩半虎符密密地合在一起，看不出一點縫。等了一千多年，老虎終於完整了。匣前的沙子滑開，露出三個小火盆。');return}
