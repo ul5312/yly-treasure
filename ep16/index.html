@@ -123,11 +123,8 @@ ul.rules{margin:6px 0;padding-left:20px;line-height:1.6}
 .wheel button.dm.tip{background:var(--fire)}
 .wheel button.dm svg{width:58px!important;height:58px!important}
 .wheel .small{margin:0}
-.pipes{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:min(272px,100%);margin:0 auto;border:4px solid #3a2c1a}
-.pipes button{padding:0;min-height:0;aspect-ratio:1;border:0;border-radius:0;background:#a89070;position:relative}
-.pipes button svg{display:block;width:100%;height:100%}
-.pipes button.tip{box-shadow:inset 0 0 0 5px #ff8a10;z-index:1}.pipes button.tip svg{opacity:.75}
-.pcap{display:grid;grid-template-columns:repeat(4,1fr);width:min(272px,100%);margin:3px auto;text-align:center;font-size:14px;font-weight:700;white-space:nowrap}
+.map{position:relative;width:min(340px,100%);margin:4px auto;border:4px solid #3a2c1a;border-radius:6px;background:#d6bf92}.map svg{display:block;width:100%}
+.map button{position:absolute;width:46px;height:46px;min-width:0;min-height:0;padding:0;margin:-23px 0 0 -23px;border-radius:50%;background:none;border:0;box-shadow:none}.map button.cur{border:3px solid #c03a1a}.map button.tip{box-shadow:0 0 0 5px #ff6a00}
 @media (prefers-reduced-motion:reduce){.onair i,.beam{animation:none}.victory:after{animation:none}}
 </style>
 </head>
@@ -182,16 +179,17 @@ const GOAT_OK=[7,5];
 // L3: ropes in zhang; 17-6=11, three ropes need two knots (-2) => 13
 const ROPE=[7,4,9,3,5,6];
 const ROPE_OK=[1,3,5];
-// L4: 4x4 channel tiles; masks N1 E2 S4 W8. type 0 = straight, 1 = bend
-const TT=[1,1,0,1, 1,0,0,1, 1,1,0,0, 1,1,1,1];
-const PATH=[[1,3],[2,10],[3,12],[7,9],[6,10],[5,10],[4,6],[8,3],[9,12],[13,3],[14,12]];
-const ROT0=[1,2,0,0,3,0,0,1,2,0,1,0,3,1,0,2];
-const maskOf=(k,r)=>{let m=TT[k]?3:5;for(let i=0;i<r;i++)m=((m<<1)&15)|(m>>3);return m};
+// L4: desert route. nodes: 0 spring, 1-7 wells, 8 beacon tower; [from,to,days]. a camel lasts 4 days, bitter wells give no water, 10 days at most
+const RD=[[0,1,2],[0,2,4],[0,3,3],[1,3,2],[2,3,1],[1,4,2],[3,4,4],[3,5,3],[2,5,1],[3,6,3],[4,6,4],[5,6,3],[5,7,1],[6,7,2],[6,8,2],[4,8,4],[7,8,3]];
+const BAD=[2,3,4],WAY=[1,3,2,5,7,8];
+const legs=()=>S.way.map((v,q)=>{const p=q?S.way[q-1]:0;return RD.find(([a,b])=>(a===p&&b===v)||(a===v&&b===p))[2]});
+const wayDays=()=>legs().reduce((a,v)=>a+v,0);
+const wayOk=()=>{let g=0;const L=legs();return wayDays()<=10&&L.every((d,q)=>{g+=d;if(g>4)return false;if(!BAD.includes(S.way[q]))g=0;return true})};
 // final: right tally must be the complement of the left; then three fire bowls
 const TEETH=[1,0,1,1,0];
 const FIRE_OK=[2,3,1];
 const FIRE=['沒點火','一把火','兩把火','三把火','燒柴籠'];
-const fresh=()=>({v:1,lv:0,inv:['rec'],sel:null,f:{},notes:{},hints:{},t:0,s1:[],g:[0,0],r:[],p:ROT0.slice(),fit:[1,1,1,1,1],fire:[0,0,0],egg:0});
+const fresh=()=>({v:1,lv:0,inv:['rec'],sel:null,f:{},notes:{},hints:{},t:0,s1:[],g:[0,0],r:[],way:[],fit:[1,1,1,1,1],fire:[0,0,0],egg:0});
 let S,stepTip=null;
 
 // ---------- items ----------
@@ -205,11 +203,11 @@ const ITEMS={
   bu:{n:'舊布條',d:'包著虎符的一塊舊布，上面有墨字。點擊可以看。',i:'<path d="M8,18 l42,-6 4,30 -40,8Z" fill="#c8b490" stroke="#5a4520" stroke-width="2"/><path d="M18,24 l26,-4 M20,32 l24,-4 M22,40 l16,-3" stroke="#4a3a20" stroke-width="2"/>'},
   nang:{n:'空皮囊',d:'一只老羊皮水囊，還沒破，可是裡面是乾的。',i:'<path d="M26,8 h8 v8 q18,8 14,28 q-4,12 -18,12 q-14,0 -18,-12 q-4,-20 14,-28Z" fill="#b8885a" stroke="#4a2e14" stroke-width="2"/><path d="M24,14 h12" stroke="#e8d0a0" stroke-width="3"/>'},
   shui:{n:'裝滿水的皮囊',d:'皮囊裝滿了清涼的泉水，沉甸甸的。',i:'<path d="M26,8 h8 v8 q18,8 14,28 q-4,12 -18,12 q-14,0 -18,-12 q-4,-20 14,-28Z" fill="#b8885a" stroke="#4a2e14" stroke-width="2"/><path d="M13,34 q8,-5 17,0 t17,0 q2,18 -17,20 q-18,-2 -17,-20Z" fill="#5ab0d8"/><path d="M24,14 h12" stroke="#e8d0a0" stroke-width="3"/>'},
-  tu:{n:'泉邊圖',d:'皮囊裡捲著的一張小圖，畫著泉水和水槽。點擊可以看。',i:'<rect x="8" y="12" width="44" height="38" fill="#e8dcb8" stroke="#5a4520" stroke-width="2"/><path d="M14,24 q6,-5 12,0 t12,0 t10,0" stroke="#3a88b0" stroke-width="3" fill="none"/>'+[14,27,40].map(x=>`<rect x="${x}" y="36" width="9" height="7" fill="#8a6a40"/>`).join('')},
+  tu:{n:'泉邊圖',d:'皮囊裡捲著的一張小圖，畫著泉水和一方石案。點擊可以看。',i:'<rect x="8" y="12" width="44" height="38" fill="#e8dcb8" stroke="#5a4520" stroke-width="2"/><path d="M46,20 L34,24 L38,36 L24,32 L15,42" stroke="#c03a1a" stroke-width="3" fill="none" stroke-dasharray="5 3"/><circle cx="46" cy="20" r="4" fill="#3a88b0"/><path d="M11,46 v-9 h8 v9Z" fill="#8a6a40"/>'},
   yf:{n:'右半枚虎符',d:'另外半隻青銅老虎，剖面上有五個小銅栓。點擊可以看。',i:TIG(1,'#6a8a5a')}
 };
 // ---------- state ----------
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return fresh()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){if(!s.way)s.way=[];return s}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const say=t=>{$('#msg').textContent=t};
 const give=id=>{if(!S.inv.includes(id))S.inv.push(id)};
@@ -324,13 +322,14 @@ function heightView(){note('height');save();modal('崖邊的石碑',`<div class=
 function knotView(){note('knot');save();modal('繩架上的木牌',`<div class="paper">${P('垂繩者注意：')}${P('一、用繩<b>三條</b>接成一條，不多不少。')}${P('二、<b>每打一個結，短去一丈</b>。')}</div><p class="small">菱兒：「三條繩子接成一條，中間要打幾個結呢？」</p>`)}
 function ropeView(){note('rope');save();modal('繩架與轆轤',`<p class="small" style="margin:0">架上掛著六捆麻繩，每捆繫著長度的牌子。挑好繩子接起來，綁上鐵鉤，再搖轆轤放下懸崖。</p>${pickGrid(6,S.r,'r3',3,k=>`<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${13+ROPE[k]}" fill="none" stroke="#d8b878" stroke-width="8"/><circle cx="30" cy="30" r="${13+ROPE[k]}" fill="none" stroke="#8a6430" stroke-width="2" stroke-dasharray="4 4"/></svg><span>${'〇一二三四五六七八九'[ROPE[k]]}丈</span>`)}${row(3,'clr3','全部放回去','press3','搖轆轤放繩')}`)}
 // L4
-function tuView(){note('tu');save();modal('泉邊圖',`<div class="paper">${P('九眼泉畔，舊有石渠，分飲<b>馬、駝、羊</b>三槽。')}${P('引水入<b>魏公先祖坐騎之槽</b>，右符自現。')}${P('其坐騎為何，刻於泉邊臥石。')}${LU}</div><p class="small">菱兒：「出關的人都會在九眼泉裝滿水再走。圖上說的『臥石』，應該是一塊平放的石頭。」</p>`)}
-function slabView(){note('slab');save();modal('臥石上的刻字',`<div class="paper">${P('漢　魏某，酒泉人也。')}${P('是日<b>牽駝</b>出關，同行者皆乘馬，載糧以羊。')}${P('家人送至泉邊，飲畢而別。')}</div><p class="small">字被磨得很淺，要蹲下來才看得清楚。</p>`)}
-const tileSvg=k=>{const m=maskOf(k,S.p[k]),d=[[1,'M30,30 V0'],[2,'M30,30 H60'],[4,'M30,30 V60'],[8,'M30,30 H0']].filter(q=>m&q[0]).map(q=>`<path d="${q[1]}" stroke="#3a2c1a" stroke-width="22"/><path d="${q[1]}" stroke="#7ab8cc" stroke-width="13"/>`).join('');return`<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#a89070"/><circle cx="30" cy="30" r="11" fill="#3a2c1a"/>${d}<circle cx="30" cy="30" r="6.5" fill="#7ab8cc"/></svg>`};
-function flow(){let k=1,inn=1;for(let n=0;n<40;n++){const m=maskOf(k,S.p[k]);if(!(m&inn))return-1;const out=m&~inn;if(out===1){if(k<4)return-1;k-=4;inn=4}else if(out===2){if(k%4===3)return-1;k++;inn=8}else if(out===4){if(k>11)return k-12;k+=4;inn=1}else{if(k%4===0)return-1;k--;inn=2}}return-1}
-function pipeView(){note('pipe');save();
- const cap=(a,c='')=>`<div class="pcap">${a.map(t=>`<span>${t}</span>`).join('')}</div>`;
- modal('泉邊的石渠',`<p class="small" style="margin:0">十六塊方石拼成的石渠，每塊都能轉動。點石塊轉方向，把水從上面引到下面的水槽，再拉開水閘。</p>${cap(['','泉水▼','',''])}<div class="pipes">${S.p.map((_,k)=>`<button data-act="t4" data-i="${k}" class="${stepTip==='t'+k?'tip':''}" aria-label="第${k+1}塊石渠，點擊轉動">${tileSvg(k)}</button>`).join('')}</div>${cap(['馬槽','','駝槽','羊槽'])}${row(4,'','','press4','拉開水閘')}`)}
+function tuView(){note('tu');save();modal('泉邊圖',`<div class="paper">${P('九眼泉畔，有石案一方，上刻<b>大漠水路</b>。')}${P('循<b>魏公先祖出關之路</b>，自泉而至烽燧，右符自現。')}${P('水滿而行：<b>馬二日必飲，羊三日，駝四日</b>。')}${P('先祖所牽何畜，刻於泉邊臥石。')}${LU}</div><p class="small">菱兒：「出關的人都會在九眼泉裝滿水再走。圖上說的『臥石』，應該是一塊平放的石頭。」</p>`)}
+function slabView(){note('slab');save();modal('臥石上的刻字',`<div class="paper">${P('漢　魏某，酒泉人也。')}${P('是日<b>牽駝</b>出關，不乘馬，亦不驅羊。')}${P('家人送至泉邊，囑曰：')}${P('「井旁<b>生蘆葦</b>者，其水甘；井口<b>結白霜</b>者，其水苦，不可飲。」')}</div><p class="small">字被磨得很淺，要蹲下來才看得清楚。</p>`)}
+// map: start 0, wells 1-7, beacon tower 8. RD = [a,b,days]; a white rim means bitter water
+const MP=[[308,140],[248,50],[241,250],[187,142],[146,34],[140,264],[86,138],[66,254],[32,58]];
+const drawNode=(k)=>{const[x,y]=MP[k];return k===0?`<circle cx="${x}" cy="${y}" r="19" fill="#3a90b0" stroke="#2a5a3a" stroke-width="4"/><path d="M${x-10},${y} q5,-5 10,0 t10,0" stroke="#dff4fa" stroke-width="3" fill="none"/>`:k===8?`<path d="M${x-18},${y+18} L${x-11},${y-15} H${x+11} L${x+18},${y+18}Z" fill="#8a6438" stroke="#3a2a14" stroke-width="3"/><path d="M${x-13},${y-15} v-5 h6 v5 h4 v-5 h6 v5 h4 v-5 h6 v5" fill="#8a6438" stroke="#3a2a14" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="17" fill="#9a8460" stroke="#4a3818" stroke-width="3"/><circle cx="${x}" cy="${y}" r="10" fill="#2a6a88" stroke="#3a2a14" stroke-width="2"/>${BAD.includes(k)?Array.from({length:10},(_,q)=>{const a=q*.628;return`<path d="M${(x+16*Math.cos(a)-4).toFixed(1)},${(y+16*Math.sin(a)+3).toFixed(1)} l4,-8 l4,8Z" fill="#fff" stroke="#a8b4bc" stroke-width=".8"/>`}).join(''):[[-14,-4,-20],[-8,-8,-24],[11,-6,-22],[17,-2,-18]].map(([a,b,c])=>`<path d="M${x+a},${y+12} Q${x+a+b/3},${y-6} ${x+a+b/4},${y+c}" stroke="#2f7a2a" stroke-width="3.5" fill="none"/><ellipse cx="${x+a+b/4}" cy="${y+c}" rx="2.6" ry="5.5" fill="#6a4420"/>`).join('')}`};
+const onWay=(a,b)=>{const w=[0,...S.way];return w.some((v,q)=>q&&((v===a&&w[q-1]===b)||(v===b&&w[q-1]===a)))};
+function wayView(){note('way');save();const last=S.way.length?S.way[S.way.length-1]:0;
+ modal('刻著地圖的石案',`<p class="small" style="margin:0">線上的數字，是要走幾天。替魏家祖先排一條路，從右邊的九眼泉走到左上的古烽燧：<b>十天之內到，路上不能沒水喝</b>。點隔壁的井往前走，再點一次就退回來。</p><div class="map"><svg viewBox="0 0 340 292" aria-hidden="true">${RD.map(([a,b])=>`<path d="M${MP[a]} L${MP[b]}" stroke="${onWay(a,b)?'#c03a1a':'#8a6c40'}" stroke-width="${onWay(a,b)?8:4}"/>`).join('')}${MP.map((_,k)=>drawNode(k)).join('')}${RD.map(([a,b,d])=>{const x=(MP[a][0]+MP[b][0])/2,y=(MP[a][1]+MP[b][1])/2;return`<circle cx="${x}" cy="${y}" r="10.5" fill="#f6ecd0" stroke="#5a4520" stroke-width="1.5"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="16" font-weight="700" fill="#2a1c0a">${d}</text>`}).join('')}<text x="313" y="179" text-anchor="middle" font-size="15" font-weight="700" fill="#2a1c0a">九眼泉</text><text x="34" y="27" text-anchor="middle" font-size="15" font-weight="700" fill="#2a1c0a">古烽燧</text></svg>${MP.map(([x,y],k)=>k?`<button data-act="t4" data-i="${k}" style="left:${x/3.4}%;top:${y/2.92}%" class="${last===k?'cur':''}${stepTip==='t'+k?' tip':''}" aria-label="${k===8?'古烽燧':`第${CN[k-1]}口井，${BAD.includes(k)?'井口結著白霜':'旁邊長著蘆葦'}`}"></button>`:'').join('')}</div><p class="small" style="margin:0;text-align:center">已經走了 <b>${wayDays()}</b> 天</p>${row(4,'clr4','從頭排','press4','出發')}`)}
 function yfView(){note('yf');save();modal('右半枚虎符',`<svg viewBox="0 0 60 60" style="display:block;width:120px;margin:auto">${TIG(1,'#6a8a5a')}</svg><p style="margin:4px 0">另外半隻青銅老虎，在西域流落了一千多年。剖面上有五個小銅栓，可以推出來，也可以按進去。</p><p class="small">菱兒：「兩半都到齊了！陸行舟說，兩符相合，乃可啟。去戈壁上的古烽燧吧。」</p>`)}
 // final
 function fitView(){note('fit');save();modal('銅匣上的虎形凹槽',`<p class="small" style="margin:0">匣蓋上有一個老虎形的凹槽。你把左半枚放了進去。右半枚的五個銅栓可以推出（凸）或按進（凹），調好了再合上。</p><p class="small" style="margin:4px 0 0;text-align:center">左半枚</p>${teeth(TEETH,'#5a7a6a',0)}<p class="small" style="margin:0;text-align:center">右半枚</p>${teeth(S.fit,'#6a8a5a',1)}<div class="pick" style="grid-template-columns:repeat(5,1fr);max-width:320px">${S.fit.map((v,k)=>`<button data-act="f5" data-i="${k}" class="${stepTip==='f'+k?'tip':''}" aria-label="第${k+1}個銅栓">${BG(v?'凸':'凹')}</button>`).join('')}</div>${row(5,'','','press5','合上虎符')}`)}
@@ -432,7 +431,7 @@ const LV=[
   <g class="hot" data-id="spring" tabindex="0" aria-label="湧著泉水的水池"><rect x="60" y="270" width="380" height="120" fill="transparent"/><ellipse cx="250" cy="330" rx="180" ry="48" fill="#3a90b0" stroke="#5a7a40" stroke-width="6"/>${[[150,320],[220,344],[290,316],[350,338],[250,308]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="17" ry="6" fill="none" stroke="#dff4fa" stroke-width="3"/>`).join('')}</g>
   <g pointer-events="none">${[40,70,430,456].map((x,k)=>`<path d="M${x},340 q-4,-40 ${k%2?8:-8},-70 M${x+9},340 q0,-34 12,-56" stroke="#5a8030" stroke-width="4" fill="none"/>`).join('')}</g>
   <g class="hot" data-id="tree" tabindex="0" aria-label="老柳樹"><rect x="470" y="110" width="110" height="190" fill="transparent"/><path d="M524,296 q-10,-70 4,-130" stroke="#5a4020" stroke-width="16" fill="none"/>${[-44,-24,0,24,44].map(a=>`<path d="M526,160 q${a},-50 ${a*1.1},70" stroke="#6a9438" stroke-width="13" fill="none" stroke-linecap="round"/>`).join('')}</g>
-  <g class="hot" data-id="pipe" tabindex="0" aria-label="泉邊的石渠和水槽"><rect x="560" y="300" width="250" height="180" fill="transparent"/><path d="M580,310 h170 l20,110 h-210Z" fill="#a89070" stroke="#4a3818" stroke-width="4"/>${[0,1,2,3].map(j=>`<path d="M${576-j*4},${322+j*26} h${180+j*8}" stroke="#6a5434" stroke-width="2"/><path d="M${600+j*46},310 l${-6+j*5},110" stroke="#6a5434" stroke-width="2"/>`).join('')}${['馬','駝','羊'].map((t,k)=>`<rect x="${566+k*76}" y="432" width="58" height="32" fill="${F.c4&&k===1?'#3a90b0':'#7a6448'}" stroke="#3a2a14" stroke-width="4"/>`+T(595+k*76,454,t,16,'#f4e6c4',0)).join('')}</g>
+  <g class="hot" data-id="way" tabindex="0" aria-label="刻著地圖的石案"><rect x="560" y="300" width="250" height="180" fill="transparent"/><path d="M596,400 h40 v66 h-40Z M734,400 h40 v66 h-40Z" fill="#8a7454" stroke="#4a3818" stroke-width="4"/><path d="M592,318 h186 l30,72 h-246Z" fill="#c4ac84" stroke="#4a3818" stroke-width="4"/><path d="M562,390 h246 v18 h-246Z" fill="#a08a64" stroke="#4a3818" stroke-width="4"/><path d="M768,342 L722,330 L690,352 L712,376 L650,374 L622,336 M690,352 L650,374 M722,330 L664,330 L622,336" stroke="#5a4424" stroke-width="3" fill="none"/>${[[768,342],[722,330],[690,352],[712,376],[650,374],[664,330]].map(([x,y],q)=>`<ellipse cx="${x}" cy="${y}" rx="${q?6:10}" ry="${q?4:6}" fill="#3a7a98" stroke="#3a2a14" stroke-width="2"/>`).join('')}<path d="M612,342 l4,-16 h12 l4,16Z" fill="#7a5830" stroke="#3a2a14" stroke-width="2"/>${F.c4?'<path d="M640,398 h90 v10 h-90Z" fill="#2a1c0a"/>':''}</g>
   <g class="hot" data-id="camel" tabindex="0" aria-label="${F.up?'站起來的駱駝':'趴在石板上的駱駝'}"><rect x="170" y="370" width="270" height="160" fill="transparent"/>${F.up?'':'<path d="M210,506 h180 l16,24 h-210Z" fill="#9a8a70" stroke="#4a3c28" stroke-width="3"/>'}${F.up?camel(250,482,1,.95):camel(300,500,0,1.15)}</g>
   ${F.up?`<g class="hot" data-id="slab" tabindex="0" aria-label="刻著字的臥石"><rect x="350" y="480" width="200" height="74" fill="transparent"/><path d="M372,494 h150 l18,44 h-186Z" fill="#b8a888" stroke="#4a3c28" stroke-width="3"/>${[0,1,2].map(j=>`<path d="M${384-j*4},${505+j*11} h${126+j*8}" stroke="#5a4a30" stroke-width="2.5" stroke-dasharray="9 5"/>`).join('')}</g>`:''}
   <g class="hot" data-id="path" tabindex="0" aria-label="往戈壁古烽燧的路"><rect x="820" y="450" width="180" height="110" fill="transparent"/><path d="M820,556 q80,-50 180,-60" stroke="#ecd8ac" stroke-width="34" fill="none"/>${T(912,528,'戈壁古烽燧',15,'#3a2810',1)}</g>`},
@@ -441,7 +440,7 @@ const LV=[
   tree(){sfx.flutter();say('一棵老柳樹，枝條垂到水面上。在戈壁裡看到柳樹，心情都跟著涼快起來。')},
   camel(){sfx.camel();say(S.f.up?'駱駝喝飽了，心滿意足地嚼著嘴巴，對你噴了一口氣。':'一隻駱駝趴在一塊大石板上，嘴唇乾乾的，怎麼叫都不肯起來。牠好像很渴。')},
   slab(){sfx.stone();slabView()},
-  pipe(){if(S.f.c4)return say('泉水沿著石渠，嘩啦啦流進駝槽裡。');sfx.stone();pipeView()},
+  way(){if(S.f.c4)return say('石案的暗格已經打開了，裡面空空的。');sfx.stone();wayView()},
   path(){if(S.f.c4)return finishLevel();say('這條路走進大漠，通往古烽燧。右半枚虎符還沒找到，先別急著走。')}
  },
  use:{spring(s){if(s!=='nang')return;take('nang');give('shui');sfx.splash();say('你把皮囊按進泉水裡，咕嚕咕嚕，裝得滿滿的。');return 1},
@@ -451,7 +450,7 @@ const LV=[
   ['皮囊',['你有一只空的皮囊，旁邊就是泉水。','選取空皮囊，點左邊的泉水。']],
   ['駱駝',['圖上說的臥石，被一隻口渴的駱駝趴在底下。','選取裝滿水的皮囊，點駱駝。']],
   ['臥石',['駱駝站起來了，石板上刻著字。','點下方駱駝旁邊的石板來看。']],
-  ['石渠',['臥石上寫了魏家祖先牽什麼出關，水就要引進那個槽。點石塊轉方向，從上面的泉水一路接到下面。拉開水閘才知道通不通。','祖先「牽駝出關」，所以要引到駝槽。水往右繞一圈，再往左走到底，最後才往下。接不起來的話，可以按「菱兒一步一步教」。']],
+  ['石案',['先弄清楚兩件事：祖先牽的是什麼，能撐幾天；哪幾口井的水不能喝。點右邊的石案排路，再想想兩口甜水井之間要走幾天。','祖先牽的是駱駝，最多撐四天，結白霜的井不能喝。先走到右上那口有蘆葦的井，再穿過兩口苦井，走到中間最下面的甜水井，然後往左，最後到古烽燧，一共十天。也可以按「菱兒一步一步教」。']],
   ['古烽燧',['兩半虎符都到齊了。','點右下角的路，走進大漠。']]]
 },
 {name:'戈壁古烽燧',final:1,
@@ -479,7 +478,7 @@ const LV=[
 const t1Tip=()=>S.s1.some((v,k)=>v!==S1_OK[k])?'clr1':S.s1.length>=4?'press1':'p'+S1_OK[S.s1.length];
 const t2Tip=()=>{const q=S.g.findIndex((v,k)=>v!==GOAT_OK[k]);return q<0?'press2':(S.g[q]<GOAT_OK[q]?'u':'d')+q};
 const t3Tip=()=>{if(S.r.some(v=>!ROPE_OK.includes(v)))return'clr3';const n=ROPE_OK.find(v=>!S.r.includes(v));return n==null?'press3':'p'+n};
-const t4Tip=()=>{const q=PATH.find(([k,m])=>maskOf(k,S.p[k])!==m);return q?'t'+q[0]:'press4'};
+const t4Tip=()=>{let q=0;while(q<S.way.length&&S.way[q]===WAY[q])q++;return q<S.way.length?'t'+S.way[S.way.length-1]:q<WAY.length?'t'+WAY[q]:'press4'};
 const t5Tip=()=>{const q=S.fit.findIndex((v,k)=>v===TEETH[k]);return q<0?'press5':'f'+q};
 const t6Tip=()=>{const q=S.fire.findIndex((v,k)=>v!==FIRE_OK[k]);return q<0?'press6':'b'+q};
 const need=(list,view)=>{for(const[n,t]of list)if(!S.notes[n]){stepTip=null;save();view();say('菱兒：「'+t+'」');return 1}return 0};
@@ -518,14 +517,21 @@ $('#mbody').addEventListener('click',e=>{
    if(need([['bu','石穴在多高的地方？先看看包虎符的布條。'],['height','懸崖有多高？崖邊的石碑上有寫。'],['knot','接繩子有規矩，看看繩架旁邊的木牌。']],ropeView))return;
    stepTip=t3Tip();save();ropeView();
    return say(stepTip==='clr3'?'菱兒：「這樣長度不對，全部放回去再挑。」':stepTip==='press3'?'菱兒：「三、四、六，加起來十三丈，打兩個結剩十一丈，剛剛好。搖轆轤！」':'菱兒：「十七丈減六丈，要垂十一丈。三條繩子打兩個結，會短兩丈，所以總共要十三丈。拿'+'〇一二三四五六七八九'[ROPE[+stepTip.slice(1)]]+'丈的。」')}
-  // L4 channel
-  if(a==='t4'){S.p[i]=(S.p[i]+1)%4;sfx.stone();if(stepTip)stepTip=t4Tip();save();return pipeView()}
-  if(a==='press4'){if(flow()===2)return win('c4',['yf'],sfx.splash,'泉水沿著石渠轉了好幾個彎，嘩啦啦流進駝槽。槽底的泥沙被沖開，一塊石板浮了起來，底下躺著另外半隻青銅老虎——右半枚虎符！');
-   return miss(sfx.splash,'你拉開水閘，泉水流了一陣子，什麼也沒發生。你把水閘關了回去。')}
+  // L4 desert route
+  if(a==='t4'){const last=S.way.length?S.way[S.way.length-1]:0;
+   if(i===last)S.way.pop();
+   else if(S.way.includes(i))return say('這口井已經走過了。要改路，就從最後一口開始，一口一口退回來。');
+   else if(!RD.some(([p,q])=>(p===last&&q===i)||(q===last&&p===i)))return say('這兩個地方中間沒有路，要一口井一口井往前走。');
+   else S.way.push(i);
+   sfx.stone();if(stepTip)stepTip=t4Tip();save();return wayView()}
+  if(a==='clr4'){S.way=[];sfx.stone();if(stepTip)stepTip=t4Tip();save();return wayView()}
+  if(a==='press4'){if(S.way[S.way.length-1]!==8)return say('路還沒有排到古烽燧。');
+   if(wayOk())return win('c4',['yf'],sfx.unlock,'你把手按在古烽燧上。石案上的路線一節一節沉了下去，「喀」的一聲，案底的暗格彈開，裡面躺著另外半隻青銅老虎——右半枚虎符！');
+   S.way=[];return miss(sfx.stone,'你照著這條路，在心裡走了一遍。不行，這樣到不了，要重新排。')}
   if(a==='h4'){S.hints['4-step']=1;sfx.radio();
-   if(need([['tu','水要引到哪個槽？先看看背包裡的泉邊圖。'],['slab','魏家祖先騎的是什麼？刻在泉邊的臥石上。好像被駱駝擋住了。']],pipeView))return;
-   stepTip=t4Tip();save();pipeView();
-   return say(stepTip==='press4'?'菱兒：「水路全部接通了，拉開水閘！」':'菱兒：「祖先牽駝出關，要引到駝槽。一直點亮起來的那塊石頭，轉到水路接起來為止。」')}
+   if(need([['tu','水能撐幾天？先看看背包裡的泉邊圖。'],['slab','魏家祖先牽的是什麼？哪些井水能喝？都刻在泉邊的臥石上。好像被駱駝擋住了。']],wayView))return;
+   const off=S.way.some((v,q)=>v!==WAY[q]);stepTip=t4Tip();save();wayView();
+   return say(stepTip==='press4'?'菱兒：「剛好十天，中間也沒有超過四天沒水喝。出發！」':off?'菱兒：「這樣走，水會不夠，或是太慢。先退回來。」':BAD.includes(+stepTip.slice(1))?'菱兒：「這口井結了白霜，不能喝，只是路過。水還夠撐到下一口。」':stepTip==='t8'?'菱兒：「水夠了，一口氣走到古烽燧！」':'菱兒：「駱駝可以撐四天。先走到亮起來的那口井，長著蘆葦，可以喝水。」')}
   // Final: tally, then beacon fires
   if(a==='f5'){S.fit[i]=S.fit[i]?0:1;sfx.clink();if(stepTip)stepTip=t5Tip();save();return fitView()}
   if(a==='press5'){if(S.fit.every((v,k)=>v!==TEETH[k])){S.f.fit=1;take('zf');take('yf');stepTip=null;save();render();sfx.clink();setTimeout(sfx.unlock,500);fireView();say('「喀」的一聲，兩半虎符密密地合在一起，看不出一點縫。等了一千多年，老虎終於完整了。匣前的沙子滑開，露出三個小火盆。');return}
@@ -587,7 +593,7 @@ function notebook(){
   add('關城',[[N.rec,'陸行舟的信','<p>魏公先祖漢時持虎符右半出關，左半留家，約歸日相合，未還。左符藏關內，右符藏關外，兩符相合乃可啟。引在燕鳴之牆，以石叩磚，依燕子歸途。</p>'],[N.sign,'擊石燕鳴','<p>燕子先出西門，再繞北邊，飛過東邊，從南邊歸來。</p>'],[N.tile,'四方神獸','<p>東青龍、西白虎、南朱雀、北玄武（龜）。</p>'],[N.bk,'《武經總要》抄頁','<p>平安一火；聞警鼓二火；見煙塵三火；見賊燒柴籠。</p>']]);
   add('懸壁長城',[[N.tie,'築城帳條','<p>羊十二隻，一趟運磚三十一塊。大羊幾隻？小羊幾隻？</p>'],[N.yang,'石羊','<p>大羊背三塊磚，小羊背兩塊磚。</p>'],[N.zf,'左半枚虎符','<p>剖面：'+TEETH.map(v=>v?'凸':'凹').join('、')+'。</p>']]);
   add('長城第一墩',[[N.bu,'舊布條','<p>石穴在崖間，去水六丈，自崖頂垂繩取之。</p>'],[N.height,'崖邊石碑','<p>崖頂至水面十七丈。</p>'],[N.knot,'繩架木牌','<p>用繩三條；每打一個結，短去一丈。</p>'],[N.rope,'六捆麻繩','<p>'+ROPE.map(v=>'〇一二三四五六七八九'[v]+'丈').join('、')+'。</p>']]);
-  add('九眼泉',[[N.tu,'泉邊圖','<p>引水入魏公先祖坐騎之槽，坐騎為何，刻於泉邊臥石。</p>'],[N.slab,'臥石刻字','<p>魏某牽駝出關，同行者乘馬，載糧以羊。</p>'],[N.yf,'右半枚虎符','<p>五個銅栓可以推出或按進。</p>']]);
+  add('九眼泉',[[N.tu,'泉邊圖','<p>循魏公先祖出關之路，自泉而至烽燧。水滿而行：馬二日必飲，羊三日，駝四日。</p>'],[N.slab,'臥石刻字','<p>牽駝出關，不乘馬，亦不驅羊。井旁生蘆葦者甘；井口結白霜者苦，不可飲。</p>'],[N.way,'石案','<p>從九眼泉走到古烽燧，十天之內要到。</p>'],[N.yf,'右半枚虎符','<p>五個銅栓可以推出或按進。</p>']]);
   add('戈壁古烽燧',[[S.f.fit,'銅匣上的字','<p>昔聞鼓而出關，中見塵而失路，今還家矣，報與親人知。</p>']]);
   modal('尋寶手記',sec.join('')||'<p>還沒有記下任何線索。</p>');
 }
@@ -615,7 +621,7 @@ setInterval(()=>{if(S.f['intro'+S.lv]&&!S.f.won&&!document.hidden){S.t++;if(S.t%
 const rank=()=>{const n=Object.keys(S.hints).length;return n===0?'傳奇尋寶人':n<=3?'老練的尋寶人':n<=8?'默契十足的搭檔':'還好有菱兒'};
 function levelDone(){
   const n=S.lv,nx=LV[n+1];
-  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['燕鳴牆開了','石欄的石板開了','皮囊鉤上來了','泉水流進駝槽了'][n]}</p></div><p>${['燕子歸途是西、北、東、南，換成神獸就是虎、龜、龍、雀。牆裡是幾頁《武經總要》和一張築城帳條。','大羊七隻、小羊五隻，共十二隻羊、三十一塊磚。石板底下是左半枚虎符。','懸崖十七丈減六丈，要垂十一丈；加上兩個結，三條繩子共十三丈：三、四、六丈。皮囊裡捲著一張泉邊圖。','魏家祖先牽駝出關，泉水要引進駝槽。槽底是右半枚虎符。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
+  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['燕鳴牆開了','石欄的石板開了','皮囊鉤上來了','石案的暗格開了'][n]}</p></div><p>${['燕子歸途是西、北、東、南，換成神獸就是虎、龜、龍、雀。牆裡是幾頁《武經總要》和一張築城帳條。','大羊七隻、小羊五隻，共十二隻羊、三十一塊磚。石板底下是左半枚虎符。','懸崖十七丈減六丈，要垂十一丈；加上兩個結，三條繩子共十三丈：三、四、六丈。皮囊裡捲著一張泉邊圖。','魏家祖先牽駝出關，駱駝能撐四天。避開結白霜的苦井，十天走到古烽燧。石案的暗格裡是右半枚虎符。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
 }
 function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let cv=document.getElementById('fx');if(!cv){cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv)}
  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,g=cv.getContext('2d'),d=devicePixelRatio,cols=['#ffd77a','#d8452c','#f0b632','#3fa66a','#3a78c8'];
