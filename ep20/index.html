@@ -136,7 +136,7 @@ ul.rules{margin:6px 0;padding-left:20px;line-height:1.6}
 .cargo{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.cargo button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:3px 0;font-size:14px}
 .cargo svg{width:46px;height:46px}.cargo button.cur{outline:3px solid #fff0b0;outline-offset:-3px}.cargo button.tip{background:var(--fire);color:#1a1004}.cargo button:disabled{opacity:.3}
 .studs{text-align:center;margin:8px 0}.studs em,.grille em{font:700 18px "Noto Serif TC",serif;color:var(--carve)}.studs div{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin-top:4px}
-.studs button{height:72px;min-width:0;padding:0;border-radius:50%;font:700 22px "Noto Serif TC",serif;background:#3a2216;color:#b89880;border:3px solid #14080a;box-shadow:inset 0 5px 10px #0009}.studs button.on{background:#e0b458;color:#3a2008;box-shadow:0 4px 0 #6a4a14}
+.studs em{font-size:15px;line-height:1.2}.studs div{grid-template-columns:repeat(3,70px)!important;gap:4px!important;margin-top:0!important}.studs button{height:46px;min-height:0;min-width:0;padding:0;border-radius:5px;font:700 18px "Noto Serif TC",serif;background:#3a2216;color:#b89880;border:2px solid #14080a}.studs button.h1{background:#b4442e;color:#fff0d8}.studs button.h2{background:#d0704a;color:#2a0e04}.studs button.h3{background:#e8b860;color:#2a1604}
 .studs button.tip,.oils button.tip,.bank button.tip,.chars button.tip,.tray button.tip,.wins button.tip{box-shadow:0 0 0 4px var(--fire),0 0 16px var(--fire)}
 .oils{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.oils span{display:flex;justify-content:space-between;padding:6px 12px;border:1px solid #a88a58;border-radius:6px;font-size:19px}.oils i{font-style:normal}
 .bank{padding:6px 8px;border-radius:8px;background:#4a4438;min-height:92px}.bank em{font-style:normal;font-size:14px;color:#f0e0b8}.bank div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
@@ -243,10 +243,9 @@ const KEY='zijin-v1';
 const $=s=>document.querySelector(s);
 const CN='一二三四五六七八九十';
 const PG='壹貳參肆';
-// L1: nine studs; pressing one flips it and its neighbours. Target: plan of the Meridian Gate, open to the south (north on top)
-const S1_OK=[1,1,1,1,0,1,1,0,1];
-const flip=(s,i)=>s.map((v,k)=>{const d=Math.abs((k/3|0)-(i/3|0))+Math.abs(k%3-i%3);return d<2?1-v:v});
-const solve1=s=>{let best=null;for(let m=0;m<512;m++){let t=s;const o=[];for(let i=0;i<9;i++)if(m>>i&1){t=flip(t,i);o.push(i)}if(t.every((v,k)=>v===S1_OK[k])&&(!best||o.length<best.length))best=o}return best};
+// L1: build the Meridian Gate from its drawings. 3x3 plan, north on top; the number is how many blocks are stacked on a square
+const S1_OK=[1,3,1,1,0,1,2,0,2];
+const sum1=s=>s.reduce((a,v)=>a+v,0);
 // L2: four people, one lantern, at most two at a time, the slower one sets the oil used
 const PP=['抄書人','船匠','漁夫','老石匠'],COST=[1,2,5,8],OIL=15;
 const fresh2=()=>({at:[0,0,0,0],lamp:0,oil:OIL});
@@ -382,12 +381,16 @@ const NOTE=t=>`<p class="small" style="color:#c0aea0">註：${t}</p>`;
 const LU='<p class="small" style="text-align:right;margin:0;color:#6a5030">——陸行舟</p>';
 const tp=k=>stepTip===k?' tip':'';
 const row=(n,clr,clrT,ok,okT)=>`<div class="row c">${clr?`<button data-act="${clr}" class="${tp(clr)}">${clrT}</button>`:''}<button data-act="${ok}" class="main${tp(ok)}">${okT}</button><button data-act="h${n}">📻 菱兒一步一步教</button></div>`;
-function recView(){note('rec');save();modal('角樓舊信',`<div class="paper">${P('余奉命記錄航行之事。凡船匠、石匠、漁夫之名，上官皆命刪去，只留國威與貢品。')}${P('<b>《永樂大典》無所不收，獨無此輩之名。</b>余心不平，別錄一冊，藏於皇城<b>西北之角</b>。')}${P('欲尋之，先至<b>午門</b>。木匣九釘，<b>使凸者如城門之形</b>，則匣自開。')}${LU}</div><p class="small">菱兒：「上官就是陸行舟的長官。《永樂大典》是永樂皇帝下令編的大百科全書，有兩萬多卷，一萬一千多冊。」</p>${NOTE('《永樂大典》是真的；陸行舟、他的長官和這封信都是虛構的。')}`)}
+function recView(){note('rec');save();modal('角樓舊信',`<div class="paper">${P('余奉命記錄航行之事。凡船匠、石匠、漁夫之名，上官皆命刪去，只留國威與貢品。')}${P('<b>《永樂大典》無所不收，獨無此輩之名。</b>余心不平，別錄一冊，藏於皇城<b>西北之角</b>。')}${P('欲尋之，先至<b>午門</b>。匣蓋九格，<b>疊木十一塊，成此門之形</b>，<b>兩臂以最南為高</b>，匣自開。')}${LU}</div><p class="small">菱兒：「上官就是陸行舟的長官。《永樂大典》是永樂皇帝下令編的大百科全書，有一萬一千多冊。」</p>${NOTE('《永樂大典》是真的；陸行舟、他的長官和這封信都是虛構的。')}`)}
 // L1
-const gateSvg=`<svg viewBox="0 0 240 200" style="max-width:260px;width:100%"><rect x="6" y="6" width="228" height="188" rx="6" fill="#e8dcb8" stroke="#5a4520" stroke-width="3"/><path d="M50,50 H190 V160 H150 V94 H90 V160 H50Z" fill="#a83a28" stroke="#4a140c" stroke-width="3"/><g font-family="Noto Serif TC,serif" font-weight="700" font-size="20" fill="#3a2410" text-anchor="middle"><text x="120" y="38">北</text><text x="120" y="186">南</text><text x="28" y="112">西</text><text x="212" y="112">東</text></g><text x="120" y="80" text-anchor="middle" font-family="Noto Serif TC,serif" font-size="17" fill="#fff0d0">城樓</text></svg>`;
-function paiView(){note('pai');save();modal('午門平面圖',`<div class="view" style="text-align:center">${gateSvg}</div><p>說明牌上畫著從天上往下看的午門：中間是城樓，左右兩邊的城牆往南伸出來，像兩隻張開的手臂。</p><p class="small">菱兒：「所以古人說午門像一個『凹』字。不過這張圖把北邊畫在上面，缺口就朝下了。」</p>`)}
+const gateSvg=`<svg viewBox="0 0 400 214" style="max-width:400px;width:100%"><rect x="4" y="4" width="392" height="206" rx="6" fill="#e8dcb8" stroke="#5a4520" stroke-width="3"/><g font-family="Noto Serif TC,serif" font-weight="700" fill="#3a2410" text-anchor="middle"><text x="102" y="28" font-size="17">從天上往下看</text><text x="298" y="28" font-size="17">站在南邊往北看</text><text x="102" y="52" font-size="16">北</text><text x="102" y="200" font-size="16">南</text><text x="26" y="124" font-size="16">西</text><text x="178" y="124" font-size="16">東</text><text x="226" y="200" font-size="16">西</text><text x="370" y="200" font-size="16">東</text></g><g fill="#a83a28" stroke="#4a140c" stroke-width="2.5">${[0,1,2,3,5,6,8].map(k=>`<rect x="${42+k%3*40}" y="${60+(k/3|0)*40}" width="40" height="40"/>`).join('')}${[2,3,2].map((n,c)=>Array.from({length:n},(_,j)=>`<rect x="${238+c*40}" y="${140-j*40}" width="40" height="40"/>`).join('')).join('')}</g><path d="M208,20 V196" stroke="#a08a58" stroke-width="2" stroke-dasharray="6 5"/></svg>`;
+function paiView(){note('pai');save();modal('午門的兩張圖',`<div class="view" style="text-align:center">${gateSvg}</div><p>左圖從天上往下看，看得出<b>哪幾格有蓋東西</b>。右圖從正面看，看得出<b>每一行最高的地方有幾層</b>。</p><p class="small">菱兒：「古人說午門像一個『凹』字，左右兩邊的城牆往南伸，像張開的手臂。這張圖把北邊畫在上面，所以缺口朝下。」</p>`)}
+// the little gate seen from the south, a bit from above; north rows are drawn first
+const model=s=>{const W=46,H=22,X=13,Y=17,o=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=42+c*W+(2-r)*X,y=118-(2-r)*Y,v=s[r*3+c];if(!v)continue;for(let h=0;h<v;h++){const t=y-(h+1)*H;o.push(`<path d="M${x},${t} h${W} v${H} h${-W}Z" fill="#b4442e"/><path d="M${x+W},${t} l${X},${-Y} v${H} l${-X},${Y}Z" fill="#7a2418"/><path d="M${x},${t} l${X},${-Y} h${W} l${-X},${Y}Z" fill="${h===v-1?'#d8a848':'#c85a3c'}"/>`)}}
+ const g=[];for(let k=0;k<4;k++)g.push(`<path d="M${42+k*W},118 l${3*X},${-3*Y} M${42+k*X},${118-k*Y} h${3*W}"/>`);
+ return`<svg viewBox="0 0 270 126" style="display:block;width:100%;max-width:270px;margin:0 auto" aria-hidden="true"><path d="M42,118 l${3*X},${-3*Y} h${3*W} l${-3*X},${3*Y}Z" fill="#8a5a2c"/><g stroke="#4a2c12" stroke-width="1.5">${g.join('')}</g><g stroke="#3a1008" stroke-width="1.5" stroke-linejoin="round">${o.join('')}</g></svg>`};
 function xiaView(){note('xia');save();
- modal('九顆釘的木匣',`<p class="small" style="margin:0">按一顆釘，它自己和上下左右的釘都會跟著改變：凹的凸起來，凸的凹下去。匣蓋上緣刻著「北」。排好了，再扣一下門環。</p><div class="studs"><em>北</em><div>${S.s1.map((v,q)=>`<button data-act="k1" data-i="${q}" class="${v?'on':''}${tp('k'+q)}" aria-label="第${q/3+1|0}排第${q%3+1}顆，${v?'凸':'凹'}">${v?'凸':'凹'}</button>`).join('')}</div></div>${row(1,'clr1','全部回到凹','press1','扣門環')}`)}
+ modal('匣蓋上的小城門',`<p class="small" style="margin:0">匣蓋上有九個方格。點一格就疊上一塊木頭，<b>最多三層</b>，再點一次會全部拿掉。照午門的樣子蓋好，再扣一下門環。</p>${model(S.s1)}<div class="studs"><em>北</em><div>${S.s1.map((v,q)=>`<button data-act="k1" data-i="${q}" class="${v?'on h'+v:''}${tp('k'+q)}" aria-label="第${q/3+1|0}排第${q%3+1}格，${v}層">${v?v+' 層':'空'}</button>`).join('')}</div><em>南</em></div><p style="text-align:center;margin:0">已經用了 <b>${sum1(S.s1)}</b> 塊木頭</p>${row(1,'clr1','全部拿掉','press1','扣門環')}`)}
 // L2
 function duView(){note('du');save();modal('渡橋帖',`<div class="paper">${P('宮城將成。一夜，四人欲過金水橋，只有<b>一盞燈</b>。')}${P('橋窄，<b>一次至多二人</b>。過橋必提燈，過去之後，要有人把燈送回來。')}${P('二人同行，<b>依慢者計油</b>。')}${P('燈油<b>十五格</b>，恰可盡渡。')}${LU}</div><p class="small">菱兒：「『依慢者計油』就是兩個人一起走，要等走得慢的那一個，燈油照他的算。」</p>`)}
 function lanView(){note('lan');save();modal('橋欄上的刻字',`<div class="paper">${P('過橋一趟，所耗燈油：')}<div class="oils">${PP.map((n,k)=>`<span><b>${n}</b><i>${CN[COST[k]-1]}格</i></span>`).join('')}</div></div><p class="small">菱兒：「老石匠搬了一輩子石頭，腳受過傷，所以走得最慢。」</p>`)}
@@ -406,7 +409,7 @@ function cageView(){note('cage');save();const p=S.s4,u=used(p),cur=p[p.length-1]
 // final
 function jiaoView(){note('jiao');save();modal('角樓帖',`<div class="paper">${P('格板有<b>缺角</b>，蓋於字盤之上，四字自現。')}${P('缺角先對<b>此樓所在之方</b>，然後<b>順著日影</b>而轉。一轉一讀，四讀而畢。')}${P('每讀，必得一方。<b>依所讀之序開窗</b>，窗盡開，則匣開。')}${LU}</div><p class="small">菱兒：「日影就是日晷上的影子，它跟時鐘的指針轉同一個方向。這座樓在皇城的哪一角？陸行舟的信一開始就說過喔。」</p>`)}
 function panView(){note('pan');save();const h=holes(S.r5),nx=[0,3,3,0][S.r5],ny=[0,0,3,3][S.r5];
- modal('十六字的字盤',`<p class="small" style="margin:0">木格板蓋在字盤上，只露出四個字，從上往下讀。按「轉格板」，會順時針轉四分之一圈。依序開四扇窗，再推木匣。</p><div class="grille"><em class="n">北</em><em class="w">西</em><div>${PAN.map((c,k)=>`<span class="${h.includes(k)?'hole':''}${k===ny*4+nx?' k'+S.r5:''}">${h.includes(k)?c:''}</span>`).join('')}</div><em class="e">東</em><em class="s">南</em></div><div class="row c" style="align-items:center;margin:4px 0"><span>缺角對著：<b>${NC[S.r5]}</b></span><button data-act="turn5" class="${tp('turn5')}">↻ 轉格板</button></div><div class="wins">${[...DIR].map((d,k)=>`<button data-act="k5" data-i="${k}" class="${S.s5.includes(k)?'on':''}${tp('k'+k)}">${d}窗<i>${S.s5.includes(k)?'第'+CN[S.s5.indexOf(k)]:'關著'}</i></button>`).join('')}</div>${row(5,'clr5','窗全關上','press5','推木匣')}`)}
+ modal('十六字的字盤',`<p class="small" style="margin:0">洞裡露出的四個字，從上往下讀，就是一句話，<b>每句都藏著一個方向</b>。格板每轉一次就換一句，一共四句。<b>照四句的先後，打開那個方向的窗</b>，再推木匣。從哪一句讀起，看角樓帖。</p><div class="grille"><em class="n">北</em><em class="w">西</em><div>${PAN.map((c,k)=>`<span class="${h.includes(k)?'hole':''}${k===ny*4+nx?' k'+S.r5:''}">${h.includes(k)?c:''}</span>`).join('')}</div><em class="e">東</em><em class="s">南</em></div><div class="row c" style="align-items:center;margin:4px 0"><span>缺角對著：<b>${NC[S.r5]}</b></span><button data-act="turn5" class="${tp('turn5')}">↻ 轉格板</button></div><div class="wins">${[...DIR].map((d,k)=>`<button data-act="k5" data-i="${k}" class="${S.s5.includes(k)?'on':''}${tp('k'+k)}">${d}窗<i>${S.s5.includes(k)?'第'+CN[S.s5.indexOf(k)]:'關著'}</i></button>`).join('')}</div>${row(5,'clr5','窗全關上','press5','推木匣')}`)}
 function finishLevel(){if(S.f['done'+S.lv])return levelDone();S.f['done'+S.lv]=1;sfx.pick();setTimeout(chime,150);render();levelDone()}
 const LOCK='陸行舟留在這裡的東西還沒找到，先別急著走。';
 const pathHot=(n,t)=>`<g class="hot" data-id="path" tabindex="0" aria-label="往${n}的路"><rect x="800" y="440" width="190" height="110" fill="transparent"/>${road(n,902,522)}</g>`;
@@ -422,7 +425,7 @@ const LV=[
   ${pave(344,'#b8b2a2','#98927f')}
   <g class="hot" data-id="niao" tabindex="0" aria-label="繞著城樓飛的燕子"><rect x="640" y="30" width="190" height="80" fill="transparent"/>${[[660,60],[700,86],[740,50],[778,92]].map(([x,y])=>`<path d="M${x-15},${y-7} q10,1 15,8 q5,-7 15,-8 q-9,7 -13,12 l-2,7 -2,-7 q-4,-5 -13,-12Z" fill="#22262e"/>`).join('')}</g>
   <g class="hot" data-id="pai" tabindex="0" aria-label="午門的說明牌"><rect x="80" y="370" width="170" height="150" fill="transparent"/><path d="M100,520 V396 M230,520 V396" stroke="#4a3018" stroke-width="9"/><rect x="88" y="384" width="154" height="92" rx="4" fill="#e8dcb8" stroke="#4a3018" stroke-width="5"/><path d="M118,400 h94 v62 h-24 v-36 h-46 v36 h-24Z" fill="#a83a28"/></g>
-  <g class="hot" data-id="xia" tabindex="0" aria-label="九顆釘的木匣"><rect x="400" y="366" width="200" height="160" fill="transparent"/><path d="M420,520 V470 h160 v50" fill="#6a4422" stroke="#2e1a0a" stroke-width="4"/><path d="M430,470 V${F.c1?410:382} h140 v${F.c1?60:88}Z" fill="#8a5a2c" stroke="#2e1a0a" stroke-width="4"/>${F.c1?'<path d="M430,410 l14,-34 h112 l14,34Z" fill="#5a3818" stroke="#2e1a0a" stroke-width="4"/>':S.s1.map((v,k)=>`<circle cx="${462+k%3*38}" cy="${400+(k/3|0)*26}" r="${v?10:8}" fill="${v?'#e0b860':'#3a2410'}" stroke="#2e1a0a" stroke-width="2"/>`).join('')}<path d="M486,494 a14,12 0 1 0 28,0" fill="none" stroke="#b89a5a" stroke-width="5"/></g>
+  <g class="hot" data-id="xia" tabindex="0" aria-label="匣蓋有九格的木匣"><rect x="400" y="366" width="200" height="160" fill="transparent"/><path d="M420,520 V470 h160 v50" fill="#6a4422" stroke="#2e1a0a" stroke-width="4"/><path d="M430,470 V${F.c1?410:382} h140 v${F.c1?60:88}Z" fill="#8a5a2c" stroke="#2e1a0a" stroke-width="4"/>${F.c1?'<path d="M430,410 l14,-34 h112 l14,34Z" fill="#5a3818" stroke="#2e1a0a" stroke-width="4"/>':S.s1.map((v,k)=>`<rect x="${444+k%3*38}" y="${389+(k/3|0)*24}" width="34" height="21" fill="${['#3a2410','#b4442e','#d0704a','#e8b860'][v]}" stroke="#2e1a0a" stroke-width="2"/>`).join('')}<path d="M486,494 a14,12 0 1 0 28,0" fill="none" stroke="#b89a5a" stroke-width="5"/></g>
   ${liangHot(700,538)}${pathHot('內金水橋')}`},
  on:{
   men(){say('高大的紅色城牆，上面是黃瓦的城樓。菱兒：「午門是紫禁城的正門，永樂十八年蓋好的。大門上的釘子，九排九顆，一共八十一顆。」')},
@@ -435,8 +438,8 @@ const LV=[
  use:{},
  stage:()=>S.f.c1?3:!S.notes.rec?0:!S.notes.pai?1:2,
  hints:[['角樓舊信',['小梁家傳的信，在你的背包裡。','點下方道具欄的第一個道具來看。']],
-  ['城門的形狀',['凸起來的釘，要排成城門的形狀。從天上往下看，午門長什麼樣子？','點左下方的說明牌。北邊在上面：上面一整排，加上左右兩邊。']],
-  ['九顆釘',['要凸起來的是：上面一整排、左邊一整排、右邊一整排，一共七顆。只有正中間和最下面中間那兩顆是凹的。','每一顆釘按兩次就等於沒按，順序也沒有關係。所以只要想「哪幾顆要按」就好：答案是六顆，中間一整排和最下面一整排。也可以按「菱兒一步一步教」。']],
+  ['午門的形狀',['匣蓋上要用木塊蓋出一座小午門。真正的午門長什麼樣子？','點左下方的說明牌。左圖看哪幾格要蓋，右圖看每一行最高有幾層。']],
+  ['蓋城門',['先看左圖：九格裡有兩格是空的。再看右圖：中間那一行最高三層，左右兩行最高兩層。信上還說了一共幾塊，和哪裡比較高。','中間那一行只有最北邊一格有蓋，所以那一格是三層。左右兩行的兩層都在最南邊，其他四格各一層，加起來剛好十一塊。也可以按「菱兒一步一步教」。']],
   ['內金水橋',['木匣裡有一張渡橋帖。','點右下方的路，前往內金水橋。']]]
 },
 {name:'內金水橋',
@@ -565,7 +568,7 @@ const LV=[
   ['寶藏',['寶藏到手了！','']]]
 }];
 // ---------- step-helper tips ----------
-const t1Tip=()=>{const r=solve1(S.s1);return r.length?'k'+r[0]:'press1'};
+const t1Tip=()=>{const q=[1,6,8,0,2,3,5,4,7].find(k=>S.s1[k]!==S1_OK[k]);return q==null?'press1':'k'+q};
 const t2Tip=()=>{const r=solve2(S.s2);if(!r)return'clr2';if(!r.length)return'press2';const x=S.q2.find(k=>!r[0].includes(k));if(x!=null)return'k'+x;const y=r[0].find(k=>!S.q2.includes(k));return y!=null?'k'+y:'go2'};
 const t3Tip=()=>{const b=S.s3.findIndex((t,k)=>t&&t!==S3_OK[k]);if(b>=0)return's'+b;const e=S.s3.findIndex(t=>!t);if(e<0)return'press3';return S.q3?'s'+S3_OK.indexOf(S.q3):'k'+S3_OK[e]};
 const t4Tip=()=>{const p=S.s4;if(!p.length)return'k'+START;if(p[0]!==START)return'clr4';const r=solve4(p);if(!r)return'bk4';return r.length?'k'+r[0]:'press4'};
@@ -579,14 +582,14 @@ $('#mbody').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const i=+b.dataset.i,a=b.dataset.act;
   const upd=(tip,view)=>{if(stepTip)stepTip=tip();save();return view()};
   // L1 studs
-  if(a==='k1'){S.s1=flip(S.s1,i);sfx.wood();return upd(t1Tip,xiaView)}
+  if(a==='k1'){S.s1[i]=(S.s1[i]+1)%4;sfx.wood();return upd(t1Tip,xiaView)}
   if(a==='clr1'){S.s1=Array(9).fill(0);sfx.wood();return upd(t1Tip,xiaView)}
-  if(a==='press1'){if(!S.s1.some(Boolean))return say('九顆釘都還是凹的。');
+  if(a==='press1'){if(!S.s1.some(Boolean))return say('匣蓋上還沒有蓋東西。');
    if(S1_OK.every((v,k)=>S.s1[k]===v))return win('c1',['du'],sfx.knock,'門環「叩、叩」兩聲，匣蓋彈開了。裡面有一張舊紙條，畫著一盞燈和一座橋。小梁睜大眼睛：「這個匣子在我們家放了六百年，今天第一次打開！」');
-   S.s1=Array(9).fill(0);return miss(sfx.knock,'門環響了兩聲，九顆釘一起縮了回去。')}
+   S.s1=Array(9).fill(0);return miss(sfx.knock,'門環響了兩聲，木塊全部從匣蓋上滑了下來。')}
   if(a==='h1'){S.hints['1-step']=1;sfx.radio();
-   if(need([['rec','凸起來的釘要排成什麼樣子？先看看背包裡的角樓舊信。'],['pai','城門是什麼形狀？旁邊有一塊說明牌。']],xiaView))return;
-   stepTip=t1Tip();save();xiaView();return say(stepTip==='press1'?'菱兒：「排好了，扣一下門環。」':'菱兒：「上面一整排，加上左右兩邊，都要凸起來。按亮起來的這一顆。」')}
+   if(need([['rec','匣蓋上要蓋什麼？一共幾塊？先看看背包裡的角樓舊信。'],['pai','午門長什麼樣子？旁邊有一塊說明牌。']],xiaView))return;
+   stepTip=t1Tip();save();xiaView();return say(stepTip==='press1'?'菱兒：「蓋好了，扣一下門環。」':(q=>`菱兒：「${q===1?'中間那一行只有這一格有蓋，所以它就是最高的':q===6||q===8?'兩臂的高處在最南邊':q===4||q===7?'這一格是缺口，不蓋東西':'剩下的都矮一點'}，${S1_OK[q]?'要'+CN[S1_OK[q]-1]+'層':'要空著'}。點亮起來的這一格。」`)(+stepTip.slice(1)))}
   // L2 bridge
   if(a==='k2'){if(S.s2.at[i]!==S.s2.lamp){sfx.nope();return say('燈不在這一岸，沒有燈不能過橋。')}
    if(S.q2.includes(i))S.q2=S.q2.filter(k=>k!==i);else{if(S.q2.length>1){sfx.nope();return say('橋很窄，一次最多兩個人。')}S.q2.push(i)}
@@ -684,7 +687,7 @@ function render(){
 function notebook(){
   const N=S.notes,sec=[];
   const add=(lv,list)=>{const l=list.filter(x=>x[0]);if(l.length)sec.push(`<div class="lvh">${lv}</div>`+l.map(([,t,b])=>`<div class="note"><h3>${t}</h3>${b}</div>`).join(''))};
-  add('午門',[[N.rec,'角樓舊信','<p>《永樂大典》獨無此輩之名，別錄一冊，藏於皇城西北之角。午門木匣九釘，使凸者如城門之形。</p>'],[N.pai,'午門平面圖','<p>北邊在上：上面是城樓，左右兩邊往南伸，缺口朝南。</p>']]);
+  add('午門',[[N.rec,'角樓舊信','<p>《永樂大典》獨無此輩之名，別錄一冊，藏於皇城西北之角。午門匣蓋九格，疊木十一塊，成此門之形。兩臂以最南為高。</p>'],[N.pai,'午門的兩張圖','<p>從天上看（北邊在上）：上面一整排，加上左右兩邊，缺口朝南。從正面看：中間三層，左右兩層。</p>']]);
   add('內金水橋',[[N.du,'渡橋帖','<p>四人一燈，一次至多二人。過橋必提燈，二人同行依慢者計油。燈油十五格。</p>'],[N.lan,'橋欄上的刻字',`<p>${PP.map((n,k)=>n+CN[COST[k]-1]+'格').join('、')}</p>`]]);
   add('太和殿廣場',[[N.ce,'排字帖','<p>橫為一韻，自上而下，依《大典》之序。直為一類，自右而左：先山水，次器物，後鳥獸。</p>'],[N.dian,'《永樂大典》展示頁',`<p>韻的次序：${YUN.join('、')}</p>`]]);
   add('御花園',[[N.long,'編籠帖','<p>只用一根篾條，每段只走一次。起於高處，收於低處。</p>'],[N.jue,'木匠口訣','<p>雙數過路，單數落腳。</p>']]);
@@ -715,7 +718,7 @@ setInterval(()=>{if(S.f['intro'+S.lv]&&!S.f.won&&!document.hidden){S.t++;if(S.t%
 const rank=()=>{const n=Object.keys(S.hints).length;return n===0?'傳奇尋寶人':n<=3?'老練的尋寶人':n<=8?'默契十足的搭檔':'還好有菱兒'};
 function levelDone(){
   const n=S.lv,nx=LV[n+1];
-  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['九釘木匣開了','渡橋石盤動了','字匣闔上了','樹下的木箱開了'][n]}</p></div><p>${['九顆釘排出午門的樣子。木匣裡是一張渡橋帖。','一盞燈，四個人，十五格燈油一滴不剩。石板下是一張排字帖。','十二個字照著韻和種類排好了。抽屜裡是一張編籠帖。','一根篾條，從頭到尾編成一只蟈蟈籠。木箱裡是一塊木格板和一張角樓帖。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
+  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['木匣打開了','渡橋石盤動了','字匣闔上了','樹下的木箱開了'][n]}</p></div><p>${['十一塊木頭，蓋成一座小午門。木匣裡是一張渡橋帖。','一盞燈，四個人，十五格燈油一滴不剩。石板下是一張排字帖。','十二個字照著韻和種類排好了。抽屜裡是一張編籠帖。','一根篾條，從頭到尾編成一只蟈蟈籠。木箱裡是一塊木格板和一張角樓帖。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
 }
 function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let cv=document.getElementById('fx');if(!cv){cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv)}
  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,g=cv.getContext('2d'),d=devicePixelRatio,cols=['#ffd77a','#d8452c','#f0b632','#3fa66a','#3a78c8'];

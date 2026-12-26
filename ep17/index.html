@@ -134,6 +134,8 @@ ul.rules{margin:6px 0;padding-left:20px;line-height:1.6}
 .cw button.cur{border:3px solid #fff0b0}.cw button.tip{background:var(--fire);color:#1a1004}
 .shift{display:grid;grid-template-columns:repeat(5,52px);grid-auto-rows:52px;gap:4px;justify-content:center;margin:8px auto}
 .shift span{display:flex;align-items:center;justify-content:center;font:700 28px "Noto Serif TC",serif;background:#c8bca0;color:#2a241a;border:2px solid #4a4230;border-radius:5px}
+.bricks{display:grid;grid-template-columns:repeat(3,72px);gap:6px;justify-content:center;margin:12px auto}.bricks button{height:72px;min-width:0;padding:0;font:700 32px "Noto Serif TC",serif;background:#c8bca0;color:#2a241a;border:2px solid #4a4230;border-radius:5px}.bricks button.seal{background:#b83224;color:#fff0dc}.bricks button.cur{outline:4px solid #fff0b0;outline-offset:-2px}.bricks button.tip{box-shadow:0 0 0 4px var(--fire),0 0 16px var(--fire)}
+.jars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;text-align:center}.jars>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.jars svg{width:100%}.jars span{font-size:15px}.jars .pm{display:flex;gap:4px}.jars .pm button{min-width:44px;min-height:44px;padding:0;font-size:20px}
 .shift .seal{background:#b83224;color:#fff0dc}
 .shift button{min-width:0;min-height:0;padding:0;font-size:18px}
 .pipes{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:min(272px,100%);margin:0 auto;border:4px solid #3a2c1a}
@@ -195,19 +197,17 @@ const near=(a,b)=>Math.abs((a/5|0)-(b/5|0))+Math.abs(a%5-b%5)===1;
 const WHO=['（空）','顏回','子貢','子路','子夏'];
 const TREE=['槐樹','楷樹','柏樹','銀杏'];
 const S2_OK=[4,2,1,3];
-// L3: ladles of 5 and 3 sheng, the tilting vessel stands upright at 4
-const GOAL3=4;
+// L3: three tilting vessels drawn on squared paper; one ladle fills one square, a stone takes up squares. Upright at half, overturns when full
+const JAR=[{n:'小器',r:[3,3,2],st:0},{n:'中器',r:[4,4,2,2],st:0},{n:'大器',r:[5,5,4,2],st:2}];
+const CAP=JAR.map(j=>j.r.reduce((a,v)=>a+v,0)-j.st),GOAL3=CAP.map(v=>v/2);
 // L4: crossword; six gaps
 const POOL=['仁','而','習','樂','之','來','友','安','故','新'];
 const GAP=['故','而','習','之','來','安'];
-// final: 3x3 loose bricks; rows and columns shift round. read right to left, top to bottom
+// final: 3x3 loose bricks; tap two to swap them. read right to left, top to bottom
 const FACE=['道','不','行','乘','桴','浮','于','海','印'];
 const S5_OK=[6,3,0,7,4,1,8,5,2];
-const MV=[];for(let k=0;k<3;k++){const r=[k*3,k*3+1,k*3+2],c=[k,k+3,k+6];MV.push(['r'+k,r],['l'+k,r.slice().reverse()],['d'+k,c],['u'+k,c.slice().reverse()])}
-const shift=(a,m)=>{const p=MV[m][1],b=a.slice();b[p[1]]=a[p[0]];b[p[2]]=a[p[1]];b[p[0]]=a[p[2]];return b};
-const INV=m=>m^1;
-const START5=[4,3,10,4,6].reduce(shift,S5_OK);
-const fresh=()=>({v:1,lv:0,inv:['rec'],sel:null,f:{},notes:{},hints:{},t:0,s1:[],s2:[0,0,0,0],w:[0,0,0],c:[-1,-1,-1,-1,-1,-1],cc:0,b:START5.slice(),egg:0});
+const START5=[4,8,1,0,6,5,3,2,7];
+const fresh=()=>({v:1,lv:0,inv:['rec'],sel:null,f:{},notes:{},hints:{},t:0,s1:[],s2:[0,0,0,0],w:[0,0,0],c:[-1,-1,-1,-1,-1,-1],cc:0,b:START5.slice(),q5:-1,egg:0});
 let S,stepTip=null;
 
 // ---------- items ----------
@@ -218,8 +218,8 @@ const ITEMS={
   rec:{n:'還書條',d:'孔府檔案裡夾著的一張舊紙條，是陸行舟留下的。點擊可以看。',i:pap('<rect x="16" y="40" width="8" height="8" fill="#c8302a"/>')},
   lun:{n:'《論語》抄頁',d:'陸行舟抄的幾頁《論語》。點擊可以看。',i:'<rect x="12" y="8" width="36" height="46" rx="2" fill="#2e5a6a" stroke="#122832" stroke-width="2"/><rect x="30" y="14" width="10" height="30" fill="#f0e6cc"/><path d="M12,16 h-3 M12,28 h-3 M12,40 h-3" stroke="#e8e0c0" stroke-width="2"/>'},
   pai:{n:'四塊竹牌',d:'四塊小竹牌，各寫著一個名字，用紅繩串在一起。點擊可以看。',i:[8,20,32,44].map(x=>`<rect x="${x}" y="16" width="9" height="36" rx="2" fill="#c8c070" stroke="#5a6020" stroke-width="2"/>`).join('')+'<path d="M8,12 q22,-10 46,0" stroke="#c83a2a" stroke-width="3" fill="none"/>'},
-  da:{n:'五升瓢',d:'一只大木瓢，瓢底刻著「五升」。',i:ladle(1,'#b8803c')},
-  xiao:{n:'三升瓢',d:'一只小木瓢，瓢底刻著「三升」。',i:ladle(.74,'#d09a54')},
+  da:{n:'木瓢',d:'一只舊木瓢，剛好可以從水槽舀水。',i:ladle(1,'#b8803c')},
+  xiao:{n:'器圖',d:'一張畫著方格的舊圖紙，畫的是三只銅器。點擊可以看。',i:'<rect x="8" y="10" width="44" height="40" rx="2" fill="#e8dcb8" stroke="#5a4520" stroke-width="2"/><path d="M19,10 v40 M30,10 v40 M41,10 v40 M8,20 h44 M8,30 h44 M8,40 h44" stroke="#b8a878" stroke-width="1"/><path d="M19,20 h22 v10 h-5 v10 h-12 v-10 h-5Z" fill="#5a8a7a" stroke="#1a3028" stroke-width="2"/>'},
   ji:{n:'欹器記',d:'一張舊紙，寫著孔子看「欹器」的故事。點擊可以看。',i:pap()},
   an:{n:'「安」字磚',d:'一塊方方的小石磚，刻著「安」字。',i:brick1('安')},
   gu:{n:'「故」字磚',d:'一塊方方的小石磚，刻著「故」字，沾著一點泥土。',i:brick1('故')},
@@ -227,7 +227,7 @@ const ITEMS={
   key:{n:'銅鑰匙',d:'一把長長的舊銅鑰匙，匙柄刻著一道波浪。',i:'<circle cx="18" cy="18" r="10" fill="none" stroke="#b87a34" stroke-width="6"/><path d="M25,25 L50,50 M42,42 l7,-7 M47,47 l6,-6" stroke="#b87a34" stroke-width="6" stroke-linecap="round"/>'}
 };
 // ---------- state ----------
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return fresh()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){if(s.q5==null){s.q5=-1;if(!s.f.c3)s.w=[0,0,0];if(!s.f.won)s.b=START5.slice()}return s}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const say=t=>{$('#msg').textContent=t};
 const give=id=>{if(!S.inv.includes(id))S.inv.push(id)};
@@ -331,11 +331,15 @@ function qiaoView(){note('qiao');save();modal('洙水橋欄上的刻字',`<div c
 const leaf=k=>`<svg viewBox="0 0 60 60" style="width:48px;height:48px">${['<path d="M30,56 V10" stroke="#4a6a24" stroke-width="3"/>'+[14,24,34,44].map(y=>`<ellipse cx="20" cy="${y}" rx="9" ry="4.5" fill="#6a9a38"/><ellipse cx="40" cy="${y}" rx="9" ry="4.5" fill="#6a9a38"/>`).join(''),'<path d="M30,56 V8" stroke="#8a3020" stroke-width="3"/>'+[14,25,36,47].map(y=>`<path d="M30,${y+4} L6,${y-4} L28,${y-3}Z M30,${y+4} L54,${y-4} L32,${y-3}Z" fill="#d85a34"/>`).join(''),'<path d="M30,56 V8 M30,46 L12,32 M30,46 L48,32 M30,34 L16,20 M30,34 L44,20 M30,22 L22,10 M30,22 L38,10" stroke="#2e5a3a" stroke-width="7" stroke-linecap="round"/>','<path d="M30,34 V58" stroke="#8a7420" stroke-width="4"/><path d="M30,38 L4,20 Q14,2 28,12 L30,20 L32,12 Q46,2 56,20Z" fill="#e8c030" stroke="#8a7420" stroke-width="2"/>'][k]}</svg>`;
 function treeView(){note('tree');save();modal('神道旁的四棵老樹',`<p class="small" style="margin:0">從橋頭開始數，路旁有四棵老樹，樹幹前都立著掛牌的小木樁。點一下木樁，換一塊竹牌；掛好了，再搖一搖路口的木鈴。</p><div class="wheels" style="gap:8px">${S.s2.map((v,q)=>`<div class="wheel"><span class="small">第${CN[q]}棵</span>${leaf(q)}<span class="small">${TREE[q]}</span><button data-act="t2" data-i="${q}" class="${stepTip==='t'+q?'tip':''}" aria-label="第${q+1}棵，換竹牌">${WHO[v]}</button></div>`).join('')}</div>${row(2,'','','press2','搖木鈴')}`)}
 // L3
-const vess=(a,txt)=>`<svg viewBox="0 0 300 170" style="display:block;width:100%;max-width:215px;margin:auto"><path d="M60,166 V40 M240,166 V40 M44,166 h212 M60,48 H240" stroke="#6a4420" stroke-width="9" fill="none"/><g transform="rotate(${a} 150 84)"><path d="M112,56 q-6,66 38,82 q44,-16 38,-82Z" fill="#4a7a6a" stroke="#1a3028" stroke-width="4"/><ellipse cx="150" cy="56" rx="38" ry="9" fill="#1e3a30" stroke="#1a3028" stroke-width="3"/><path d="M114,82 q36,12 72,0" stroke="#8ab0a0" stroke-width="3" fill="none"/></g><path d="M66,84 h46 M188,84 h46" stroke="#1a3028" stroke-width="5"/>${txt||''}</svg>`;
+const jarSvg=(j,grid,a=0)=>{const U=20,H=j.r.length,o=[];j.r.forEach((w,y)=>{for(let x=0;x<w;x++)o.push(`<rect x="${70-w*U/2+x*U}" y="${14+y*U}" width="${U}" height="${U}" fill="${grid?(y===H-1&&x<j.st?'#6a665c':'#f6efda'):'#4a7a6a'}" ${grid?'stroke="#5a4520" stroke-width="1.5"':'stroke="#4a7a6a" stroke-width="1"'}/>`)});
+ const L=[],R=[];j.r.forEach((w,y)=>{L.push(`${70-w*U/2},${14+y*U}`,`${70-w*U/2},${34+y*U}`);R.unshift(`${70+w*U/2},${34+y*U}`,`${70+w*U/2},${14+y*U}`)});
+ return`<svg viewBox="8 0 124 104" style="display:block;width:100%;max-width:130px;margin:auto"><g transform="rotate(${a} 70 50)">${o.join('')}<path d="M${L.join(' L')} L${R.join(' L')}${grid?'':'Z'}" fill="none" stroke="#1a3028" stroke-width="4" stroke-linejoin="round"/>${grid?'':`<path d="M${74-j.r[0]*10},27 h${j.r[0]*20-8}" stroke="#8ab0a0" stroke-width="3"/>`}</g></svg>`};
+const potSvg=(z,a)=>`<svg viewBox="0 0 124 100" style="display:block;width:100%;max-width:130px;margin:auto" aria-hidden="true"><path d="M8,8 H116 M62,8 V${50-z*26}" stroke="#6a4420" stroke-width="6"/><g transform="translate(62,46) rotate(${a}) scale(${z})"><path d="M-33,-24 q-5,56 33,70 q38,-14 33,-70Z" fill="#4a7a6a" stroke="#1a3028" stroke-width="4"/><ellipse cx="0" cy="-24" rx="33" ry="8" fill="#1e3a30" stroke="#1a3028" stroke-width="3"/><path d="M-33,-4 q33,14 66,0" stroke="#8ab0a0" stroke-width="3" fill="none"/></g></svg>`;
+function tuView(){note('tu');save();modal('器圖',`<div class="paper" style="text-align:center;padding:12px 6px"><div class="jars">${JAR.map(j=>`<div>${jarSvg(j,1)}<b>${j.n}</b></div>`).join('')}</div><p style="margin:6px 0 0">灰色的是石頭，壓在器底。</p></div><p class="small">菱兒：「這是把三只銅器剖開來看的樣子。白色的格子才裝得了水，有石頭的地方裝不了喔。」</p>`)}
 function jiView(){note('ji');save();modal('欹器記',`<div class="paper" style="font-size:16px">${P('孔子入魯桓公之廟，見一器歪斜，問守廟者。')}${P('答曰：「此<b>欹器</b>也。」')}${P('孔子曰：「吾聞此器，<b>空則歪，半則正，滿則覆</b>。」')}${P('使弟子注水，果然如此。乃嘆曰：「世上哪有滿了而不翻倒的呢！」')}</div><p class="small">菱兒：「『欹』念作『ㄑㄧ』，歪斜的意思。這是在提醒人，不要自滿。」</p>${NOTE('故事出自《孔子家語》和《荀子》，這裡改寫成比較好讀的句子。')}`)}
-function baseView(){note('base');save();modal('欹器的石座',`<div class="paper" style="text-align:center">${P('此器')}${P('<b style="font-size:26px">滿則八升</b>')}</div><p class="small">石座上刻著四個字。旁邊還有一行小字：「以瓢注水，既定，放手。」</p>`)}
-function vesView(){note('ves');save();const[a,b,v]=S.w,B=(act,t,dis)=>`<button data-act="${act}" class="${stepTip===act?'tip':''}" ${dis?'disabled':''}>${t}</button>`;
- modal('歪著的銅器',`<p class="small" style="margin:0">你用手扶著銅器。用瓢從水槽舀水，慢慢倒進去；倒好了再放手，看它站不站得住。</p>${vess(v?-14:-26)}<div class="lad"><div><b>五升瓢</b><span>現在有 ${a} 升</span>${B('fa','舀滿',a===5)}${B('ab','倒進三升瓢',!a||b===3)}${B('av','倒進銅器',!a)}${B('ea','倒掉',!a)}</div><div><b>三升瓢</b><span>現在有 ${b} 升</span>${B('fb','舀滿',b===3)}${B('ba','倒進五升瓢',!b||a===5)}${B('bv','倒進銅器',!b)}${B('eb','倒掉',!b)}</div></div>${row(3,'clr3','全部倒掉','press3','放開手')}`)}
+function baseView(){note('base');save();modal('銅器旁的石座',`<div class="paper" style="text-align:center">${P('水<b>一瓢</b>，佔圖上<b>一格</b>。')}${P('<b>三器皆正</b>，此座乃開。')}</div><p class="small">石座上刻著兩行字。旁邊還有一行小字：「水既定，放手。」</p>`)}
+function vesView(){note('ves');save();
+ modal('三只歪著的銅器',`<p class="small" style="margin:0">從水槽舀水，一瓢一瓢倒進去，讓三只銅器<b>都能自己站正</b>。要倒多少，看背包裡的欹器記和器圖。倒好了，再放開手。</p><div class="jars">${JAR.map((j,q)=>`<div>${potSvg([.62,.8,1][q],S.w[q]?-12:-24)}<b>${j.n}</b><span>倒了 ${S.w[q]} 瓢</span><div class="pm"><button data-act="w-" data-i="${q}" class="${stepTip==='-'+q?'tip':''}" ${S.w[q]?'':'disabled'} aria-label="${j.n}，舀出一瓢">－</button><button data-act="w+" data-i="${q}" class="${stepTip==='+'+q?'tip':''}" aria-label="${j.n}，倒進一瓢">＋</button></div></div>`).join('')}</div>${row(3,'clr3','全部倒掉','press3','放開手')}`)}
 // L4
 function tanView(){note('tan');save();modal('補字條',`<div class="paper">${P('杏壇有石，刻夫子之言三句，字缺其六。')}${P('一言<b>學習</b>，一言<b>舊與新</b>，一言<b>遠來之人</b>。')}${P('字磚散落，余得其一；<b>尚有一塊，埋於壇邊樹下</b>。')}${P('補全之，匙在焉。')}${LU}</div>`)}
 const CW=[[0,3,'溫'],[1,3,0],[2,2,'學'],[2,3,1],[2,4,'時'],[2,5,2],[2,6,3],[3,3,'知'],[4,3,'新'],[0,6,'既'],[1,6,4],[3,6,'則'],[4,6,5],[5,6,'之']];
@@ -344,8 +348,7 @@ function cwView(){note('cw');save();
 // final
 function wallView(){note('wall');save();modal('石函上的刻字',`<div class="paper">${P('昔浮海而去者，今歸故壁。')}${P('以<b>夫子浮海之言</b>排之，書自出。')}${P('<b>自右而左，由上而下。</b>末置一印。')}${LU}</div><p class="small">菱兒：「古人寫字是直的，從最右邊那一行開始，由上往下讀，再換左邊一行。『末置一印』，就是最後放印章。」</p>`)}
 function boxView(){note('box');save();
- const A={r:'▶',l:'◀',d:'▼',u:'▲'},ar=(m,r,c)=>`<button data-act="m5" data-i="${MV.findIndex(x=>x[0]===m)}" style="grid-row:${r};grid-column:${c}" class="ar${stepTip===m?' tip':''}" aria-label="推一整排">${A[m[0]]}</button>`;
- modal('石函裡的九塊活磚',`<p class="small" style="margin:0">九塊磚排成三行。按箭頭，把<b>一整排</b>推一格，被推出去的磚會從另一頭回來。排好了，再按石函的蓋子。</p><div class="shift">${[0,1,2].map(k=>ar('u'+k,1,k+2)+ar('d'+k,5,k+2)+ar('l'+k,k+2,1)+ar('r'+k,k+2,5)).join('')}${S.b.map((t,k)=>`<span style="grid-row:${(k/3|0)+2};grid-column:${k%3+2}" class="${t===8?'seal':''}">${FACE[t]}</span>`).join('')}</div>${row(5,'clr5','回到原樣','press5','按下蓋子')}`)}
+ modal('石函裡的九塊活磚',`<p class="small" style="margin:0">先點一塊磚，再點另一塊，兩塊就會<b>交換位置</b>。照石函上的刻字，把那句話排出來，再按石函的蓋子。</p><div class="bricks">${S.b.map((t,k)=>`<button data-act="m5" data-i="${k}" class="${t===8?'seal':''}${S.q5===k?' cur':''}${stepTip==='b'+k?' tip':''}" aria-label="第${CN[k/3|0]}排第${CN[k%3]}塊，${FACE[t]}">${FACE[t]}</button>`).join('')}</div>${row(5,'clr5','回到原樣','press5','按下蓋子')}`)}
 function finishLevel(){if(S.f['done'+S.lv])return levelDone();S.f['done'+S.lv]=1;sfx.pick();setTimeout(chime,150);render();levelDone()}
 const LV=[
 {name:'萬仞宮牆',
@@ -402,35 +405,35 @@ const LV=[
   ['洙水橋',['左邊的老石橋，橋欄上好像刻了字。','點左邊的石橋來看。']],
   ['老園丁',['有個人在這裡照顧了一輩子的樹，問問他。','點右邊撐傘的老園丁。']],
   ['掛竹牌',['先掛最確定的：子貢種的是楷樹，在第二棵。再想顏回：要在子貢隔壁，又不能在頭尾。剩下兩棵，想想老園丁說的話。','第一棵槐樹是子夏，第二棵楷樹是子貢，第三棵柏樹是顏回，第四棵銀杏是子路。也可以按「菱兒一步一步教」。']],
-  ['孔府',['樹洞裡有一只大木瓢和一張舊紙。','點下方的路，前往孔府。']]]
+  ['孔府',['樹洞裡有一只木瓢和一張舊紙。','點下方的路，前往孔府。']]]
 },
 {name:'孔府',
- intro:['孔府','<p>雨漸漸小了。你跟著小顏走進<b>孔府</b>，孔子的後代在這裡住了好幾百年。院子一進又一進，屋簷還滴滴答答地滴著水。</p><p>院子中間，有一只歪歪斜斜的舊銅器，好像隨時會倒下來。</p>','走進院子'],
+ intro:['孔府','<p>雨漸漸小了。你跟著小顏走進<b>孔府</b>，孔子的後代在這裡住了好幾百年。院子一進又一進，屋簷還滴滴答答地滴著水。</p><p>院子中間，吊著三只歪歪斜斜的舊銅器，好像隨時會倒下來。</p>','走進院子'],
  draw(){const F=S.f;
   return`<rect width="1000" height="560" fill="#a8b8bc"/>${roof(60,96,880,'#5a6462')}<rect x="70" y="96" width="860" height="270" fill="#c8bca4" stroke="#4a4030" stroke-width="3"/>${[70,290,690,910].map(x=>`<rect x="${x}" y="96" width="20" height="270" fill="#8a2c1c" stroke="#3a0e08" stroke-width="2"/>`).join('')}
   <g class="hot" data-id="tan" tabindex="0" aria-label="牆上畫的怪獸"><rect x="108" y="130" width="172" height="150" fill="#e0d0a4" stroke="#5a3a1c" stroke-width="5"/><circle cx="240" cy="160" r="15" fill="#d84a2a"/><path d="M136,252 l10,-46 q20,-26 54,-18 l14,-18 14,10 -4,20 -16,6 -4,22 12,24 h-14 l-14,-20 -24,0 -6,20Z" fill="#4a8a6a" stroke="#1e3a28" stroke-width="3"/><path d="M146,206 q-26,-6 -18,-30" stroke="#c89a34" stroke-width="7" fill="none"/></g>
   <g class="hot" data-id="path" tabindex="0" aria-label="往孔廟杏壇的門"><rect x="420" y="150" width="160" height="220" fill="transparent"/><rect x="432" y="160" width="136" height="206" fill="#7a2418" stroke="#2e0a04" stroke-width="5"/><rect x="452" y="186" width="96" height="180" fill="#d8dcc8"/>${T(502,290,'杏壇',20,'#2e2a18',4)}</g>
-  <g class="hot" data-id="rack" tabindex="0" aria-label="牆邊的木架"><rect x="730" y="150" width="170" height="130" fill="transparent"/><path d="M740,176 h150 M740,250 h150" stroke="#6a4420" stroke-width="10"/><rect x="752" y="206" width="30" height="40" rx="4" fill="#4a7a8a" stroke="#1e343c" stroke-width="2"/><rect x="848" y="198" width="24" height="48" rx="8" fill="#e8e4d8" stroke="#5a5648" stroke-width="2"/>${F.xiao?'':'<g transform="translate(788,190)">'+ladle(.85,'#d09a54')+'</g>'}</g>
+  <g class="hot" data-id="rack" tabindex="0" aria-label="牆邊的木架"><rect x="730" y="150" width="170" height="130" fill="transparent"/><path d="M740,176 h150 M740,250 h150" stroke="#6a4420" stroke-width="10"/><rect x="752" y="206" width="30" height="40" rx="4" fill="#4a7a8a" stroke="#1e343c" stroke-width="2"/><rect x="848" y="198" width="24" height="48" rx="8" fill="#e8e4d8" stroke="#5a5648" stroke-width="2"/>${F.xiao?'':'<g transform="translate(814,245) rotate(14)"><rect x="-9" y="-58" width="18" height="56" fill="#e8dcb8" stroke="#5a4520" stroke-width="2"/><ellipse cx="0" cy="-58" rx="9" ry="4" fill="#c8b888" stroke="#5a4520" stroke-width="2"/><path d="M-9,-30 h18" stroke="#c8302a" stroke-width="4"/></g>'}</g>
   ${pave(366,'#a49c8a','#8a826e')}
   <g class="hot" data-id="liu" tabindex="0" aria-label="牆邊的石水槽"><rect x="720" y="380" width="230" height="130" fill="transparent"/><path d="M738,420 h190 l-12,70 h-166Z" fill="#8a8a80" stroke="#34342e" stroke-width="5"/><ellipse cx="833" cy="422" rx="90" ry="14" fill="#5a9ab0" stroke="#34342e" stroke-width="4"/><path d="M880,366 v44" stroke="#9ad0e0" stroke-width="7"/></g>
-  <g class="hot" data-id="ves" tabindex="0" aria-label="歪歪斜斜的銅器"><rect x="370" y="376" width="250" height="150" fill="transparent"/><path d="M400,520 V400 M590,520 V400 M400,406 H590" stroke="#6a4420" stroke-width="10"/><g transform="rotate(${F.c3?0:-26} 495 440)"><path d="M462,418 q-5,56 33,70 q38,-14 33,-70Z" fill="#4a7a6a" stroke="#1a3028" stroke-width="4"/><ellipse cx="495" cy="418" rx="33" ry="8" fill="#1e3a30" stroke="#1a3028" stroke-width="3"/></g></g>
-  <g class="hot" data-id="base" tabindex="0" aria-label="銅器旁的石座刻字"><rect x="624" y="470" width="90" height="70" fill="transparent"/><path d="M632,484 h70 l6,48 h-82Z" fill="#b8b0a0" stroke="#3a342a" stroke-width="4"/>${T(668,514,'八升',20,'#3a2a14',2)}</g>
+  <g class="hot" data-id="ves" tabindex="0" aria-label="三只歪歪斜斜的銅器"><rect x="352" y="376" width="270" height="150" fill="transparent"/><path d="M366,522 V402 M608,522 V402 M356,408 H618" stroke="#6a4420" stroke-width="10"/>${[[410,.62],[482,.8],[560,1]].map(([x,z],q)=>`<path d="M${x},408 V${446-z*26}" stroke="#4a3418" stroke-width="4"/><g transform="translate(${x},${450}) rotate(${F.c3?0:-24}) scale(${z})"><path d="M-33,-24 q-5,56 33,70 q38,-14 33,-70Z" fill="#4a7a6a" stroke="#1a3028" stroke-width="4"/><ellipse cx="0" cy="-24" rx="33" ry="8" fill="#1e3a30" stroke="#1a3028" stroke-width="3"/></g>`).join('')}</g>
+  <g class="hot" data-id="base" tabindex="0" aria-label="銅器旁的石座刻字"><rect x="624" y="470" width="90" height="70" fill="transparent"/><path d="M632,484 h70 l6,48 h-82Z" fill="#b8b0a0" stroke="#3a342a" stroke-width="4"/>${T(668,514,'三器',20,'#3a2a14',2)}</g>
   <g class="hot" data-id="huai" tabindex="0" aria-label="院子裡的怪樹"><rect x="90" y="300" width="230" height="230" fill="transparent"/>${[-34,-17,0,17,34].map(a=>`<path d="M${205+a*.5},510 q${a*.6},-70 ${a*1.6},-140" stroke="#5a4630" stroke-width="13" fill="none"/><ellipse cx="${205+a*2}" cy="${352-(17-Math.abs(a)*.5)}" rx="34" ry="24" fill="#2e4a34"/>`).join('')}<path d="M205,510 V340" stroke="#a08a5a" stroke-width="10"/><ellipse cx="205" cy="318" rx="30" ry="22" fill="#a0c050"/></g>`},
  on:{
   tan(){say('牆上畫著一頭怪獸，腳邊堆滿了寶物，還張大嘴想把太陽吞下去。小顏：「牠的名字就叫『貪』。孔府的人每次出門都會看到牠，提醒自己不要貪心。」')},
   huai(){if(!S.egg){S.egg=1;save()}say('一棵柏樹分成五根樹枝，中間竟然抱著一棵槐樹！菱兒：「這就是孔府有名的『五柏抱槐』，也叫『五君子柏』。」（發現隱藏彩蛋！）')},
   liu(){sfx.splash();say('水從牆外的小石管流進來，剛好落進石槽。小顏：「以前挑水的人不能進內宅，就把水倒進牆外的石槽，讓水自己流進來。」水很滿，可以用瓢來舀。')},
-  rack(){if(S.f.xiao)return say('木架上只剩一些舊瓶罐。');S.f.xiao=1;give('xiao');sfx.pick();say('你從木架上拿下一只小木瓢，瓢底刻著「三升」。小顏：「這只本來就跟那個銅器是一套的，可惜大的那只早就不見了。」')},
+  rack(){if(S.f.xiao)return say('木架上只剩一些舊瓶罐。');S.f.xiao=1;give('xiao');sfx.paper();setTimeout(sfx.pick,300);say('瓶罐後面塞著一張捲起來的圖紙。你把它攤開，紙上畫滿方格，還畫著三只銅器。小顏：「這是銅器的圖！我找了好久！」')},
   base(){sfx.stone();baseView()},
-  ves(){if(S.f.c3)return say('銅器穩穩地站著，一動也不動。');sfx.wood();if(has('xiao')&&has('da'))return vesView();say('一只歪歪斜斜的舊銅器，用軸吊在木架上。你用手一扶，放開又歪了。好像要裝水才站得正，可是只有一只瓢，量不準。木架上好像還有一只。')},
+  ves(){if(S.f.c3)return say('三只銅器穩穩地站著，一動也不動。');sfx.wood();if(has('xiao')&&has('da'))return vesView();say('三只歪歪斜斜的舊銅器，用軸吊在木架上。你用手一扶，放開又歪了。好像要裝水才站得正，可是不知道一只能裝多少。旁邊的木架上，好像塞著什麼東西。')},
   path(){if(S.f.c3)return finishLevel();say('穿過這道門就是孔廟的杏壇。陸行舟留在這裡的東西還沒拿到，先別急著走。')}
  },
  use:{},
  stage:()=>S.f.c3?4:!S.notes.ji?0:!S.notes.base?1:!has('xiao')?2:3,
- hints:[['欹器記',['跟大木瓢放在一起的紙，說的就是這個銅器。','點背包裡的欹器記來看。']],
-  ['石座',['「半則正」，要知道一半是多少，得先知道裝滿是多少。','點銅器旁邊的石座來看。']],
-  ['小瓢',['你有一只五升的大瓢，還缺一只小的。','點右上方的木架。']],
-  ['裝水',['裝滿是八升，一半就是四升。只有五升和三升的瓢，想想看：五升瓢倒滿三升瓢以後，會剩下多少？','五升瓢舀滿，倒進三升瓢，大瓢裡剩兩升，倒進銅器。把小瓢倒掉，同樣再做一次，就是四升。最後放開手。也可以按「菱兒一步一步教」。']],
+ hints:[['欹器記',['跟木瓢放在一起的紙，說的就是這種銅器。','點背包裡的欹器記來看。']],
+  ['石座',['一瓢水是多少？旁邊的石座上有寫。','點銅器旁邊的石座來看。']],
+  ['器圖',['三只銅器大小都不一樣，要先知道每一只能裝多少。','點右上方的木架，會找到一張圖紙。']],
+  ['倒水',['欹器記說「半則正」，倒到一半就會站正。先在器圖上數一數，每一只有幾個可以裝水的格子，再想一半是多少。別忘了大器底下有石頭。','小器八格，倒四瓢；中器十二格，倒六瓢；大器十六格，石頭佔了兩格，剩十四格，倒七瓢。最後放開手。也可以按「菱兒一步一步教」。']],
   ['杏壇',['銅器底下的石座打開了，裡面有一塊字磚和一張紙條。','點中間的門，前往杏壇。']]]
 },
 {name:'杏壇・大成殿',
@@ -478,24 +481,20 @@ const LV=[
   wall(){sfx.stone();wallView()},
   box(){if(S.f.won)return say('石函已經打開了。');if(S.f.open){sfx.stone();return boxView()}say('牆腳有一個舊石函，正面有個鑰匙孔，鎖得緊緊的。')}
  },
- use:{box(s){if(s!=='key')return;if(S.f.open)return 1;S.f.open=1;take('key');sfx.unlock();boxView();say('銅鑰匙轉了半圈，石函外面的石板滑開了，裡面還有一層：九塊可以推動的活磚。');return 1}},
+ use:{box(s){if(s!=='key')return;if(S.f.open)return 1;S.f.open=1;take('key');sfx.unlock();boxView();say('銅鑰匙轉了半圈，石函外面的石板滑開了，裡面還有一層：九塊可以拿起來換位置的活磚。');return 1}},
  stage:()=>S.f.won?3:!S.f.open?0:!S.notes.wall?1:2,
  hints:[['石函',['牆腳的石函有個鑰匙孔。','選取銅鑰匙，點牆腳的石函。']],
   ['刻字',['石函前面的地上有一塊刻了字的石板。','點石函下方的刻字來看。']],
-  ['九塊活磚',['要排的是《論語》抄頁裡，孔子說要到海上去的那句話。從最右邊那一行開始，由上往下讀。','右邊一行是「道不行」，中間一行是「乘桴浮」，左邊一行是「于海印」。推磚推亂了可以按「回到原樣」，也可以按「菱兒一步一步教」。']],
+  ['九塊活磚',['要排的是《論語》抄頁裡，孔子說要到海上去的那句話。從最右邊那一行開始，由上往下讀。','右邊一行是「道不行」，中間一行是「乘桴浮」，左邊一行是「于海印」。換亂了可以按「回到原樣」，也可以按「菱兒一步一步教」。']],
   ['寶藏',['寶藏到手了！','']]]
 }];
 // ---------- step-helper tips ----------
 const t1Tip=()=>S.s1.some((v,k)=>v!==S1_OK[k])?'clr1':S.s1.length>=12?'press1':'p'+S1_OK[S.s1.length];
 const t2Tip=()=>{const q=[1,2,0,3].find(k=>S.s2[k]!==S2_OK[k]);return q==null?'press2':'t'+q};
-const LAD={fa:([a,b,v])=>[5,b,v],fb:([a,b,v])=>[a,3,v],ea:([a,b,v])=>[0,b,v],eb:([a,b,v])=>[a,0,v],ab:([a,b,v])=>{const n=Math.min(a,3-b);return[a-n,b+n,v]},ba:([a,b,v])=>{const n=Math.min(b,5-a);return[a+n,b-n,v]},av:([a,b,v])=>[0,b,v+a],bv:([a,b,v])=>[a,0,v+b]};
-const t3Tip=()=>{if(S.w[2]===GOAL3)return'press3';const seen={},q=[[S.w,null]];seen[S.w]=1;while(q.length){const[s,f]=q.shift();if(s[2]===GOAL3)return f;for(const m in LAD){const n=LAD[m](s);if(n[2]>GOAL3||seen[n])continue;seen[n]=1;q.push([n,f||m])}}return'clr3'};
+const t3Tip=()=>{const q=[0,1,2].find(k=>S.w[k]!==GOAL3[k]);return q==null?'press3':(S.w[q]<GOAL3[q]?'+':'-')+q};
 const t4Tip=()=>{const bad=S.c.findIndex((v,k)=>v>=0&&POOL[v]!==GAP[k]);if(bad>=0)return'clr4';const q=S.c.indexOf(-1);if(q<0)return'press4';return S.cc===q?'p'+POOL.indexOf(GAP[q]):'c'+q};
-// brick helper: distances up to 4 moves from the goal, then search forward until one is met
-let D5=null;
-const near5=()=>{if(D5)return D5;D5=new Map([[S5_OK.join(''),-1]]);let q=[S5_OK];for(let d=0;d<4;d++){const n=[];for(const a of q)for(let m=0;m<12;m++){const b=shift(a,m),k=b.join('');if(!D5.has(k)){D5.set(k,INV(m));n.push(b)}}q=n}return D5};
-const t5Tip=()=>{const D=near5(),m=D.get(S.b.join(''));if(m!=null)return m===-1?'press5':MV[m][0];
-  const seen=new Set([S.b.join('')]);let q=[[S.b,-1]];while(q.length){const n=[];for(const[a,f]of q)for(let k=0;k<12;k++){const b=shift(a,k),s=b.join('');if(seen.has(s))continue;seen.add(s);const g=f<0?k:f;if(D.has(s))return MV[g][0];n.push([b,g])}q=n}return'clr5'};
+// brick helper: fix the first wrong place; tap the brick that belongs there, then the place
+const t5Tip=()=>{const k=S5_OK.findIndex((v,q)=>S.b[q]!==v);if(k<0)return S.q5<0?'press5':'b'+S.q5;const from=S.b.indexOf(S5_OK[k]);return'b'+(S.q5<0?from:S.q5===from?k:S.q5===k?from:S.q5)};
 const need=(list,view)=>{for(const[n,t]of list)if(!S.notes[n]){stepTip=null;save();view();say('菱兒：「'+t+'」');return 1}return 0};
 const win=(f,items,snd,msg)=>{S.f[f]=1;items.forEach(give);stepTip=null;save();closeM();snd();setTimeout(sfx.unlock,600);setTimeout(sfx.pick,1100);say(msg)};
 const miss=(snd,msg)=>{stepTip=null;save();closeM();snd();say(msg)};
@@ -518,21 +517,22 @@ $('#mbody').addEventListener('click',e=>{
   // L2 tags on the trees
   if(a==='t2'){S.s2[i]=(S.s2[i]+1)%5;sfx.wood();if(stepTip)stepTip=t2Tip();save();return treeView()}
   if(a==='press2'){if(S.s2.some(v=>!v))return say('還有樹沒掛上竹牌。');if(new Set(S.s2).size<4)return say('四塊竹牌各寫一個名字，不能重複掛。');
-   if(S2_OK.every((v,k)=>S.s2[k]===v))return win('c2',['da','ji'],sfx.wood,'木鈴「叩囉囉」一響，柏樹樹洞裡的小木門彈開了。裡面有一只大木瓢，瓢底刻著「五升」，還塞著一張舊紙。老園丁揉揉眼睛：「我掃了四十年落葉，從來不知道這裡有門！」');
+   if(S2_OK.every((v,k)=>S.s2[k]===v))return win('c2',['da','ji'],sfx.wood,'木鈴「叩囉囉」一響，柏樹樹洞裡的小木門彈開了。裡面有一只舊木瓢，還塞著一張舊紙。老園丁揉揉眼睛：「我掃了四十年落葉，從來不知道這裡有門！」');
    S.s2=[0,0,0,0];return miss(sfx.wood,'木鈴響了，什麼也沒發生。一陣風把竹牌全部吹了下來，你一塊一塊撿回來。')}
   if(a==='h2'){S.hints['2-step']=1;sfx.radio();
    if(need([['pai','先看看背包裡的竹牌，上面寫了子貢種什麼樹。'],['qiao','顏回的樹在哪裡？去看看左邊石橋的橋欄。'],['old','那位老園丁好像知道子夏的事，問問他。']],treeView))return;
    stepTip=t2Tip();save();treeView();
    return say(stepTip==='press2'?'菱兒：「四棵都掛好了，搖一搖木鈴。」':{t1:'菱兒：「子貢種的是楷樹，第二棵。」',t2:'菱兒：「顏回要在子貢隔壁，又不在頭尾，那就是第三棵。」',t0:'菱兒：「剩下頭尾兩棵。子夏種的不是銀杏，所以他是第一棵槐樹。」',t3:'菱兒：「最後一棵銀杏，就是子路了。」'}[stepTip])}
-  // L3 ladles and the tilting vessel
-  if(LAD[a]){const n=LAD[a](S.w);if(n[2]>=8){S.w=[n[0],n[1],0];if(stepTip)stepTip=t3Tip();save();sfx.splash();vesView();return say('嘩啦！銅器裝得太滿，整個翻了過去，水全部倒光了。')}S.w=n;sfx.pour();if(stepTip)stepTip=t3Tip();save();return vesView()}
+  // L3 three tilting vessels
+  if(a==='w+'||a==='w-'){S.w[i]+=a==='w+'?1:-1;const over=S.w[i]>=CAP[i];if(over)S.w[i]=0;if(stepTip)stepTip=t3Tip();save();over?sfx.splash():sfx.pour();vesView();if(over)say(`嘩啦！${JAR[i].n}裝得太滿，整個翻了過去，水全部倒光了。`);return}
   if(a==='clr3'){S.w=[0,0,0];sfx.splash();if(stepTip)stepTip=t3Tip();save();return vesView()}
-  if(a==='press3'){if(S.w[2]===GOAL3)return win('c3',['an','tan'],sfx.gong,'你輕輕放開手。銅器晃了兩下，竟然自己站直了，水面平得像一面鏡子。石座「喀」的一聲彈開，裡面有一塊刻著「安」字的小石磚，還有一張紙條。');
-   S.w=[S.w[0],S.w[1],0];return miss(sfx.splash,'你一放手，銅器就倒向一邊，水全部流光了。')}
+  if(a==='press3'){if(!S.w.some(Boolean))return say('三只銅器都還是空的。');
+   if(GOAL3.every((v,k)=>S.w[k]===v))return win('c3',['an','tan'],sfx.gong,'你輕輕放開手。三只銅器晃了兩下，竟然一起站直了，水面平得像三面鏡子。石座「喀」的一聲彈開，裡面有一塊刻著「安」字的小石磚，還有一張紙條。');
+   S.w=[0,0,0];return miss(sfx.splash,'你一放手，銅器互相碰來碰去，水全部灑光了。')}
   if(a==='h3'){S.hints['3-step']=1;sfx.radio();
-   if(need([['ji','這個銅器要怎樣才會站正？背包裡的欹器記有寫。'],['base','裝滿是多少水？看看銅器旁邊的石座。']],vesView))return;
+   if(need([['ji','這種銅器要怎樣才會站正？背包裡的欹器記有寫。'],['base','一瓢水是多少？看看銅器旁邊的石座。'],['tu','每一只能裝多少？背包裡的器圖有畫。']],vesView))return;
    stepTip=t3Tip();save();vesView();
-   return say(stepTip==='press3'?'菱兒：「剛好四升，放開手吧。」':stepTip==='clr3'?'菱兒：「水太多了，全部倒掉重來。」':'菱兒：「滿是八升，一半就是四升。只有五升和三升的瓢，要靠倒來倒去湊出來。照亮起來的按鈕做。」')}
+   return say(stepTip==='press3'?'菱兒：「三只都剛好一半，放開手吧。」':(q=>`菱兒：「${JAR[q].n}能裝水的有${CAP[q]}格${JAR[q].st?'，石頭那兩格不算':''}。一半，就是${GOAL3[q]}瓢。」`)(+stepTip[1]))}
   // L4 crossword
   if(a==='c4'){if(S.c[i]>=0)S.c[i]=-1;S.cc=i;sfx.click();if(stepTip)stepTip=t4Tip();save();return cwView()}
   if(a==='p4'){const u=S.c.indexOf(i);if(u>=0)S.c[u]=-1;S.c[S.cc]=i;const n=S.c.indexOf(-1);if(n>=0)S.cc=n;sfx.stone();if(stepTip)stepTip=t4Tip();save();return cwView()}
@@ -546,14 +546,14 @@ $('#mbody').addEventListener('click',e=>{
    stepTip=t4Tip();save();cwView();
    return say(stepTip==='clr4'?'菱兒：「有字放錯了，全部拿下來。」':stepTip==='press4'?'菱兒：「六個字都補好了，按一按石面。」':'菱兒：「'+['溫什麼而知新？是『故』。','學什麼時習之？是『而』，兩句話共用。','學而時什麼之？是『習』。','學而時習之，最後是『之』，跟右邊那句共用。','既什麼之？是『來』。','則什麼之？是『安』。'][S.c.indexOf(-1)]+'」')}
   // Final: loose bricks
-  if(a==='m5'){S.b=shift(S.b,i);sfx.stone();if(stepTip)stepTip=t5Tip();save();return boxView()}
-  if(a==='clr5'){S.b=START5.slice();sfx.stone();if(stepTip)stepTip=t5Tip();save();return boxView()}
+  if(a==='m5'){if(S.q5<0)S.q5=i;else{[S.b[i],S.b[S.q5]]=[S.b[S.q5],S.b[i]];S.q5=-1}sfx.stone();if(stepTip)stepTip=t5Tip();save();return boxView()}
+  if(a==='clr5'){S.b=START5.slice();S.q5=-1;sfx.stone();if(stepTip)stepTip=t5Tip();save();return boxView()}
   if(a==='press5'){if(S5_OK.every((v,k)=>S.b[k]===v)){S.f.won=1;stepTip=null;save();closeM();sfx.stone();setTimeout(sfx.unlock,500);setTimeout(sfx.win,1300);setTimeout(ending,1700);say('「道不行，乘桴浮于海。」九塊磚同時往後一退，石函的蓋子慢慢升了起來……');return}
    return miss(sfx.stone,'你按了按蓋子，石函沒有反應。')}
   if(a==='h5'){S.hints['5-step']=1;sfx.radio();
    if(need([['wall','石函前面的刻字說了要怎麼排，先看看。'],['lun','『夫子浮海之言』是哪一句？背包裡的《論語》抄頁有寫。']],boxView))return;
    stepTip=t5Tip();save();boxView();
-   return say(stepTip==='press5'?'菱兒：「道不行，乘桴浮于海！排好了，按下蓋子。」':'菱兒：「右邊要排成『道不行』，中間『乘桴浮』，左邊『于海印』。按亮起來的箭頭。」')}
+   return say(stepTip==='press5'?'菱兒：「道不行，乘桴浮于海！排好了，按下蓋子。」':'菱兒：「右邊要排成『道不行』，中間『乘桴浮』，左邊『于海印』。照亮起來的磚，一塊一塊換過去。」')}
   // common
   if(a==='next'){S.lv++;S.sel=null;if(S.lv===2)take('pai');if(S.lv===3)['da','xiao','ji'].forEach(take);if(S.lv===4)['an','gu','tan'].forEach(take);stepTip=null;sfx.steps();closeM();say('點擊畫面中的東西來調查。');intro()}
   if(a==='hint'){S.hints[b.dataset.k]=1;save();sfx.radio();showHint()}
@@ -572,7 +572,7 @@ function act(id){
 svg.addEventListener('click',e=>{const g=e.target.closest('.hot');if(!g||!S.f['intro'+S.lv])return;act(g.dataset.id)});
 svg.addEventListener('keydown',e=>{const g=e.target.closest('.hot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(g.dataset.id)}});
 
-const READ={rec:recView,lun:lunView,pai:paiView,ji:jiView,tan:tanView};
+const READ={rec:recView,lun:lunView,pai:paiView,ji:jiView,tan:tanView,xiao:tuView};
 $('#inv').addEventListener('click',e=>{
   const b=e.target.closest('[data-item]');if(!b)return;const id=b.dataset.item;
   if(!S.sel&&READ[id]){sfx.paper();READ[id]();render();return}
@@ -601,7 +601,7 @@ function notebook(){
   const add=(lv,list)=>{const l=list.filter(x=>x[0]);if(l.length)sec.push(`<div class="lvh">${lv}</div>`+l.map(([,t,b])=>`<div class="note"><h3>${t}</h3>${b}</div>`).join(''))};
   add('萬仞宮牆',[[N.rec,'還書條','<p>秦時孔門後學懷書浮海，陸行舟得之南洋，代歸故壁。城南老柏下有石，以子貢論夫子之語，步步叩之。</p>'],[N.board,'子貢的話','<p>夫子之牆數仞，不得其門而入，不見宗廟之美。</p>'],[N.lun,'《論語》抄頁','<p>學而時習之；溫故而知新；三人行，必有我師焉；知之者不如好之者；既來之，則安之；道不行，乘桴浮于海。</p>']]);
   add('孔林',[[N.pai,'四塊竹牌','<p>顏回、子貢、子路、子夏。子貢所植者楷。</p>'],[N.qiao,'洙水橋','<p>顏回之樹與子貢相鄰，不居頭，不居尾。</p>'],[N.old,'老園丁的話','<p>子夏種的不是銀杏。</p>'],[N.tree,'四棵樹','<p>從橋頭數：槐樹、楷樹、柏樹、銀杏。</p>']]);
-  add('孔府',[[N.ji,'欹器記','<p>空則歪，半則正，滿則覆。</p>'],[N.base,'石座','<p>滿則八升。</p>'],[S.f.xiao,'兩只瓢','<p>一只五升，一只三升。</p>']]);
+  add('孔府',[[N.ji,'欹器記','<p>空則歪，半則正，滿則覆。</p>'],[N.base,'石座','<p>水一瓢，佔圖上一格。三器皆正，此座乃開。</p>'],[N.tu,'器圖','<p>把三只銅器剖開的圖：小器、中器、大器。白格裝水，大器底下壓著石頭，佔了兩格。</p>']]);
   add('杏壇・大成殿',[[N.tan,'補字條','<p>三句話：一言學習，一言舊與新，一言遠來之人。有一塊字磚埋在壇邊樹下。</p>']]);
   add('魯壁',[[N.wall,'石函刻字','<p>以夫子浮海之言排之。自右而左，由上而下，末置一印。</p>']]);
   modal('尋寶手記',sec.join('')||'<p>還沒有記下任何線索。</p>');
@@ -630,7 +630,7 @@ setInterval(()=>{if(S.f['intro'+S.lv]&&!S.f.won&&!document.hidden){S.t++;if(S.t%
 const rank=()=>{const n=Object.keys(S.hints).length;return n===0?'傳奇尋寶人':n<=3?'老練的尋寶人':n<=8?'默契十足的搭檔':'還好有菱兒'};
 function levelDone(){
   const n=S.lv,nx=LV[n+1];
-  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['方石滑開了','樹洞的小門開了','欹器站正了','石刻補全了'][n]}</p></div><p>${['子貢說：「夫子之牆數仞，不得其門而入。」石槽裡是幾頁《論語》和四塊竹牌。','槐樹是子夏、楷樹是子貢、柏樹是顏回、銀杏是子路。樹洞裡是五升瓢和一張欹器記。','滿是八升，一半是四升，欹器就站正了。石座裡是「安」字磚和補字條。','學而時習之、溫故而知新、既來之則安之。石刻後面掉出一把銅鑰匙。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
+  modal(`第${CN[n]}關完成`,`<div class="paper" style="text-align:center"><p style="font-size:40px;margin:0;line-height:1.2">${PG[n]}</p><p class="small" style="margin:0;color:#6a5030">${['方石滑開了','樹洞的小門開了','欹器站正了','石刻補全了'][n]}</p></div><p>${['子貢說：「夫子之牆數仞，不得其門而入。」石槽裡是幾頁《論語》和四塊竹牌。','槐樹是子夏、楷樹是子貢、柏樹是顏回、銀杏是子路。樹洞裡是木瓢和一張欹器記。','半則正：小器四瓢、中器六瓢、大器七瓢，三只欹器都站正了。石座裡是「安」字磚和補字條。','學而時習之、溫故而知新、既來之則安之。石刻後面掉出一把銅鑰匙。'][n]}</p><div class="stat"><div><b>${fmt(S.t)}</b>累計時間</div><div><b>${Object.keys(S.hints).length}</b>使用提示</div></div><div class="row"><button class="main" data-act="next">前往${nx.final?'終章':'下一關'}：${nx.name}</button></div>`);
 }
 function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let cv=document.getElementById('fx');if(!cv){cv=document.createElement('canvas');cv.id='fx';document.body.appendChild(cv)}
  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,g=cv.getContext('2d'),d=devicePixelRatio,cols=['#ffd77a','#d8452c','#f0b632','#3fa66a','#3a78c8'];
