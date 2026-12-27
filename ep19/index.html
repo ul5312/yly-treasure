@@ -203,6 +203,8 @@ button.big{font-size:20px;min-width:88px}
 .pipes button.tip{box-shadow:inset 0 0 0 5px #ff8a10;z-index:1}.pipes button.tip svg{opacity:.75}
 .pcap{display:grid;grid-template-columns:repeat(4,1fr);width:min(272px,100%);margin:3px auto;text-align:center;font-size:14px;font-weight:700;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.onair i,.beam{animation:none}.victory:after{animation:none}}
+#mbody .tip{scroll-margin:130px 0 12px}
+.talk{position:sticky;top:0;z-index:3;margin:0 0 8px;padding:8px 12px;border-left:4px solid var(--fire);border-radius:6px;background:#3a3026;color:#fff4dc;font-size:16px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -285,7 +287,7 @@ const ITEMS={
 // ---------- state ----------
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const say=t=>{$('#msg').textContent=t};
+const say=t=>{$('#msg').textContent=t;said=t};
 const give=id=>{if(!S.inv.includes(id))S.inv.push(id)};
 const take=id=>{S.inv=S.inv.filter(x=>x!==id);if(S.sel===id)S.sel=null};
 const has=id=>S.inv.includes(id);
@@ -567,6 +569,19 @@ const win=(f,items,snd,msg)=>{S.f[f]=1;items.forEach(give);stepTip=null;save();c
 const miss=(snd,msg)=>{stepTip=null;save();closeM();snd();say(msg)};
 
 // ---------- modal actions ----------
+// messages are also shown inside an open window: the message bar is hidden behind it. while Linger is teaching, she goes on to the next step by herself
+let said='',winWas='',hitBtn=null,teaching=false;
+const winNow=()=>$('#modal').classList.contains('on')?$('#mbody h2')?.textContent||'':'';
+const helpBtn=()=>[...document.querySelectorAll('#mbody button')].find(b=>b.textContent.includes('一步一步教'));
+function showTalk(t){const h=$('#mbody h2'),p=document.createElement('p'),x=$('#mbox');p.className='talk';p.setAttribute('role','status');p.textContent=(t.startsWith('菱兒')?'📻 ':'')+t;const next=h.nextElementSibling;h.after(p);
+ if(x.scrollHeight>x.clientHeight&&next&&next.matches('p.small'))next.style.display='none'}
+document.addEventListener('click',e=>{said='';winWas=winNow();hitBtn=e.target.closest?.('#mbody [data-act]')||null},true);
+document.addEventListener('click',()=>{const b=hitBtn;hitBtn=null;if(!b)return;
+ if(!winWas||winNow()!==winWas){teaching=false;return}
+ if(b.textContent.includes('一步一步教'))teaching=!!$('#mbody .tip');
+ else if(teaching&&helpBtn()){const r=sfx.radio,was=said;sfx.radio=()=>{};try{helpBtn().click()}finally{sfx.radio=r}
+  if(was&&!was.startsWith('菱兒')&&said&&said!==was&&$('#mbody .talk')){$('#mbody .talk').prepend(was+' ');$('#msg').prepend(was+' ')}return}
+ if(said){showTalk(said);$('#mbody .tip')?.scrollIntoView({block:'nearest'})}});
 $('#mbody').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const i=+b.dataset.i,a=b.dataset.act;
   // L1 stones
